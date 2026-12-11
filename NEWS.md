@@ -1,5 +1,12 @@
 # reach.rate (development)
 
+* **`rate_level()`: rate a reach.io level object.** A new S7 generic converts a
+  `FlodeLevel_15min` or `FlodeLevel_Daily` from reach.io into the matching
+  `FlodeFlow_15min` or `FlodeFlow_Daily`, through `apply_rating()`. The flow
+  readings keep every level column and add `level`, `extrapolated` and
+  `support`. Missing level stays missing and quality flags pass through. reach.io
+  is a soft dependency (Suggests): the methods register when reach.io loads.
+  `apply_rating()` is unchanged.
 * **Release E, third method: a rating's uncertainty, source by source.** The new
   `rating_uncertainty()` reports each source on its own and the combination, as a
   `FlodeUncertainty`: **sampling** (the gaugings resampled and refitted with the
