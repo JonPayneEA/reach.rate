@@ -66,7 +66,7 @@ test_that("rate_level dispatches on reach.io's level classes", {
   skip_if_not(requireNamespace("reach.io", quietly = TRUE), "reach.io cannot be loaded")
   lvl <- getExportedValue("reach.io", "FlodeLevel_15min")(level_readings())
   flow <- rate_level(lvl, two_limb())
-  expect_s7_class(flow, getExportedValue("reach.io", "FlodeFlow_15min"))
+  expect_true(S7::S7_inherits(flow, getExportedValue("reach.io", "FlodeFlow_15min")))
   expect_equal(flow@period_name, "15min")
   expect_equal(flow@readings$level, level_readings()$value)
 })
