@@ -44,7 +44,7 @@
 #' @seealso [apply_rating()] for plain tables and vectors.
 #'
 #' @examples
-#' if (requireNamespace("reach.io", quietly = TRUE)) {
+#' if (nzchar(system.file(package = "reach.io"))) {
 #'   io <- function(name) getExportedValue("reach.io", name)
 #'   rating <- FlodeRatingTable(table = data.table::data.table(
 #'     lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
@@ -60,7 +60,9 @@
 #'   flow@readings
 #' }
 #' @export
-rate_level <- S7::new_generic("rate_level", "level")
+rate_level <- S7::new_generic("rate_level", "level", function(level, fit, ...) {
+  S7::S7_dispatch()
+})
 
 # Core shared by the methods and tested without reach.io: level readings in,
 # flow readings out.
@@ -73,11 +75,11 @@ rate_level <- S7::new_generic("rate_level", "level")
          nrow(readings), " readings.", call. = FALSE)
   }
   out <- data.table::copy(readings)
-  out[, level := stage_dt$stage]
-  out[, value := rated$discharge]
-  out[, extrapolated := rated$extrapolated]
-  out[, support := rated$support]
-  out[]
+  data.table::set(out, j = "level", value = stage_dt$stage)
+  data.table::set(out, j = "value", value = rated$discharge)
+  data.table::set(out, j = "extrapolated", value = rated$extrapolated)
+  data.table::set(out, j = "support", value = rated$support)
+  out
 }
 
 .reach_io_ctor <- function(name) getExportedValue("reach.io", name)
@@ -96,14 +98,17 @@ rate_level <- S7::new_generic("rate_level", "level")
   FlodeLevel_Daily = "FlodeFlow_Daily"
 )
 
-# Register against reach.io's classes once reach.io is loaded.
+# Register against reach.io's classes once reach.io is loaded. The call is
+# evaluated outside this package's namespace: S7 defers a method registered
+# from inside a package until that package's methods_register() runs, which
+# is too early for a class whose package loads later.
 .register_reach_io_methods <- function() {
   for (cls in names(.reach_io_level_methods)) {
-    S7::register_method(
-      rate_level,
-      S7::new_external_class("reach.io", cls),
-      .rate_level_method(.reach_io_level_methods[[cls]])
-    )
+    env <- new.env(parent = globalenv())
+    env$generic <- rate_level
+    env$class <- S7::new_external_class("reach.io", cls)
+    env$fn <- .rate_level_method(.reach_io_level_methods[[cls]])
+    eval(quote(S7::`method<-`(generic, class, value = fn)), env)
   }
   invisible(TRUE)
 }

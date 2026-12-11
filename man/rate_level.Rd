@@ -4,14 +4,14 @@
 \alias{rate_level}
 \title{Convert a reach.io level object to a flow object (S7 generic)}
 \usage{
-rate_level(level, ...)
+rate_level(level, fit, ...)
 }
 \arguments{
 \item{level}{A reach.io \code{FlodeLevel_15min} or \code{FlodeLevel_Daily}.}
 
-\item{...}{Passed to \code{\link[=apply_rating]{apply_rating()}}.}
-
 \item{fit}{A rating accepted by \code{\link[=apply_rating]{apply_rating()}}.}
+
+\item{...}{Passed to \code{\link[=apply_rating]{apply_rating()}}.}
 }
 \value{
 A \code{FlodeFlow_15min} (from \code{FlodeLevel_15min}) or \code{FlodeFlow_Daily}
@@ -43,7 +43,7 @@ dependency, so it is never installed with reach.rate; install it to use these
 methods.
 }
 \examples{
-if (requireNamespace("reach.io", quietly = TRUE)) {
+if (nzchar(system.file(package = "reach.io"))) {
   io <- function(name) getExportedValue("reach.io", name)
   rating <- FlodeRatingTable(table = data.table::data.table(
     lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
