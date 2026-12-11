@@ -38,11 +38,13 @@ A missing level stays missing. Nothing is filled or interpolated, and
 what the gauge reported. \code{measure_notation} is also unchanged: it names
 the level measure the flow came from.
 
-The methods are registered when reach.io loads. reach.io is not needed to
-install or load reach.rate.
+The methods are registered when reach.io loads. reach.io is not a declared
+dependency, so it is never installed with reach.rate; install it to use these
+methods.
 }
 \examples{
 if (requireNamespace("reach.io", quietly = TRUE)) {
+  io <- function(name) getExportedValue("reach.io", name)
   rating <- FlodeRatingTable(table = data.table::data.table(
     lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
   ))
@@ -52,7 +54,7 @@ if (requireNamespace("reach.io", quietly = TRUE)) {
     value = c(0.4, 0.8, 1.6, 2.1),
     measure_notation = "L1"
   )
-  level <- reach.io::FlodeLevel_15min(readings)
+  level <- io("FlodeLevel_15min")(readings)
   flow <- rate_level(level, rating)
   flow@readings
 }

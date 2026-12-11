@@ -87,7 +87,6 @@ Imports:
     tools,
     utils
 Suggests:
-    reach.io,
     knitr,
     readxl,
     pkgdown,

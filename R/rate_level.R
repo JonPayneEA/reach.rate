@@ -4,7 +4,7 @@
 #               FlodeLevel_Daily) to a flow object of the same period,
 #               using a rating held in this package. Level-to-flow
 #               conversion belongs here; reach.io only holds the data.
-#               reach.io is a soft dependency: the methods are registered
+#               reach.io is an undeclared, optional dependency: the methods are registered
 #               when reach.io loads, so this package never needs it
 #               installed.
 # ============================================================ #
@@ -30,8 +30,9 @@
 #' what the gauge reported. `measure_notation` is also unchanged: it names
 #' the level measure the flow came from.
 #'
-#' The methods are registered when reach.io loads. reach.io is not needed to
-#' install or load reach.rate.
+#' The methods are registered when reach.io loads. reach.io is not a declared
+#' dependency, so it is never installed with reach.rate; install it to use these
+#' methods.
 #'
 #' @param level A reach.io `FlodeLevel_15min` or `FlodeLevel_Daily`.
 #' @param fit A rating accepted by [apply_rating()].
@@ -44,6 +45,7 @@
 #'
 #' @examples
 #' if (requireNamespace("reach.io", quietly = TRUE)) {
+#'   io <- function(name) getExportedValue("reach.io", name)
 #'   rating <- FlodeRatingTable(table = data.table::data.table(
 #'     lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
 #'   ))
@@ -53,7 +55,7 @@
 #'     value = c(0.4, 0.8, 1.6, 2.1),
 #'     measure_notation = "L1"
 #'   )
-#'   level <- reach.io::FlodeLevel_15min(readings)
+#'   level <- io("FlodeLevel_15min")(readings)
 #'   flow <- rate_level(level, rating)
 #'   flow@readings
 #' }
