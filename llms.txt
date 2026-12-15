@@ -495,6 +495,8 @@ reviewer and read it back exactly.
 
 - [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
   : Apply a fitted rating to a stage series (S7 generic)
+- [`rate_level()`](https://jonpayneea.github.io/reach.rate/reference/rate_level.md)
+  : Convert a reach.io level object to a flow object (S7 generic)
 - [`apply_rating_inverse()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_inverse.md)
   : Invert a rating: convert discharge back to stage
 - [`compare_ratings()`](https://jonpayneea.github.io/reach.rate/reference/compare_ratings.md)
