@@ -12,5 +12,11 @@
 
 .onLoad <- function(libname, pkgname) {
   S7::methods_register()
+  if (isNamespaceLoaded("reach.io")) {
+    .register_reach_io_methods()
+  } else {
+    setHook(packageEvent("reach.io", "onLoad"),
+            function(...) .register_reach_io_methods())
+  }
   registerS3method("[", "reach.rate::FlodeEvidence", .subset_flode_evidence)
 }

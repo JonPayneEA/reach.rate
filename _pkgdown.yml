@@ -128,6 +128,7 @@ reference:
     reviewer and read it back exactly.
   contents:
   - apply_rating
+  - rate_level
   - apply_rating_inverse
   - compare_ratings
   - plot_rating_comparison
