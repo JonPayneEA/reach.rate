@@ -81,7 +81,7 @@ Imports:
     grid,
     logger,
     minpack.lm,
-    reach.uq,
+    reach.uq (>= 0.0.0.9000),
     S7,
     scales,
     stats,

@@ -222,7 +222,7 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
   }
   refit_fn <- function(gd) .unc_refit(as.data.table(gd), st, control)
   draw_set <- function(src, resample, perturb) {
-    res <- reach.uq::uq_refit_bands(
+    res <- uq_refit_bands(
       g, refit = refit_fn, predict = function(fit) .sens_curve(fit, stage), n_draws = n_draws,
       level = level, resample = resample, shared = if (perturb) shared_spec)
     lost <- res$n_lost
@@ -279,7 +279,7 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
       if (!length(curves)) {
         note("structure", FALSE, "Not assessed: no variant could be fitted.")
       } else {
-        rng <- reach.uq::uq_range_variants(curves, base)
+        rng <- uq_range_variants(curves, base)
         bands$structure <- data.table(stage_m = stage, source = "structure", lower = NA_real_,
                                       median = NA_real_, upper = NA_real_,
                                       min = rng$min, max = rng$max,
