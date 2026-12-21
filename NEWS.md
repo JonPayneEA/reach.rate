@@ -1,5 +1,11 @@
 # reach.rate (development)
 
+* **`rating_uncertainty()`: the resampling now runs in reach.uq.** The draws, the shared
+  gauging-error factor, the quantile bands and the structural range are computed by
+  `reach.uq::uq_refit_bands()` and `reach.uq::uq_range_variants()`. The refit stays here,
+  passed in as a function, because it needs the rating's own settings. Output is unchanged:
+  with a fixed seed the bands are identical to the previous release, for one shared group and
+  for several. reach.uq is now an `Imports` dependency, installed from `Remotes`.
 * **`rate_level()`: rate a reach.io level object.** A new S7 generic converts a
   `FlodeLevel_15min` or `FlodeLevel_Daily` from reach.io into the matching
   `FlodeFlow_15min` or `FlodeFlow_Daily`, through `apply_rating()`. The flow

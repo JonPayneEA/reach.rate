@@ -81,6 +81,7 @@ Imports:
     grid,
     logger,
     minpack.lm,
+    reach.uq,
     S7,
     scales,
     stats,
@@ -95,5 +96,6 @@ Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
+Remotes: JonPayneEA/reach.uq
 URL: https://github.com/JonPayneEA/reach.rate, https://jonpayneea.github.io/reach.rate/
 BugReports: https://github.com/JonPayneEA/reach.rate/issues

@@ -13,7 +13,7 @@
 # Inputs:       A FlodeRating or FlodeSegmentedRating fitted from evidence;
 #               a stated gauging uncertainty, per gauging or one for all.
 # Outputs:      A FlodeUncertainty.
-# Dependencies: data.table, stats
+# Dependencies: data.table, stats, reach.uq
 # ============================================================ #
 
 #' @include sensitivity.R
@@ -165,18 +165,12 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
     NULL
   }
   base <- .sens_curve(rating, stage)
-  probs <- c((1 - level) / 2, 0.5, 1 - (1 - level) / 2)
   assessed <- list()
   note <- function(src, ok, reason = NA_character_) {
     assessed[[src]] <<- data.table(source = src, assessed = ok, reason = reason)
   }
   failed <- list()
   bands <- list()
-  band_rows <- function(src, curves) {
-    q <- apply(curves, 1L, stats::quantile, probs = probs, na.rm = TRUE, names = FALSE)
-    data.table(stage_m = stage, source = src, lower = q[1L, ], median = q[2L, ], upper = q[3L, ],
-               min = NA_real_, max = NA_real_, variant_min = NA_character_, variant_max = NA_character_)
-  }
 
   # The shared gauging error: u per group, from the evidence or the argument.
   u_group <- NULL
@@ -216,31 +210,24 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
   }
   # One group and no threshold in discharge: the shared factor scales the curve exactly.
   exact_scaling <- length(unique(groups)) == 1L && is.null(st$protect_above)
-  shared <- function() {
-    e <- stats::rnorm(length(u_group), 0, u_group)
-    exp(e)[groups]
+  # The resampling, the shared-error draws and the quantiles are reach.uq's (uq_refit_bands());
+  # the refit, which needs the rating's own settings, is passed in.
+  shared_spec <- if (want_gauging) {
+    list(u = as.numeric(u_group), groups = groups, exact_scaling = exact_scaling, base = base,
+         scale = function(gd, k) {
+           gd <- as.data.table(gd)
+           gd[, discharge_cms := discharge_cms * k]
+           gd
+         })
   }
+  refit_fn <- function(gd) .unc_refit(as.data.table(gd), st, control)
   draw_set <- function(src, resample, perturb) {
-    curves <- matrix(NA_real_, length(stage), n_draws)
-    lost <- 0L
-    for (d in seq_len(n_draws)) {
-      rows <- if (resample) sample.int(n, n, replace = TRUE) else seq_len(n)
-      k <- if (perturb) shared() else rep(1, n)
-      if (perturb && !resample && exact_scaling) {
-        curves[, d] <- base * k[1L]
-        next
-      }
-      gd <- g[rows]
-      if (perturb && !exact_scaling) gd[, discharge_cms := discharge_cms * k[rows]]
-      fit <- .unc_refit(gd, st, control)
-      if (is.character(fit)) {
-        lost <- lost + 1L
-        next
-      }
-      curves[, d] <- .sens_curve(fit, stage) * (if (perturb && exact_scaling) k[1L] else 1)
-    }
+    res <- reach.uq::uq_refit_bands(
+      g, refit = refit_fn, predict = function(fit) .sens_curve(fit, stage), n_draws = n_draws,
+      level = level, resample = resample, shared = if (perturb) shared_spec)
+    lost <- res$n_lost
     failed[[src]] <<- data.table(source = src, draws = n_draws, failed = lost)
-    if (lost > 0.2 * n_draws) {
+    if (res$withheld) {
       warning(sprintf(paste("%s: %d of %d %s draws could not be refitted, over the 20%% allowed. The",
                             "source is withheld: a band from the survivors would lean towards easy data."),
                       fn, lost, n_draws, src), call. = FALSE)
@@ -248,7 +235,8 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
       return(NULL)
     }
     note(src, TRUE)
-    band_rows(src, curves)
+    data.table(stage_m = stage, source = src, lower = res$lower, median = res$median, upper = res$upper,
+               min = NA_real_, max = NA_real_, variant_min = NA_character_, variant_max = NA_character_)
   }
 
   if ("sampling" %in% sources) bands$sampling <- draw_set("sampling", resample = TRUE, perturb = FALSE)
@@ -291,15 +279,11 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
       if (!length(curves)) {
         note("structure", FALSE, "Not assessed: no variant could be fitted.")
       } else {
-        m <- do.call(cbind, curves)
-        lab <- names(curves)
-        lo <- apply(m, 1L, which.min)
-        hi <- apply(m, 1L, which.max)
+        rng <- reach.uq::uq_range_variants(curves, base)
         bands$structure <- data.table(stage_m = stage, source = "structure", lower = NA_real_,
                                       median = NA_real_, upper = NA_real_,
-                                      min = pmin(apply(m, 1L, min), base), max = pmax(apply(m, 1L, max), base),
-                                      variant_min = ifelse(m[cbind(seq_along(stage), lo)] < base, lab[lo], "the rating itself"),
-                                      variant_max = ifelse(m[cbind(seq_along(stage), hi)] > base, lab[hi], "the rating itself"))
+                                      min = rng$min, max = rng$max,
+                                      variant_min = rng$variant_min, variant_max = rng$variant_max)
         note("structure", TRUE)
       }
     }
