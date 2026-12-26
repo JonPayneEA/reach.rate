@@ -77,6 +77,7 @@
 #' @importFrom S7 S7_inherits S7_dispatch new_object
 #' @importFrom minpack.lm nlsLM nls.lm.control
 #' @importFrom reach.uq uq_refit_bands uq_range_variants
+#' @importFrom reach.utils with_seed
 #' @importFrom logger log_info log_threshold INFO
 #' @importFrom gridExtra grid.arrange arrangeGrob
 #' @importFrom grid textGrob gpar

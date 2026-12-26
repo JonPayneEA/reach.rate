@@ -19,19 +19,6 @@
 #' @include fit_rating.R assess_rating.R invariants.R
 NULL
 
-# Run `code` under a fixed seed and put the caller's random number state back,
-# so that building a case never disturbs the user's own seed.
-.with_seed <- function(seed, code) {
-  had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  old <- if (had) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
-  on.exit({
-    if (had) assign(".Random.seed", old, envir = globalenv())
-    else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv())
-  }, add = TRUE)
-  set.seed(seed)
-  force(code)
-}
-
 .rc_power <- function(C, a, n) function(h) C * pmax(h - a, 0)^n
 .rc_obs <- function(h, truth, sd) data.frame(stage_m = h, discharge_cms = truth(h) * exp(stats::rnorm(length(h), sd = sd)))
 
@@ -117,7 +104,7 @@ NULL
   }
   spec <- specs[[id]]
   spec$id <- id
-  spec$data <- .with_seed(spec$seed, spec$data())
+  spec$data <- with_seed(spec$seed, spec$data())
   if (is.null(spec$range)) spec$range <- range(spec$data$stage_m)
   spec
 }
