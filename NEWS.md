@@ -1,5 +1,8 @@
 # reach.rate (development)
 
+* **The reference cases take their seed from `reach.utils::with_seed()`**, in place of a copy kept
+  here. The cases are unchanged, and no longer depend on a random number generator chosen with
+  `RNGkind()`. reach.utils is now an `Imports` dependency.
 * **`rating_uncertainty()`: the resampling now runs in reach.uq.** The draws, the shared
   gauging-error factor, the quantile bands and the structural range are computed by
   `reach.uq::uq_refit_bands()` and `reach.uq::uq_range_variants()`. The refit stays here,
