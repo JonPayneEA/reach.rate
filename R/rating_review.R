@@ -16,7 +16,7 @@
 
 #' Review a flow station's rating
 #'
-#' The rating module of a catchment's folder (`reach.hydro::new_catchment()` sets one up):
+#' The rating module of a catchment's folder (`flode::new_catchment()` sets one up):
 #' reads `rating.yml`, checks the flow record against the rating it was made with, tests the
 #' rating in force against the gaugings, says whether the rating needs more work, and fits a
 #' candidate rating from the gaugings when they call for one, with its band. Everything goes in

@@ -21,7 +21,7 @@ or \code{NULL}), \code{record_skip} (why the record was not checked, or \code{NU
 (what \code{handoff.yml} holds) and \code{folder}.
 }
 \description{
-The rating module of a catchment's folder (\code{reach.hydro::new_catchment()} sets one up):
+The rating module of a catchment's folder (\code{flode::new_catchment()} sets one up):
 reads \code{rating.yml}, checks the flow record against the rating it was made with, tests the
 rating in force against the gaugings, says whether the rating needs more work, and fits a
 candidate rating from the gaugings when they call for one, with its band. Everything goes in
