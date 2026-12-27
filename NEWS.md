@@ -1,4 +1,16 @@
-# reach.rate (development)
+# reach.rate 0.3.0
+
+* **`review_rating()`: a station's rating reviewed in one call.** It comes from reach.hydro, with
+  `read_rating_settings()`, the `rating.yml` template and the notes on reading its plots. It
+  checks the flow record, tests the rating in force against the gaugings, says whether the
+  rating needs more work, and fits a candidate when the gaugings call for one. Results are
+  unchanged but for the fix below. The hand-off now names reach.rate and its version as its
+  maker. reach.io is optional, and used only to download stage.
+* **Fixed: `gauging_station_id` picks the station's gaugings.** The setting was read but had no
+  effect, so a gaugings file holding several stations had all of them used. **Run a review again
+  if its gaugings file held more than one station.** A file with one station was never affected.
+
+# reach.rate 0.2.0
 
 * **The reference cases take their seed from `reach.utils::with_seed()`**, in place of a copy kept
   here. The cases are unchanged, and no longer depend on a random number generator chosen with

@@ -43,3 +43,14 @@ globalVariables(c(
 
 # rating_uncertainty()
 globalVariables(c("rating_cms", "support", "source"))
+
+# review_rating() unpacks its settings and results by name
+globalVariables(c(
+  "data_folder", "output_folder", "step_hours", "period_from", "period_to", "stage_file",
+  "flow_station_wiski", "top_stage_m", "bankfull_stage_m", "stage_uncertainty_m",
+  "gaugings_file", "gauging_station_id", "ratings_file", "rating_station_id", "dry_hours",
+  "dry_rain_mm", "candidate_rating", "candidate_boot", "gauging_uncertainty", "gauging_group",
+  "follow_up", "record_check", "record_skip", "gaugings_vs_rating", "candidate", "gaugings",
+  "in_force", "rating_band_share", "band_label", "structure_range", "candidate_note",
+  "candidate_skip"
+))

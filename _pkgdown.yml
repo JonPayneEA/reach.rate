@@ -83,6 +83,17 @@ reference:
   - check_flow_record
   - autoplot.flode_record_check
 
+- title: Reviewing a station's rating
+  desc: >
+    One call for a whole review. review_rating() reads rating.yml from a
+    catchment's folder, checks the flow record, tests the rating in force
+    against the gaugings, says whether it needs more work and fits a
+    candidate when the gaugings call for one. It writes a report, and the
+    hand-off that the rain comparison and the calibration read.
+  contents:
+  - review_rating
+  - read_rating_settings
+
 - title: Fitting a rating
   desc: >
     The guided way to a rating. fit_rating() takes evidence and fits one
