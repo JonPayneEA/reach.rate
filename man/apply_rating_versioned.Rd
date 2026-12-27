@@ -19,8 +19,11 @@ datetime column.}
 \item{rating_history_dt}{Data.table with one row per (version, limb):
 \code{version}, \code{effective_from}, \code{effective_to} (both POSIXct or Date;
 \code{effective_to = NA} means "still current", and only the most recent
-version may have \code{NA} here), \code{lower_level}, \code{upper_level}, \code{C}, \code{a},
-\code{n}. Version date ranges must not overlap.}
+version may have \code{NA} here; \code{effective_from = NA} means "from the
+start", and only the earliest may have it), \code{lower_level},
+\code{upper_level}, \code{C}, \code{a}, \code{n}, and optionally \code{doubtful}, as
+\code{\link[=apply_rating]{apply_rating()}} uses it. Version date ranges must not overlap.
+\code{\link[=load_rating]{load_rating()}} returns this table.}
 
 \item{stage_col, datetime_col}{Character. Column names in \code{stage_dt}.
 Defaults \code{"stage"}, \code{"datetime"}.}

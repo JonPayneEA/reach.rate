@@ -9,7 +9,9 @@ rate_level(level, fit, ...)
 \arguments{
 \item{level}{A reach.io \code{FlodeLevel_15min} or \code{FlodeLevel_Daily}.}
 
-\item{fit}{A rating accepted by \code{\link[=apply_rating]{apply_rating()}}.}
+\item{fit}{A rating accepted by \code{\link[=apply_rating]{apply_rating()}}, or a table of dated
+versions such as \code{\link[=load_rating]{load_rating()}} returns, applied with
+\code{\link[=apply_rating_versioned]{apply_rating_versioned()}}.}
 
 \item{...}{Passed to \code{\link[=apply_rating]{apply_rating()}}.}
 }
@@ -31,6 +33,10 @@ changes:
 \item \code{level} holds the level that was rated.
 \item \code{extrapolated} is \code{TRUE} where the level fell outside every limb.
 \item \code{support} is carried from \code{\link[=apply_rating]{apply_rating()}}.
+\item \code{doubtful} is \code{TRUE} where the limb used is marked doubtful, when the
+rating has that column.
+\item \code{rating_version} is the version applied, when \code{fit} is a table of dated
+versions.
 }
 
 A missing level stays missing. Nothing is filled or interpolated, and

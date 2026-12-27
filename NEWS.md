@@ -1,3 +1,21 @@
+# reach.rate 0.4.0
+
+* **The rating store comes from reach.io: `save_rating()`, `load_rating()` and `list_ratings()`.**
+  They now work on this package's ratings, and the files are unchanged, so ratings already
+  saved still read. `load_rating()` returns a table of dated versions, ready for
+  `apply_rating_versioned()` or `rate_level()`. The store needs the arrow package, which is
+  optional.
+* **`rate_level()` takes a table of dated versions**, and rates each reading with the version in
+  force. The flow says which in `rating_version`.
+* **A `doubtful` limb marks the flow it gives.** When a rating has that column,
+  `apply_rating()` adds `doubtful` to its result.
+* `apply_rating_versioned()` lets the earliest version start open (`effective_from = NA`).
+* **Coming from reach.io:** `FlodeRatingCurve` is `FlodeRatingTable` (`b` is `n`),
+  `apply_rating(level, rating)` is `rate_level(level, rating)`, `apply_inverse_rating()` is
+  `apply_rating_inverse()`, and `fix_limb_continuity()` is `align_limb_equations()`. A stage below the
+  lowest limb used to give no flow. Here that limb is extended down to it, and the flow is
+  marked `extrapolated`.
+
 # reach.rate 0.3.0
 
 * **`review_rating()`: a station's rating reviewed in one call.** It comes from reach.hydro, with

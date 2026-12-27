@@ -600,6 +600,9 @@ rating_plot <- new_generic("rating_plot", "fit")
 #'   * `"outside_operational_range"`: beyond the operational limits, if
 #'     stated. It outranks the others.
 #'
+#'   A rating with a `doubtful` column (`TRUE` for a limb not to be relied
+#'   on) adds a fourth, `doubtful`, taken from the limb each stage used.
+#'
 #'   `NA` where the stage is `NA`. A stage beyond the numerical range of the
 #'   rating (where its top limb's equation overflows) is an error, because
 #'   the result would not be a number. See [rating_support()] for the ranges.

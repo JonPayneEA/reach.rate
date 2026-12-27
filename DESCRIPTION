@@ -1,6 +1,6 @@
 Package: reach.rate
 Title: Fit, Diagnose, and Apply Hydrometric Rating Curves
-Version: 0.3.0
+Version: 0.4.0
 Authors@R:
     person("Jonathan", "Payne", , "jonathan.payne1988@gmail.com", role = c("aut", "cre"))
 Description: Tools for fitting multi-limb power-law stage-discharge rating
@@ -68,6 +68,7 @@ Collate:
     'rating_review_band.R'
     'rating_review_inputs.R'
     'rating_settings.R'
+    'rating_store.R'
     'sensitivity.R'
     'rating_uncertainty.R'
     'reach.rate-package.R'
@@ -94,6 +95,7 @@ Imports:
     tools,
     utils
 Suggests:
+    arrow,
     knitr,
     readxl,
     pkgdown,
