@@ -78,4 +78,16 @@ if (nzchar(system.file(package = "reach.io"))) {
   flow <- rate_level(level, rating)
   flow@readings
 }
+#>               dateTime       date     value measure_notation level extrapolated
+#>                 <POSc>     <Date>     <num>           <char> <num>       <lgcl>
+#> 1: 2026-01-01 00:00:00 2026-01-01 0.6324555               L1   0.4        FALSE
+#> 2: 2026-01-01 00:15:00 2026-01-01 1.7888544               L1   0.8        FALSE
+#> 3: 2026-01-01 00:30:00 2026-01-01 5.0596443               L1   1.6        FALSE
+#> 4: 2026-01-01 00:45:00 2026-01-01 7.6079728               L1   2.1        FALSE
+#>            support
+#>             <char>
+#> 1: model_supported
+#> 2: model_supported
+#> 3: model_supported
+#> 4: model_supported
 ```

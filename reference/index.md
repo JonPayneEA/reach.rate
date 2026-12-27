@@ -39,6 +39,19 @@ applied, not as true: compare_gaugings_to_rating() does that.
   [`plot(`*`<flode_record_check>`*`)`](https://jonpayneea.github.io/reach.rate/reference/autoplot.flode_record_check.md)
   : Plot a flow record check
 
+## Reviewing a station’s rating
+
+One call for a whole review. review_rating() reads rating.yml from a
+catchment’s folder, checks the flow record, tests the rating in force
+against the gaugings, says whether it needs more work and fits a
+candidate when the gaugings call for one. It writes a report, and the
+hand-off that the rain comparison and the calibration read.
+
+- [`review_rating()`](https://jonpayneea.github.io/reach.rate/reference/review_rating.md)
+  : Review a flow station's rating
+- [`read_rating_settings()`](https://jonpayneea.github.io/reach.rate/reference/read_rating_settings.md)
+  : Read the settings for reviewing a rating
+
 ## Fitting a rating
 
 The guided way to a rating. fit_rating() takes evidence and fits one

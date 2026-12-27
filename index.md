@@ -60,6 +60,13 @@ target is six functions:
 | Export it | [`export_rating()`](https://jonpayneea.github.io/reach.rate/reference/export_rating.md), read back with [`import_rating()`](https://jonpayneea.github.io/reach.rate/reference/import_rating.md) | available |
 | Review it | [`rating_report()`](https://jonpayneea.github.io/reach.rate/reference/rating_report.md), one HTML page for a reviewer | available |
 
+[`review_rating()`](https://jonpayneea.github.io/reach.rate/reference/review_rating.md)
+does the whole sequence for a station from one settings file,
+`rating.yml`: it checks the flow record, tests the rating in force
+against the gaugings, and fits a candidate when they call for one.
+`flode::run_catchment()` calls it as the rating step of a catchment’s
+work.
+
 Assess a fit with
 [`assess_rating()`](https://jonpayneea.github.io/reach.rate/reference/assess_rating.md),
 which reports on six domains (data, numerical, statistical, hydraulic,

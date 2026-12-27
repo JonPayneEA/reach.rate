@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,6 +138,29 @@
 
         </dt>
         <dd>Plot a flow record check</dd>
+      </dl></div><div class="section level2">
+      <h2 id="reviewing-a-station-s-rating">Reviewing a station’s rating<a class="anchor" aria-label="anchor" href="#reviewing-a-station-s-rating"></a></h2>
+
+      <div class="section-desc"><p>One call for a whole review. review_rating() reads rating.yml from a catchment’s folder, checks the flow record, tests the rating in force against the gaugings, says whether it needs more work and fits a candidate when the gaugings call for one. It writes a report, and the hand-off that the rain comparison and the calibration read.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="review_rating.html">review_rating()</a></code>
+
+        </dt>
+        <dd>Review a flow station's rating</dd>
+
+        <dt>
+
+          <code><a href="read_rating_settings.html">read_rating_settings()</a></code>
+
+        </dt>
+        <dd>Read the settings for reviewing a rating</dd>
       </dl></div><div class="section level2">
       <h2 id="fitting-a-rating">Fitting a rating<a class="anchor" aria-label="anchor" href="#fitting-a-rating"></a></h2>
 

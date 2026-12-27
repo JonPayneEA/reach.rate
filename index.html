@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,6 +160,7 @@
 </tr>
 </tbody>
 </table>
+<p><code><a href="reference/review_rating.html">review_rating()</a></code> does the whole sequence for a station from one settings file, <code>rating.yml</code>: it checks the flow record, tests the rating in force against the gaugings, and fits a candidate when they call for one. <code>flode::run_catchment()</code> calls it as the rating step of a catchment’s work.</p>
 <p>Assess a fit with <code><a href="reference/assess_rating.html">assess_rating()</a></code>, which reports on six domains (data, numerical, statistical, hydraulic, operational and provenance) without giving a score, then apply it with <code><a href="reference/apply_rating.html">apply_rating()</a></code>. A rating made by <code><a href="reference/fit_rating.html">fit_rating()</a></code> extrapolates beyond its gauged range, because forecasting needs that, and flags every such value; state the range it may be used over with <code><a href="reference/set_operational_limits.html">set_operational_limits()</a></code> to make that a boundary. Anyone who wants direct control can fit with <code><a href="reference/rate_optimise.html">rate_optimise()</a></code> instead. That route stays available afterwards for anyone who needs direct control. The <a href="https://jonpayneea.github.io/reach.rate/reference/">function reference</a> groups every export by the job it does.</p>
 </div>
 <div class="section level2">
