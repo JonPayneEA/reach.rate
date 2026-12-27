@@ -77,6 +77,10 @@
 #' @importFrom S7 S7_inherits S7_dispatch new_object
 #' @importFrom minpack.lm nlsLM nls.lm.control
 #' @importFrom reach.uq uq_refit_bands uq_range_variants
+#' @importFrom reach.utils align_series convert_units in_summary module_catchment module_file
+#' @importFrom reach.utils module_finish module_handoff rating_follow_up read_flat_yaml
+#' @importFrom reach.utils read_hydro_series read_plot_notes record_summary report_alert
+#' @importFrom reach.utils report_heading report_image report_list report_table report_text
 #' @importFrom reach.utils with_seed
 #' @importFrom logger log_info log_threshold INFO
 #' @importFrom gridExtra grid.arrange arrangeGrob
