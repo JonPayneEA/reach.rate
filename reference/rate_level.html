@@ -16,6 +16,10 @@ value is discharge, in cumecs.
 level holds the level that was rated.
 extrapolated is TRUE where the level fell outside every limb.
 support is carried from apply_rating().
+doubtful is TRUE where the limb used is marked doubtful, when the
+rating has that column.
+rating_version is the version applied, when fit is a table of dated
+versions.
 
 
 A missing level stays missing. Nothing is filled or interpolated, and
@@ -35,6 +39,10 @@ value is discharge, in cumecs.
 level holds the level that was rated.
 extrapolated is TRUE where the level fell outside every limb.
 support is carried from apply_rating().
+doubtful is TRUE where the limb used is marked doubtful, when the
+rating has that column.
+rating_version is the version applied, when fit is a table of dated
+versions.
 
 
 A missing level stays missing. Nothing is filled or interpolated, and
@@ -54,7 +62,7 @@ methods."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,6 +123,10 @@ changes:</p><ul><li><p><code>value</code> is discharge, in cumecs.</p></li>
 <li><p><code>level</code> holds the level that was rated.</p></li>
 <li><p><code>extrapolated</code> is <code>TRUE</code> where the level fell outside every limb.</p></li>
 <li><p><code>support</code> is carried from <code><a href="apply_rating.html">apply_rating()</a></code>.</p></li>
+<li><p><code>doubtful</code> is <code>TRUE</code> where the limb used is marked doubtful, when the
+rating has that column.</p></li>
+<li><p><code>rating_version</code> is the version applied, when <code>fit</code> is a table of dated
+versions.</p></li>
 </ul><p>A missing level stays missing. Nothing is filled or interpolated, and
 <code>quality</code> flags pass through unchanged, so downstream checks still see
 what the gauge reported. <code>measure_notation</code> is also unchanged: it names
@@ -138,7 +150,9 @@ methods.</p>
 
 
 <dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
-<dd><p>A rating accepted by <code><a href="apply_rating.html">apply_rating()</a></code>.</p></dd>
+<dd><p>A rating accepted by <code><a href="apply_rating.html">apply_rating()</a></code>, or a table of dated
+versions such as <code><a href="load_rating.html">load_rating()</a></code> returns, applied with
+<code><a href="apply_rating_versioned.html">apply_rating_versioned()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

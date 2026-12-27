@@ -35,8 +35,13 @@ apply_rating_versioned(
   Data.table with one row per (version, limb): `version`,
   `effective_from`, `effective_to` (both POSIXct or Date;
   `effective_to = NA` means "still current", and only the most recent
-  version may have `NA` here), `lower_level`, `upper_level`, `C`, `a`,
-  `n`. Version date ranges must not overlap.
+  version may have `NA` here; `effective_from = NA` means "from the
+  start", and only the earliest may have it), `lower_level`,
+  `upper_level`, `C`, `a`, `n`, and optionally `doubtful`, as
+  [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
+  uses it. Version date ranges must not overlap.
+  [`load_rating()`](https://jonpayneea.github.io/reach.rate/reference/load_rating.md)
+  returns this table.
 
 - stage_col, datetime_col:
 

@@ -270,6 +270,12 @@ gaps at table level, and apply ratings that changed over time.
   : Resolve discharge gaps between rating-curve limbs
 - [`apply_rating_versioned()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_versioned.md)
   : Apply a versioned rating to a stage time series
+- [`save_rating()`](https://jonpayneea.github.io/reach.rate/reference/save_rating.md)
+  : Save a rating to the data store
+- [`load_rating()`](https://jonpayneea.github.io/reach.rate/reference/load_rating.md)
+  : Read a site's ratings from the data store
+- [`list_ratings()`](https://jonpayneea.github.io/reach.rate/reference/list_ratings.md)
+  : List the ratings in the data store
 
 ## Rating objects
 

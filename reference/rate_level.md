@@ -19,6 +19,12 @@ changes:
 - `support` is carried from
   [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md).
 
+- `doubtful` is `TRUE` where the limb used is marked doubtful, when the
+  rating has that column.
+
+- `rating_version` is the version applied, when `fit` is a table of
+  dated versions.
+
 A missing level stays missing. Nothing is filled or interpolated, and
 `quality` flags pass through unchanged, so downstream checks still see
 what the gauge reported. `measure_notation` is also unchanged: it names
@@ -43,7 +49,11 @@ rate_level(level, fit, ...)
 - fit:
 
   A rating accepted by
-  [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md).
+  [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md),
+  or a table of dated versions such as
+  [`load_rating()`](https://jonpayneea.github.io/reach.rate/reference/load_rating.md)
+  returns, applied with
+  [`apply_rating_versioned()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_versioned.md).
 
 - ...:
 

@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,19 @@
       <small>Source: <a href="https://github.com/JonPayneEA/reach.rate/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="reachrate-040">reach.rate 0.4.0<a class="anchor" aria-label="anchor" href="#reachrate-040"></a></h2>
+<ul><li>
+<strong>The rating store comes from reach.io: <code><a href="../reference/save_rating.html">save_rating()</a></code>, <code><a href="../reference/load_rating.html">load_rating()</a></code> and <code><a href="../reference/list_ratings.html">list_ratings()</a></code>.</strong> They now work on this package’s ratings, and the files are unchanged, so ratings already saved still read. <code><a href="../reference/load_rating.html">load_rating()</a></code> returns a table of dated versions, ready for <code><a href="../reference/apply_rating_versioned.html">apply_rating_versioned()</a></code> or <code><a href="../reference/rate_level.html">rate_level()</a></code>. The store needs the arrow package, which is optional.</li>
+<li>
+<strong><code><a href="../reference/rate_level.html">rate_level()</a></code> takes a table of dated versions</strong>, and rates each reading with the version in force. The flow says which in <code>rating_version</code>.</li>
+<li>
+<strong>A <code>doubtful</code> limb marks the flow it gives.</strong> When a rating has that column, <code><a href="../reference/apply_rating.html">apply_rating()</a></code> adds <code>doubtful</code> to its result.</li>
+<li>
+<code><a href="../reference/apply_rating_versioned.html">apply_rating_versioned()</a></code> lets the earliest version start open (<code>effective_from = NA</code>).</li>
+<li>
+<strong>Coming from reach.io:</strong> <code>FlodeRatingCurve</code> is <code>FlodeRatingTable</code> (<code>b</code> is <code>n</code>), <code>apply_rating(level, rating)</code> is <code>rate_level(level, rating)</code>, <code>apply_inverse_rating()</code> is <code><a href="../reference/apply_rating_inverse.html">apply_rating_inverse()</a></code>, and <code>fix_limb_continuity()</code> is <code><a href="../reference/align_limb_equations.html">align_limb_equations()</a></code>. A stage below the lowest limb used to give no flow. Here that limb is extended down to it, and the flow is marked <code>extrapolated</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="reachrate-030">reach.rate 0.3.0<a class="anchor" aria-label="anchor" href="#reachrate-030"></a></h2>
 <ul><li>

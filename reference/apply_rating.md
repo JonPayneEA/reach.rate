@@ -71,6 +71,9 @@ the range the rating covers, as defined for each class above) and
 - `"outside_operational_range"`: beyond the operational limits, if
   stated. It outranks the others.
 
+A rating with a `doubtful` column (`TRUE` for a limb not to be relied
+on) adds a fourth, `doubtful`, taken from the limb each stage used.
+
 `NA` where the stage is `NA`. A stage beyond the numerical range of the
 rating (where its top limb's equation overflows) is an error, because
 the result would not be a number. See
@@ -153,7 +156,7 @@ stage_dt <- data.table::data.table(
 )
 
 flow_dt <- apply_rating(my_fit, stage_dt)
-#> INFO [2026-12-27 08:15:30] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-27 09:17:08] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
 head(flow_dt)
 #>               datetime     stage discharge extrapolated         support
 #>                 <POSc>     <num>     <num>       <lgcl>          <char>

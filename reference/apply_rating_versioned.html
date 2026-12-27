@@ -32,7 +32,7 @@ reimplementing the discharge calculation."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,8 +118,11 @@ datetime column.</p></dd>
 <dd><p>Data.table with one row per (version, limb):
 <code>version</code>, <code>effective_from</code>, <code>effective_to</code> (both POSIXct or Date;
 <code>effective_to = NA</code> means "still current", and only the most recent
-version may have <code>NA</code> here), <code>lower_level</code>, <code>upper_level</code>, <code>C</code>, <code>a</code>,
-<code>n</code>. Version date ranges must not overlap.</p></dd>
+version may have <code>NA</code> here; <code>effective_from = NA</code> means "from the
+start", and only the earliest may have it), <code>lower_level</code>,
+<code>upper_level</code>, <code>C</code>, <code>a</code>, <code>n</code>, and optionally <code>doubtful</code>, as
+<code><a href="apply_rating.html">apply_rating()</a></code> uses it. Version date ranges must not overlap.
+<code><a href="load_rating.html">load_rating()</a></code> returns this table.</p></dd>
 
 
 <dt id="arg-stage-col-datetime-col">stage_col, datetime_col<a class="anchor" aria-label="anchor" href="#arg-stage-col-datetime-col"></a></dt>
