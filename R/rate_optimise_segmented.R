@@ -561,25 +561,20 @@ method(rating_plot, FlodeSegmentedRating) <- function(fit, n_points = 300L) {
   p <- ggplot() +
     geom_hline(
       data = data.table(bp = bp_vals),
-      aes(yintercept = bp), colour = "grey60", linetype = "dashed", linewidth = 0.5
+      aes(yintercept = bp), colour = .colour("guide"), linetype = "dotted", linewidth = 0.5
     ) +
-    geom_path(data = curve_dt, aes(x = discharge, y = stage), colour = "#1F4B4A", linewidth = 1.2) +
+    geom_path(data = curve_dt, aes(x = discharge, y = stage), colour = .colour("rating"), linewidth = 1.1) +
     geom_point(
       data = gaugings_dt,
       aes(x = discharge_cms, y = stage_m),
-      colour = "#e65100", size = 2.2, shape = 21, fill = "#ff8a65", stroke = 1
+      colour = .colour("gauging"), size = 1.6
     ) +
     labs(
-      title = sprintf("Segmented Rating (%d segment%s, Hodson et al. parameterisation)", k, if (k > 1) "s" else ""),
+      title = sprintf("Segmented rating (%d segment%s, Hodson et al. parameterisation)", k, if (k > 1) "s" else ""),
       x = "Discharge (m\u00b3/s)", y = "Stage (m)",
       caption = sprintf("R\u00b2 = %.4f  |  RMSE = %.3f m\u00b3/s  |  n = %d", coefs$r_squared, coefs$rmse_cms, coefs$n_obs)
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "grey80", fill = NA)
-    )
+    .rating_theme()
 
   print(p)
   invisible(p)

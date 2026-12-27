@@ -128,26 +128,22 @@ plot_rating_cross_section <- function(fit, cross_section,
   if (!is.null(gaugings_dt) && nrow(gaugings_dt) > 0L) {
     p <- p + geom_point(
       data = gaugings_dt, aes(x = discharge_cms, y = stage_m, colour = "Gaugings"),
-      shape = 21, stroke = 1, fill = "white", size = 2.2
+      size = 2
     )
   }
 
   p <- p +
     scale_colour_manual(
-      name = NULL,
-      values = c("Cross section" = "#8d6e63", "Rating curve" = "#01579b", "Gaugings" = "grey40"),
+      values = setNames(.colour(c("bed", "rating", "gauging")),
+                        c("Cross section", "Rating curve", "Gaugings")),
       breaks = c("Gaugings", "Rating curve", "Cross section")
     ) +
     scale_x_continuous(
       name = "Discharge (m\u00b3/s)",
       sec.axis = sec_axis(trans = to_distance, name = "Distance across channel (m)")
     ) +
-    labs(title = "Rating Curve with Cross-Section Overlay", y = "Stage (m)") +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      legend.position = "bottom"
-    )
+    labs(title = "Rating curve over the cross-section", y = "Stage (m)") +
+    .rating_theme()
 
   print(p)
   invisible(p)

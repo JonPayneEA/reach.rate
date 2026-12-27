@@ -117,17 +117,14 @@ plot_rating_curves <- function(..., n_points = 200L) {
   combined_dt <- rbindlist(curve_list)
   combined_dt[, rating := factor(rating, levels = labels)]
 
-  p <- ggplot(combined_dt, aes(x = discharge, y = stage, colour = rating)) +
+  p <- ggplot(combined_dt, aes(x = discharge, y = stage, colour = rating, linetype = rating)) +
     geom_path(linewidth = 1.1) +
+    .group_scales(labels) +
     labs(
-      title = "Rating Curve Comparison",
-      x = "Discharge (m\u00b3/s)", y = "Stage (m)", colour = NULL
+      title = "Rating curves compared",
+      x = "Discharge (m\u00b3/s)", y = "Stage (m)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      legend.position = "top"
-    )
+    .rating_theme()
 
   print(p)
   invisible(p)

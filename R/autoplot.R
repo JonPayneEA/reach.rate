@@ -23,9 +23,7 @@ NULL
 #' @export
 ggplot2::autoplot
 
-# Colour-blind safe (Okabe and Ito) and distinguishable without colour: the
-# evidence is told apart by shape, the status by line type and label.
-.plot_colours <- c(used = "#0072B2", excluded = "#8C8C8C", curve = "#D55E00", modelled = "#009E73")
+# The evidence is told apart by shape, so the chart does not rely on colour.
 .source_shapes <- c(gauging = 16, operational_rating = 17, modelled = 15, cross_section = 18,
                     structure_equation = 3, other = 4)
 
@@ -117,27 +115,28 @@ ggplot2::autoplot
     if (length(shade)) {
       shade <- rbindlist(shade)
       p <- p + geom_rect(data = shade, aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax, fill = kind), alpha = 0.18, inherit.aes = FALSE) +
-        scale_fill_manual(name = "Support", values = c(`Modelled evidence` = .plot_colours[["modelled"]], `Fitted, no evidence` = "#7F7F7F"))
+        scale_fill_manual(values = c(`Modelled evidence` = .colour("modelled"),
+                                     `Fitted, no evidence` = .colour("no_evidence")))
     }
     op <- get("operational")
     if (!anyNA(op)) {
-      p <- p + geom_hline(yintercept = op, linetype = "longdash", colour = "#444444", linewidth = 0.4) +
-        annotate("text", x = -Inf, y = op[2L], label = "operational limit", hjust = -0.05, vjust = -0.5, size = 3, colour = "#444444") +
-        annotate("text", x = -Inf, y = op[1L], label = "operational limit", hjust = -0.05, vjust = 1.4, size = 3, colour = "#444444")
+      p <- p + geom_hline(yintercept = op, linetype = "longdash", colour = .colour("limit"), linewidth = 0.5) +
+        annotate("text", x = -Inf, y = op[2L], label = "operational limit", hjust = -0.05, vjust = -0.5, size = 3, colour = .colour("soft")) +
+        annotate("text", x = -Inf, y = op[1L], label = "operational limit", hjust = -0.05, vjust = 1.4, size = 3, colour = .colour("soft"))
     }
   }
 
   bd <- if (band) .autoplot_band(x, n_points) else NULL
   if (!is.null(bd)) {
     p <- p + geom_ribbon(data = bd, aes(y = stage, xmin = lower, xmax = upper), orientation = "y",
-                         fill = .plot_colours[["curve"]], alpha = 0.22, inherit.aes = FALSE)
+                         fill = .colour("rating"), alpha = 0.25, inherit.aes = FALSE)
   }
 
   # Interior breakpoints, drawn faintly, so the limbs can be seen.
   breaks <- if (S7_inherits(x, FlodeRating)) sort(x@limbs$upper_stage_m)[-nrow(x@limbs)] else numeric(0)
-  if (length(breaks)) p <- p + geom_hline(yintercept = breaks, linetype = "dotted", colour = "#999999", linewidth = 0.3)
+  if (length(breaks)) p <- p + geom_hline(yintercept = breaks, linetype = "dotted", colour = .colour("guide"), linewidth = 0.4)
 
-  p <- p + geom_line(data = curve, aes(x = discharge, y = stage, group = limb), colour = .plot_colours[["curve"]], linewidth = 0.9)
+  p <- p + geom_line(data = curve, aes(x = discharge, y = stage, group = limb), colour = .colour("rating"), linewidth = 0.9)
 
   if (!is.null(ev) && nrow(ev)) {
     types <- intersect(names(.source_shapes), unique(ev$source_type))
@@ -145,8 +144,10 @@ ggplot2::autoplot
     ev[, use := factor(ifelse(is.na(included) | included, "used in the fit", "excluded"), levels = c("used in the fit", "excluded"))]
     p <- p + geom_point(data = ev, aes(x = discharge_cms, y = stage_m, shape = source_type, colour = use,
                                       alpha = use, size = use), stroke = 0.9) +
-      scale_shape_manual(name = "Evidence", values = .source_shapes, breaks = types, drop = TRUE) +
-      scale_colour_manual(name = NULL, values = c(`used in the fit` = .plot_colours[["used"]], excluded = .plot_colours[["excluded"]]), drop = TRUE) +
+      scale_shape_manual(values = .source_shapes, breaks = types, drop = TRUE) +
+      scale_colour_manual(values = c(`used in the fit` = .colour("gauging"), excluded = .colour("excluded")), drop = TRUE,
+                          # With nothing left out there is nothing to tell apart.
+                          guide = if (any(ev$use == "excluded")) "legend" else "none") +
       scale_alpha_manual(values = c(`used in the fit` = 0.95, excluded = 0.55), guide = "none") +
       scale_size_manual(values = c(`used in the fit` = 2.2, excluded = 1.8), guide = "none")
   }
@@ -160,8 +161,7 @@ ggplot2::autoplot
                        if (!is.null(bd)) "95% bootstrap band"), collapse = "; "),
     caption = .plot_caption(x)
   ) +
-    theme_minimal(base_size = 11) +
-    theme(legend.position = "right", plot.caption = element_text(hjust = 0, colour = "#444444"))
+    .rating_theme()
 }
 
 #' Plot a rating with ggplot2
@@ -178,9 +178,9 @@ ggplot2::autoplot
 #' * the **gaugings**, shaped by `source_type` (a circle for a gauging, other
 #'   shapes for modelled, cross-section, structure and operational-rating
 #'   evidence) so evidence that is not a measurement cannot be mistaken for
-#'   one; rows excluded from the fit are drawn grey, smaller and fainter,
-#'   never hidden;
-#' * the **curve**, with the interior breakpoints marked faintly;
+#'   one; they are black, and rows excluded from the fit are drawn grey,
+#'   smaller and fainter, never hidden;
+#' * the **curve**, in blue, with the interior breakpoints marked faintly;
 #' * a **95% band** from the bootstrap draws, if the fit made them (the
 #'   caption and subtitle say so; there is no band to draw otherwise);
 #' * the **stage ranges the rating rests on**: a green tint over the range of

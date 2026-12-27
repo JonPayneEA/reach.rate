@@ -199,30 +199,25 @@ plot_rating_interval <- function(fit, conf_level = 0.95, n_points = 150L) {
   p <- ggplot(interval_dt, aes(y = stage)) +
     geom_ribbon(
       aes(xmin = discharge_lower, xmax = discharge_upper),
-      orientation = "y", fill = "#0288d1", alpha = 0.2
+      orientation = "y", fill = .colour("rating"), alpha = 0.25
     ) +
-    geom_path(aes(x = discharge_mean), colour = "#0288d1", linewidth = 1.2) +
+    geom_path(aes(x = discharge_mean), colour = .colour("rating"), linewidth = 1.1) +
     geom_point(
       data = gaugings_dt,
       aes(x = discharge_cms, y = stage_m),
-      colour = "#e65100", size = 2.2, shape = 21, fill = "#ff8a65", stroke = 1
+      colour = .colour("gauging"), size = 1.8
     ) +
     labs(
-      title = sprintf("Rating Curve with %.0f%% Bootstrap Prediction Interval", conf_level * 100),
+      title = sprintf("Rating curve with its %.0f%% bootstrap prediction interval", conf_level * 100),
       x = "Discharge (m\u00b3/s)", y = "Stage (m)",
-      caption = "Shaded band = bootstrap prediction interval  |  Points = gauged observations"
+      caption = "Shaded: the bootstrap prediction interval. Points: gaugings."
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "grey80", fill = NA)
-    )
+    .rating_theme()
 
   if (nrow(limbs_dt) > 1L) {
     p <- p + geom_hline(
       yintercept = limbs_dt$upper_stage_m[-nrow(limbs_dt)],
-      colour = "grey50", linetype = "dashed", linewidth = 0.5
+      colour = .colour("guide"), linetype = "dotted", linewidth = 0.5
     )
   }
 
@@ -287,7 +282,7 @@ run_demo <- function(plot = TRUE) {
 
   # 6. Plot both views
   if (plot) {
-    rating_plot(fit, colours = c(3, 4, 2))
+    rating_plot(fit, colours = .group_style(3)$colour)
     plot_rc_gaps(rc_raw_dt, rc_fixed_dt)
   }
 

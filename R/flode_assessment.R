@@ -280,18 +280,18 @@ method(.s7_print, FlodeAssessment) <- function(x, ...) {
   chk[, status := factor(status, levels = .assessment_statuses)]
   chk[, check_label := factor(check_id, levels = rev(check_id))]
   chk[, tile_label := ifelse(n_affected > 0L, sprintf("%s (%d)", status, n_affected), as.character(status))]
-  fills <- c(pass = "#2E7D32", warning = "#B26A00", fail = "#B3261E", not_assessed = "#5F6368")
   p <- ggplot(chk, aes(x = domain, y = check_label, fill = status)) +
-    geom_tile(colour = "white", linewidth = 1) +
-    geom_text(aes(label = tile_label), colour = "white", size = 3.2) +
-    scale_fill_manual(values = fills, drop = FALSE, name = "Status") +
+    geom_tile(colour = .colour("paper"), linewidth = 1, show.legend = TRUE) +
+    geom_text(aes(label = tile_label), colour = .colour("paper"), size = 3.2) +
+    scale_fill_manual(values = .status_colours, drop = FALSE,
+                      labels = function(s) gsub("_", " ", s, fixed = TRUE)) +
     labs(
       x = NULL, y = NULL,
       title = sprintf("Checks on %s", x@subject),
       subtitle = sprintf("Overall: %s. Number of rows affected in brackets.", .assessment_overall(x@checks))
     ) +
-    theme_minimal(base_size = 11) +
-    theme(panel.grid = element_blank(), legend.position = "bottom")
+    reach.viz::theme_flood(grid = "none") +
+    theme(axis.line.x = element_blank(), axis.ticks.x = element_blank())
   p
 }
 

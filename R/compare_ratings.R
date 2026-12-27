@@ -295,7 +295,7 @@ plot_rating_comparison <- function(cmp, old_label = "Old", new_label = "New") {
   }
 
   discharge_dt <- copy(cmp$discharge)
-  colour_map <- setNames(c("grey40", "#0288d1"), c(old_label, new_label))
+  colour_map <- setNames(.colour(c("earlier", "rating")), c(old_label, new_label))
 
   p_curves <- ggplot(discharge_dt) +
     geom_path(
@@ -306,26 +306,21 @@ plot_rating_comparison <- function(cmp, old_label = "Old", new_label = "New") {
       aes(x = discharge_new, y = stage, colour = new_label),
       linetype = "solid", linewidth = 1.2
     ) +
-    scale_colour_manual(name = NULL, values = colour_map) +
+    scale_colour_manual(values = colour_map, breaks = c(old_label, new_label)) +
     labs(
-      title = "Rating Comparison",
-      x = "Discharge (m\u00b3/s)", y = "Stage"
+      title = "The two ratings",
+      x = .discharge_label, y = "Stage (m)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      legend.position = "top"
-    )
+    .rating_theme()
 
   p_diff <- ggplot(discharge_dt, aes(x = stage, y = discharge_diff)) +
-    geom_hline(yintercept = 0, colour = "grey50", linetype = "dashed") +
-    geom_line(colour = "firebrick", linewidth = 1) +
+    geom_hline(yintercept = 0, colour = .colour("guide"), linetype = "dashed") +
+    geom_line(colour = .colour("rating"), linewidth = 1) +
     labs(
-      title = sprintf("Discharge Difference (%s - %s)", new_label, old_label),
-      x = "Stage", y = "Discharge difference (m\u00b3/s)"
+      title = sprintf("Difference in discharge (%s less %s)", new_label, old_label),
+      x = "Stage (m)", y = "Difference (m\u00b3/s)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(plot.title = element_text(face = "bold", size = 12))
+    reach.viz::theme_flood()
 
   combined <- grid.arrange(p_curves, p_diff, ncol = 1, heights = c(2, 1))
   invisible(combined)

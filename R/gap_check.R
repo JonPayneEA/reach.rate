@@ -1394,10 +1394,10 @@ resolve_rc_gaps <- function(rc_dt,
 #' Produces a ggplot2 figure overlaying the original (dashed) and corrected
 #' (solid) rating curves. Works for any number of limbs.
 #'
-#' The original (Before) curve is drawn as one dashed line per limb,
-#' coloured by limb ID, so gaps between independently-fitted segments are
-#' visible. The corrected (After) curve is drawn the same way; junction
-#' dots bridge the colour seam where adjacent limbs meet post-resolution.
+#' The corrected (After) curve is drawn as one solid line per limb,
+#' coloured by limb ID. The original (Before) curve goes over it as a thin
+#' dashed black line per limb, so gaps between independently-fitted segments
+#' are visible. Dots mark the junctions where adjacent limbs now meet.
 #'
 #' Flagged gap junctions are marked with a dotted horizontal line; labels
 #' are pinned to the right margin and staggered vertically so they never
@@ -1482,28 +1482,27 @@ plot_rc_gaps <- function(rc_before_dt,
     # first point has been raised above the second by the gap-resolution
     # step. geom_path connects in data order (stage-ascending), always safe.
     geom_path(
-      data = before_dt,
-      aes(x = discharge_, y = stage_, colour = limb_f, group = limb_f),
-      linetype = "dashed", linewidth = 0.65
-    ) +
-    geom_path(
       data = after_dt,
       aes(x = discharge_, y = stage_, colour = limb_f, group = limb_f),
       linetype = "solid", linewidth = 1.2
     ) +
-    scale_colour_discrete(name = "Limb") +
+    # The original goes on top, or the corrected curve would hide it.
+    geom_path(
+      data = before_dt,
+      aes(x = discharge_, y = stage_, group = limb_f),
+      colour = .colour("ink"), linetype = "dashed", linewidth = 0.5
+    ) +
+    scale_colour_manual(
+      values = .group_style(nlevels(after_dt$limb_f))$colour,
+      labels = function(l) paste("Limb", l)
+    ) +
     labs(
-      title = "Rating Curve: Gap Detection & Resolution",
+      title = "Gaps between limbs, and their correction",
       x = "Discharge (m\u00b3/s)",
       y = paste0("Stage (", stage_col, ")"),
-      caption = "Dashed = original | Solid = corrected | Dots = resolved junctions | Doubtful limbs hidden"
+      caption = "Solid: corrected. Dashed: original. Dots: resolved junctions. Doubtful limbs are left out."
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "grey80", fill = NA)
-    )
+    .rating_theme()
 
   if (!is.null(gaps_dt) && any(gaps_dt$gap_flagged)) {
     flagged_dt <- gaps_dt[gap_flagged == TRUE]
@@ -1542,24 +1541,24 @@ plot_rc_gaps <- function(rc_before_dt,
       geom_hline(
         data = flagged_dt,
         aes(yintercept = stage_break),
-        colour = "firebrick", linetype = "dotted", linewidth = 0.5
+        colour = .colour("guide"), linetype = "dotted", linewidth = 0.5
       ) +
       geom_point(
         data = jct_pts_dt,
         aes(x = discharge_, y = stage_),
-        colour = "grey20", size = 2.5, shape = 16
+        colour = .colour("ink"), size = 2.5, shape = 16
       ) +
       geom_segment(
         data = label_dt,
         aes(x = x, xend = x, y = y, yend = y_junction),
-        colour = "firebrick", linewidth = 0.4, linetype = "solid"
+        colour = .colour("guide"), linewidth = 0.4, linetype = "solid"
       ) +
       geom_label(
         data = label_dt,
         aes(x = x, y = y, label = label),
-        hjust = 1, vjust = 0.5,
-        colour = "firebrick", size = 3,
-        label.size = 0.2, fill = "white", alpha = 0.9
+        hjust = 1, vjust = -0.1,
+        colour = .colour("ink"), size = 3,
+        label.size = 0, fill = .colour("paper"), alpha = 0.9
       )
   }
 
@@ -1617,22 +1616,19 @@ method(rating_plot, FlodeRatingTable) <- function(fit, n_points = 200L) {
     geom_path(linewidth = 1.2) +
     labs(
       title = sprintf(
-        "Rating Table (%d limb%s, status: %s)",
+        "Rating table (%d limb%s, status: %s)",
         n_limbs, if (n_limbs > 1L) "s" else "", fit@fit_origin
       ),
-      x = "Discharge (m\u00b3/s)", y = "Stage (m)", colour = "Limb"
+      x = "Discharge (m\u00b3/s)", y = "Stage (m)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "grey80", fill = NA)
-    )
+    scale_colour_manual(values = .group_style(n_limbs)$colour,
+                        labels = function(l) paste("Limb", l)) +
+    .rating_theme()
 
   if (n_limbs > 1L) {
     p <- p + geom_hline(
       yintercept = table_dt$upper_level[-n_limbs],
-      colour = "grey60", linetype = "dashed", linewidth = 0.5
+      colour = .colour("guide"), linetype = "dotted", linewidth = 0.5
     )
   }
 

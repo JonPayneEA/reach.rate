@@ -423,15 +423,15 @@ method(.s7_print, FlodeSensitivity) <- function(x, ...) {
   worst <- x@summary[is.finite(max_abs_change_pct), .SD[which.max(max_abs_change_pct)], by = test]
   d[, worst := paste(test, variant) %in% paste(worst$test, worst$variant)]
   ggplot(d, aes(x = stage_m, y = change_pct, group = variant, linewidth = worst, alpha = worst)) +
-    geom_hline(yintercept = 0, colour = "grey40") +
-    geom_line(colour = "#1F6FB5") +
+    geom_hline(yintercept = 0, colour = .colour("guide")) +
+    geom_line(colour = .colour("rating")) +
     scale_linewidth_manual(values = c(`FALSE` = 0.35, `TRUE` = 1.1), guide = "none") +
     scale_alpha_manual(values = c(`FALSE` = 0.35, `TRUE` = 1), guide = "none") +
     facet_wrap(~ test, scales = "free_y") +
     labs(x = "Stage (m)", y = "Change in discharge (%)",
          title = "Sensitivity of discharge to the evidence and the fit",
          subtitle = "Each line is one variant; the largest change in each test is drawn heavier.") +
-    theme_minimal(base_size = 11)
+    reach.viz::theme_flood()
 }
 
 #' @noRd
