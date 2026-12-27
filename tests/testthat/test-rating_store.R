@@ -8,11 +8,18 @@ store_rating <- function(C = 10) {
 
 day <- function(x) as.POSIXct(x, tz = "UTC")
 
+# R deletes the session's temporary folder when it ends.
+new_root <- function() {
+  root <- tempfile("ratings")
+  dir.create(root)
+  root
+}
+
 save_quietly <- function(...) suppressMessages(save_rating(..., saved_by = "tester"))
 
 test_that("a rating saved reads back as it was, with its dates", {
   skip_if_not_installed("arrow")
-  root <- withr::local_tempdir()
+  root <- new_root()
   save_quietly(store_rating(), "A", root, effective_from = as.Date("2020-01-01"),
                effective_to = as.Date("2021-01-01"), source = "WISKI")
   h <- load_rating("A", root)
@@ -27,7 +34,7 @@ test_that("a rating saved reads back as it was, with its dates", {
 # The files reach.io's save_rating() wrote before this moved here: the last day is included.
 test_that("a store written by reach.io reads here", {
   skip_if_not_installed("arrow")
-  root <- withr::local_tempdir()
+  root <- new_root()
   path <- file.path(root, "gold", "hydrometric", "ratings", "ratings.parquet")
   dir.create(dirname(path), recursive = TRUE)
   arrow::write_parquet(data.frame(
@@ -46,7 +53,7 @@ test_that("a store written by reach.io reads here", {
 
 test_that("versions are numbered by site and tier, and only that site and tier is superseded", {
   skip_if_not_installed("arrow")
-  root <- withr::local_tempdir()
+  root <- new_root()
   save_quietly(store_rating(), "A", root, tier = "bronze")
   save_quietly(store_rating(), "A", root, tier = "silver")
   save_quietly(store_rating(), "B", root, tier = "bronze")
@@ -67,7 +74,7 @@ test_that("versions are numbered by site and tier, and only that site and tier i
 
 test_that("a table of dated versions is saved together, and all of it is active", {
   skip_if_not_installed("arrow")
-  root <- withr::local_tempdir()
+  root <- new_root()
   save_quietly(store_rating(), "A", root)
   history <- data.table(
     version = c("old", "new"), effective_from = as.Date(c("2019-01-01", "2020-01-01")),
@@ -83,7 +90,7 @@ test_that("a table of dated versions is saved together, and all of it is active"
 
 test_that("a rating that cannot be saved leaves the store alone", {
   skip_if_not_installed("arrow")
-  root <- withr::local_tempdir()
+  root <- new_root()
   expect_error(save_rating(store_rating(), "", root), "one station's id")
   expect_error(save_rating("rating", "A", root), "must be a FlodeRatingTable")
   expect_error(save_rating(store_rating(), "A", root, effective_from = day("2020-01-01 06:00")),
