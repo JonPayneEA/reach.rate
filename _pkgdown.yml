@@ -236,6 +236,9 @@ reference:
   - expand_rating_table
   - resolve_rc_gaps
   - apply_rating_versioned
+  - save_rating
+  - load_rating
+  - list_ratings
 
 - title: Rating objects
   desc: >

@@ -24,6 +24,10 @@
 #' * `level` holds the level that was rated.
 #' * `extrapolated` is `TRUE` where the level fell outside every limb.
 #' * `support` is carried from [apply_rating()].
+#' * `doubtful` is `TRUE` where the limb used is marked doubtful, when the
+#'   rating has that column.
+#' * `rating_version` is the version applied, when `fit` is a table of dated
+#'   versions.
 #'
 #' A missing level stays missing. Nothing is filled or interpolated, and
 #' `quality` flags pass through unchanged, so downstream checks still see
@@ -35,7 +39,9 @@
 #' methods.
 #'
 #' @param level A reach.io `FlodeLevel_15min` or `FlodeLevel_Daily`.
-#' @param fit A rating accepted by [apply_rating()].
+#' @param fit A rating accepted by [apply_rating()], or a table of dated
+#'   versions such as [load_rating()] returns, applied with
+#'   [apply_rating_versioned()].
 #' @param ... Passed to [apply_rating()].
 #'
 #' @return A `FlodeFlow_15min` (from `FlodeLevel_15min`) or `FlodeFlow_Daily`
@@ -69,7 +75,12 @@ rate_level <- S7::new_generic("rate_level", "level", function(level, fit, ...) {
 .rate_level_readings <- function(readings, fit, ...) {
   readings <- data.table::as.data.table(readings)
   stage_dt <- data.table::data.table(stage = as.numeric(readings$value))
-  rated <- apply_rating(fit, stage_dt, ...)
+  rated <- if (is.data.frame(fit)) {
+    data.table::set(stage_dt, j = "datetime", value = readings$dateTime)
+    apply_rating_versioned(stage_dt, fit, ...)
+  } else {
+    apply_rating(fit, stage_dt, ...)
+  }
   if (nrow(rated) != nrow(readings)) {
     stop("rate_level: the rating returned ", nrow(rated), " rows for ",
          nrow(readings), " readings.", call. = FALSE)
@@ -79,6 +90,10 @@ rate_level <- S7::new_generic("rate_level", "level", function(level, fit, ...) {
   data.table::set(out, j = "value", value = rated$discharge)
   data.table::set(out, j = "extrapolated", value = rated$extrapolated)
   data.table::set(out, j = "support", value = rated$support)
+  for (column in intersect(c("doubtful", "version"), names(rated))) {
+    data.table::set(out, j = if (column == "version") "rating_version" else column,
+                    value = rated[[column]])
+  }
   out
 }
 

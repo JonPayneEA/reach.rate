@@ -133,6 +133,10 @@ method(apply_rating, FlodeRatingTable) <- function(fit, stage_dt, stage_col = "s
   set(out_dt, j = out_col, value = discharge)
   set(out_dt, j = "extrapolated", value = extrapolated)
   set(out_dt, j = "support", value = .support_class(fit, stage_vals))
+  # A limb someone marked as not to be relied on marks the flow it gives.
+  if ("doubtful" %in% names(rating_dt)) {
+    set(out_dt, j = "doubtful", value = as.logical(rating_dt$doubtful)[evaluated$limb])
+  }
 
   n_extrap <- sum(extrapolated, na.rm = TRUE)
   if (n_extrap > 0L) {
@@ -274,6 +278,32 @@ apply_rating_interval <- function(stage_dt, rating_boot_dt, stage_col = "stage",
   result_dt[]
 }
 
+# The versions in a table of dated ratings, one row each in date order, checked: every column
+# there, no two in force at once, and only the ends open.
+.check_rating_history <- function(rating_history_dt, fn) {
+  if (!is.data.frame(rating_history_dt)) stop("rating_history_dt must be a data.frame or data.table")
+  required <- c("version", "effective_from", "effective_to", "lower_level", "upper_level", "C", "a", "n")
+  missing <- setdiff(required, names(rating_history_dt))
+  if (length(missing)) {
+    stop(fn, ": rating_history_dt is missing column(s): ", paste(missing, collapse = ", "))
+  }
+  versions_dt <- unique(as.data.table(rating_history_dt)[, .(version, effective_from, effective_to)])
+  setorder(versions_dt, effective_from, na.last = FALSE)
+  n_versions <- nrow(versions_dt)
+  if (n_versions > 1L) {
+    if (anyNA(versions_dt$effective_to[-n_versions])) {
+      stop(fn, ": only the most recent rating version may have effective_to = NA (open-ended).")
+    }
+    if (anyNA(versions_dt$effective_from[-1L])) {
+      stop(fn, ": only the earliest rating version may have effective_from = NA (from the start).")
+    }
+    if (any(versions_dt$effective_from[-1L] < versions_dt$effective_to[-n_versions])) {
+      stop(fn, ": rating_history_dt has overlapping version date ranges.")
+    }
+  }
+  versions_dt
+}
+
 #' Apply a versioned rating to a stage time series
 #'
 #' @description
@@ -292,8 +322,11 @@ apply_rating_interval <- function(stage_dt, rating_boot_dt, stage_col = "stage",
 #' @param rating_history_dt Data.table with one row per (version, limb):
 #'   `version`, `effective_from`, `effective_to` (both POSIXct or Date;
 #'   `effective_to = NA` means "still current", and only the most recent
-#'   version may have `NA` here), `lower_level`, `upper_level`, `C`, `a`,
-#'   `n`. Version date ranges must not overlap.
+#'   version may have `NA` here; `effective_from = NA` means "from the
+#'   start", and only the earliest may have it), `lower_level`,
+#'   `upper_level`, `C`, `a`, `n`, and optionally `doubtful`, as
+#'   [apply_rating()] uses it. Version date ranges must not overlap.
+#'   [load_rating()] returns this table.
 #' @param stage_col,datetime_col Character. Column names in `stage_dt`.
 #'   Defaults `"stage"`, `"datetime"`.
 #' @param out_col Character. Default `"discharge"`.
@@ -324,30 +357,13 @@ apply_rating_versioned <- function(stage_dt, rating_history_dt,
                                     stage_col = "stage", datetime_col = "datetime",
                                     out_col = "discharge") {
   if (!is.data.frame(stage_dt)) stop("stage_dt must be a data.frame or data.table")
-  if (!is.data.frame(rating_history_dt)) stop("rating_history_dt must be a data.frame or data.table")
   if (!stage_col %in% names(stage_dt)) stop("stage_col must be a column of stage_dt")
   if (!datetime_col %in% names(stage_dt)) stop("datetime_col must be a column of stage_dt")
 
-  required <- c("version", "effective_from", "effective_to", "lower_level", "upper_level", "C", "a", "n")
-  missing <- setdiff(required, names(rating_history_dt))
-  if (length(missing)) {
-    stop("apply_rating_versioned(): rating_history_dt is missing column(s): ", paste(missing, collapse = ", "))
-  }
-
+  versions_dt <- .check_rating_history(rating_history_dt, "apply_rating_versioned()")
   rating_history_dt <- as.data.table(rating_history_dt)
-  versions_dt <- unique(rating_history_dt[, .(version, effective_from, effective_to)])
-  setorder(versions_dt, effective_from)
+  limb_cols <- c("lower_level", "upper_level", "C", "a", "n", intersect("doubtful", names(rating_history_dt)))
   n_versions <- nrow(versions_dt)
-
-  if (n_versions > 1L && any(is.na(versions_dt$effective_to[-n_versions]))) {
-    stop("apply_rating_versioned(): only the most recent rating version may have effective_to = NA (open-ended).")
-  }
-  if (n_versions > 1L) {
-    overlap <- any(versions_dt$effective_from[-1] < versions_dt$effective_to[-n_versions])
-    if (overlap) {
-      stop("apply_rating_versioned(): rating_history_dt has overlapping version date ranges.")
-    }
-  }
 
   out_dt <- copy(as.data.table(stage_dt))
   out_dt[, .row_id := .I]
@@ -355,7 +371,7 @@ apply_rating_versioned <- function(stage_dt, rating_history_dt,
 
   version_for_row <- rep(NA_character_, nrow(out_dt))
   for (v in seq_len(n_versions)) {
-    in_effect <- datetime_vals >= versions_dt$effective_from[v] &
+    in_effect <- (is.na(versions_dt$effective_from[v]) | datetime_vals >= versions_dt$effective_from[v]) &
       (is.na(versions_dt$effective_to[v]) | datetime_vals < versions_dt$effective_to[v])
     version_for_row[in_effect] <- as.character(versions_dt$version[v])
   }
@@ -377,7 +393,7 @@ apply_rating_versioned <- function(stage_dt, rating_history_dt,
     ver <- as.character(versions_dt$version[v])
     rows_v_dt <- out_dt[version == ver]
     if (nrow(rows_v_dt) == 0L) next
-    rating_v_dt <- rating_history_dt[as.character(version) == ver, .(lower_level, upper_level, C, a, n)]
+    rating_v_dt <- rating_history_dt[as.character(version) == ver, limb_cols, with = FALSE]
     rating_v_table <- FlodeRatingTable(table = rating_v_dt)
     result_list[[v]] <- apply_rating(rating_v_table, rows_v_dt, stage_col = stage_col, out_col = out_col)
   }

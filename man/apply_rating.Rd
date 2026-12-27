@@ -44,6 +44,9 @@ within its range;
 stated. It outranks the others.
 }
 
+A rating with a \code{doubtful} column (\code{TRUE} for a limb not to be relied
+on) adds a fourth, \code{doubtful}, taken from the limb each stage used.
+
 \code{NA} where the stage is \code{NA}. A stage beyond the numerical range of the
 rating (where its top limb's equation overflows) is an error, because
 the result would not be a number. See \code{\link[=rating_support]{rating_support()}} for the ranges.
