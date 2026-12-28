@@ -151,6 +151,36 @@ interior breakpoints fixed unless you explicitly ask for
 giving up the independence that made each limb's own fit a comparatively
 easy, well-behaved three-parameter problem.
 
+# From flow back to level
+
+`apply_rating_inverse()` takes a segmented fit directly:
+
+```{r segmented-inverse}
+flow_dt <- apply_rating(fit_seg, c(1.0, 1.6, 1.8, 2.6))
+apply_rating_inverse(fit_seg, flow_dt[, .(discharge)], out_col = "stage_back_m")
+```
+
+Below the second breakpoint only one factor is active, so the equation
+inverts exactly. Above it there is no algebraic inverse, and the stage is
+found numerically.
+
+An upper exponent can be negative, which flattens the curve. If it is
+negative enough, discharge stops rising at some stage above the gaugings.
+The inverse then answers on the rising part only. A discharge the rating
+never reaches gives `NA`, with a warning that names the stage where it
+stops rising.
+
+`as_rating_table()` gives the equations without the gaugings, one row per
+segment:
+
+```{r segmented-table}
+as_rating_table(fit_seg)
+```
+
+This is a `FlodeSegmentedRatingTable`, not a `FlodeRatingTable`. Its rows
+multiply together, so none gives a discharge on its own, and the functions
+that compare or join limbs do not take it.
+
 # References
 
 Hodson, T.O., et al. (2024). Rating curve estimation under model and

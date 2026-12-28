@@ -2,19 +2,20 @@
 % Please edit documentation in R/flode_classes.R
 \name{as_rating_table}
 \alias{as_rating_table}
-\title{Convert a fit to gap_check's equation-table representation (S7 generic)}
+\title{The equations of a fit, as a table (S7 generic)}
 \usage{
 as_rating_table(fit, ...)
 }
 \arguments{
-\item{fit}{A \link{FlodeRating}.}
+\item{fit}{A \link{FlodeRating} or \link{FlodeSegmentedRating}.}
 
 \item{...}{Passed to the class-specific method; none are used.}
 }
 \value{
 A \link{FlodeRatingTable} with status \code{"independently_fitted"} and no
 previous version, ready for \code{\link[=expand_rating_table]{expand_rating_table()}}. A \code{doubtful}
-column, if \code{\link[=flag_extrapolated_limbs]{flag_extrapolated_limbs()}} has added one, is kept.
+column, if \code{\link[=flag_extrapolated_limbs]{flag_extrapolated_limbs()}} has added one, is kept. For a
+\link{FlodeSegmentedRating}, a \link{FlodeSegmentedRatingTable}.
 }
 \description{
 Turns a fitted \link{FlodeRating} into the equation table (\code{lower_level},
@@ -23,9 +24,10 @@ Turns a fitted \link{FlodeRating} into the equation table (\code{lower_level},
 and \code{\link[=apply_rating_inverse]{apply_rating_inverse()}} work with. Replaces
 \code{fitted_rating_to_table()}.
 
-There is a method for \link{FlodeRating} only. A \link{FlodeSegmentedRating} is
-one joint model with no independent limbs, so it has no table form; a
-\link{FlodeRatingTable} is already one.
+A \link{FlodeSegmentedRating} is one joint equation with no independent limbs,
+so it gives a different class, \link{FlodeSegmentedRatingTable}, with a row per
+segment. \code{\link[=apply_rating]{apply_rating()}} and \code{\link[=apply_rating_inverse]{apply_rating_inverse()}} take it; the
+functions that compare or join limbs do not.
 }
 \examples{
 set.seed(1)

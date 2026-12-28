@@ -40,7 +40,7 @@ NULL
 # Evidence ranges for a fit: observed from gaugings, modelled from the rest.
 .evidence_ranges <- function(x) {
   empty <- list(observed = c(NA_real_, NA_real_, 0L), modelled = c(NA_real_, NA_real_, 0L))
-  if (S7_inherits(x, FlodeRatingTable)) return(empty)
+  if (.is_equation_table(x)) return(empty)
   g <- as.data.table(x@gaugings)
   g <- g[is.finite(stage_m) & (is.na(included) | included)]
   if (!nrow(g)) return(empty)
@@ -54,6 +54,7 @@ NULL
 .fitted_range <- function(x) {
   if (S7_inherits(x, FlodeRating)) return(c(min(x@limbs$lower_stage_m), max(x@limbs$upper_stage_m)))
   if (S7_inherits(x, FlodeRatingTable)) return(c(min(x@table$lower_level), max(x@table$upper_level)))
+  if (S7_inherits(x, FlodeSegmentedRatingTable)) return(c(x@gauged_lower_m, x@gauged_upper_m))
   s <- x@gaugings$stage_m
   s <- s[is.finite(s)]
   if (length(s)) range(s) else c(NA_real_, NA_real_)
@@ -70,7 +71,7 @@ NULL
 }
 
 .operational_range <- function(x) {
-  if (S7_inherits(x, FlodeRatingTable)) return(list(range = c(NA_real_, NA_real_), basis = NA_character_))
+  if (.is_equation_table(x)) return(list(range = c(NA_real_, NA_real_), basis = NA_character_))
   lim <- x@provenance$operational_limits
   if (is.null(lim)) return(list(range = c(NA_real_, NA_real_), basis = NA_character_))
   list(range = c(lim$lower_stage_m, lim$upper_stage_m), basis = if (is.na(lim$basis)) "no basis recorded" else lim$basis)

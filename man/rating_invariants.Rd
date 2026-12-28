@@ -7,7 +7,8 @@
 rating_invariants(x, continuity_tol = 0.01)
 }
 \arguments{
-\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating} or \link{FlodeRatingTable}.}
+\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating}, \link{FlodeRatingTable} or
+\link{FlodeSegmentedRatingTable}.}
 
 \item{continuity_tol}{Number. The relative jump in discharge at a
 junction above which \code{limb_continuity} warns. Default 0.01.}

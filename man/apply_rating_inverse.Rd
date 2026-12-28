@@ -14,9 +14,8 @@ apply_rating_inverse(
 )
 }
 \arguments{
-\item{fit}{A \link{FlodeRating} or \link{FlodeRatingTable}. A \code{FlodeRating} is
-bridged via \code{\link[=as_rating_table]{as_rating_table()}} first, the same one-line pattern
-\code{\link[=align_limb_equations]{align_limb_equations()}}/\code{\link[=graft_rating]{graft_rating()}} already use.}
+\item{fit}{A \link{FlodeRating}, \link{FlodeSegmentedRating}, \link{FlodeRatingTable} or
+\link{FlodeSegmentedRatingTable}.}
 
 \item{discharge_dt}{Data.frame or data.table with a discharge column
 (named by \code{discharge_col}, default \code{"discharge"}); any other columns
@@ -35,7 +34,9 @@ the absolute or the relative tolerance.}
 \code{out_col} (the inverted stage; \code{NA} where \code{discharge <= 0}) and
 \code{extrapolated} (logical; \code{TRUE} where the discharge fell outside
 every limb's own range and was extrapolated from the nearest one;
-\code{NA} where \code{discharge <= 0}, since no lookup was attempted there).
+\code{NA} where \code{discharge <= 0}, since no lookup was attempted there). For a
+segmented rating, as in \code{\link[=apply_rating]{apply_rating()}}, only discharge above that of
+the highest gauged stage counts as extrapolated.
 }
 \description{
 The other direction from \code{\link[=apply_rating]{apply_rating()}}: given a discharge series,
@@ -71,6 +72,13 @@ table alone can detect that condition, so this is a documented
 limitation, not a runtime check. Uncertainty propagation through the
 inverse (via the local derivative \verb{dH/dQ = 1/(C n (H-a)^\{n-1\})}) is
 not included in this first version.
+
+\strong{A segmented rating} has no junctions, so there is no gap to check and
+\code{tol_abs} and \code{tol_rel} are not used. Its first segment is inverted exactly
+and the rest numerically, on whole columns at once. An upper exponent below
+0 can make discharge stop rising at some stage above the gauged range. The
+stage returned is always the one on the rising part. A discharge the rating
+never reaches gives \code{NA}, with a warning that names that stage.
 }
 \examples{
 # C on the upper limb (2.410481) is chosen so the two equations agree

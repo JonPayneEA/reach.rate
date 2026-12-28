@@ -88,5 +88,5 @@ test_that("apply_rating_inverse validates its inputs", {
   tbl <- build_gap_free_table()
   expect_error(apply_rating_inverse(tbl, "not a data.frame"), "data.frame or data.table")
   expect_error(apply_rating_inverse(tbl, data.frame(x = 1)), "discharge_col")
-  expect_error(apply_rating_inverse("not a fit", data.frame(discharge = 1)), "FlodeRating or FlodeRatingTable")
+  expect_error(apply_rating_inverse("not a fit", data.frame(discharge = 1)), "must be a FlodeRating, FlodeSegmentedRating")
 })

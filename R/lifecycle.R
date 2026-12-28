@@ -197,7 +197,7 @@ set_lifecycle <- function(x, to, by, reason, at = Sys.time(), allow_self_approva
 #' rating_lifecycle(fit)
 #' @export
 rating_lifecycle <- function(x) {
-  if (S7_inherits(x, FlodeRatingTable)) return(.empty_lifecycle_log())
+  if (.is_equation_table(x)) return(.empty_lifecycle_log())
   if (!(S7_inherits(x, FlodeRating) || S7_inherits(x, FlodeSegmentedRating))) {
     stop("rating_lifecycle(): x must be a FlodeRating, FlodeSegmentedRating or FlodeRatingTable, not ",
          class(x)[1L], call. = FALSE)
@@ -210,7 +210,7 @@ rating_lifecycle <- function(x) {
 # when there is no record, or when an amendment has since put the rating back to
 # draft so that the last record no longer describes it.
 .lifecycle_line <- function(x) {
-  if (S7_inherits(x, FlodeRatingTable)) return(character(0))
+  if (.is_equation_table(x)) return(character(0))
   log <- x@provenance$lifecycle_log
   if (is.null(log) || !nrow(log)) return(character(0))
   last <- log[nrow(log), ]

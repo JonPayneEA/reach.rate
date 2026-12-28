@@ -82,11 +82,13 @@ test_that("an independent fit and a segmented fit are assessed with the same che
     expect_true(st(seg, id) %in% c("pass", "warning"), info = id)
   }
   # And those that cannot say so, rather than passing.
-  for (id in c("exponent_plausible", "influential_gaugings", "zero_flow_stage", "bound_hits", "inverse_consistent",
+  for (id in c("exponent_plausible", "influential_gaugings", "zero_flow_stage", "bound_hits",
                "interval_ordering", "bounds_respected", "domain_valid")) {
     expect_equal(st(seg, id), "not_assessed", info = id)
   }
   expect_match(ck(seg, "exponent_plausible")$message, "factors of one joint equation")
+  # The joint equation can be inverted, so that check runs.
+  expect_equal(st(seg, "inverse_consistent"), "pass")
 })
 
 test_that("a table holds only equations, so its data checks are not assessed, and its equation checks are", {

@@ -7,7 +7,8 @@
 rating_coefficients(x)
 }
 \arguments{
-\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating} or \link{FlodeRatingTable}.}
+\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating}, \link{FlodeRatingTable} or
+\link{FlodeSegmentedRatingTable}.}
 }
 \value{
 A data.table with columns \code{limb} (integer; \code{NA} for a
