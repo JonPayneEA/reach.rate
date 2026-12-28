@@ -1,3 +1,14 @@
+# reach.rate 0.7.0
+
+* **`apply_rating_inverse()` takes a segmented rating**, so you can go from flow back to level. An
+  upper exponent below 0 can make flow stop rising; a flow the rating never reaches gives `NA`,
+  with a warning.
+* `as_rating_table()` takes a segmented rating and gives a `FlodeSegmentedRatingTable`: its
+  equations and gauged range, without the gaugings. It can be applied, inverted, checked and
+  plotted. The functions that compare or join limbs still need a `FlodeRatingTable`.
+* `rating_invariants()` now runs the inverse check on a segmented rating, which used to be "not
+  assessed".
+
 # reach.rate 0.6.1
 
 * The `[` method for evidence is registered as the class rules ask. Results are unchanged.

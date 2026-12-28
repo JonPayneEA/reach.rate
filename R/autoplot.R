@@ -31,11 +31,10 @@ ggplot2::autoplot
 # rating that fails its invariants can still be drawn: seeing it is how you
 # find out why.
 .autoplot_curve <- function(x, n_points) {
-  if (S7_inherits(x, FlodeSegmentedRating)) {
-    s <- x@gaugings$stage_m
-    lo <- min(c(x@coefficients$bp1, s)); hi <- max(s)
-    h <- seq(lo, hi, length.out = n_points)
-    return(data.table(limb = 1L, stage = h, discharge = .segmented_predict_cms(as.list(x@coefficients), as.integer(x@n_segments), h)))
+  if (S7_inherits(x, FlodeSegmentedRating) || S7_inherits(x, FlodeSegmentedRatingTable)) {
+    parts <- .segmented_parts(x)
+    h <- seq(min(parts$bp[1L], parts$lower), parts$upper, length.out = n_points)
+    return(data.table(limb = 1L, stage = h, discharge = .segmented_flow(parts, h)))
   }
   tbl <- .invariant_table(x)
   rbindlist(lapply(seq_len(nrow(tbl)), function(i) {
@@ -79,7 +78,7 @@ ggplot2::autoplot
   }
   n_points <- as.integer(n_points)
   curve <- .autoplot_curve(x, n_points)
-  has_ev <- !S7_inherits(x, FlodeRatingTable)
+  has_ev <- !.is_equation_table(x)
   ev <- if (has_ev) as.data.table(x@gaugings)[is.finite(stage_m) & is.finite(discharge_cms)] else NULL
   # Rows a guided fit left out are not in @gaugings, but their values are kept
   # with the reason; they are drawn muted, not hidden.
@@ -152,12 +151,12 @@ ggplot2::autoplot
       scale_size_manual(values = c(`used in the fit` = 2.2, excluded = 1.8), guide = "none")
   }
 
-  n_limbs <- if (S7_inherits(x, FlodeRating)) nrow(x@limbs) else if (S7_inherits(x, FlodeRatingTable)) nrow(x@table) else as.integer(x@n_segments)
+  n_limbs <- if (S7_inherits(x, FlodeRating)) nrow(x@limbs) else if (S7_inherits(x, FlodeRatingTable)) nrow(x@table) else length(.segmented_parts(x)$bp)
   obj <- if (has_ev && !is.null(x@provenance$objective)) sprintf("%s objective", x@provenance$objective) else NULL
   p + labs(
     x = expression("Discharge (m"^3 * "/s)"), y = "Stage (m)",
     title = "Rating curve",
-    subtitle = paste(c(sprintf("%d %s", n_limbs, if (n_limbs == 1L) "limb" else if (S7_inherits(x, FlodeSegmentedRating)) "segments" else "limbs"), obj,
+    subtitle = paste(c(sprintf("%d %s", n_limbs, if (n_limbs == 1L) "limb" else if (S7_inherits(x, FlodeRating) || S7_inherits(x, FlodeRatingTable)) "limbs" else "segments"), obj,
                        if (!is.null(bd)) "95% bootstrap band"), collapse = "; "),
     caption = .plot_caption(x)
   ) +
@@ -200,8 +199,8 @@ ggplot2::autoplot
 #' drawn. `autoplot()` also works on a [FlodeAssessment] and a
 #' [FlodeSensitivity].
 #'
-#' @param object,x A [FlodeRating], [FlodeSegmentedRating] or
-#'   [FlodeRatingTable] (or, for `autoplot()`, a [FlodeAssessment] or
+#' @param object,x A [FlodeRating], [FlodeSegmentedRating],
+#'   [FlodeRatingTable] or [FlodeSegmentedRatingTable] (or, for `autoplot()`, a [FlodeAssessment] or
 #'   [FlodeSensitivity]).
 #' @param n_points Number of stages per limb at which the curve is drawn.
 #'   Default 200.

@@ -142,10 +142,9 @@ Manning-derived points -- the package doesn't automate that today; see
 Once you hold a `FlodeRating` or `FlodeSegmentedRating`, what happens
 next genuinely differs between the two -- not because one is more
 finished than the other, but because a joint segmented model has no
-junction to check and no natural table form the way independently-fitted
-limbs do.
+junction to check, and its equations cannot be split into limbs.
 
-```{r diagram-downstream, echo=FALSE, fig.alt="Flow diagram: FlodeRating branches to diagnostic functions (a dead end) and to as_rating_table(), producing a FlodeRatingTable, which passes through gap detection and resolution to a gap-free FlodeRatingTable, which feeds apply_rating(), apply_rating_inverse(), apply_rating_versioned(), and compare_ratings(). FlodeSegmentedRating goes directly to apply_rating() and rating_plot(), with no gap-check step and no diagnostic-function equivalent.", fig.width=10.5, fig.height=9}
+```{r diagram-downstream, echo=FALSE, fig.alt="Flow diagram: FlodeRating branches to diagnostic functions (a dead end) and to as_rating_table(), producing a FlodeRatingTable, which passes through gap detection and resolution to a gap-free FlodeRatingTable, which feeds apply_rating(), apply_rating_inverse(), apply_rating_versioned(), and compare_ratings(). FlodeSegmentedRating goes directly to apply_rating(), apply_rating_inverse() and rating_plot(), with no gap-check step and no diagnostic-function equivalent.", fig.width=10.5, fig.height=9}
 boxes2 <- data.table(
   id = c("fr", "fseg", "diag", "art", "segapply", "frt1", "gapcheck", "frt2",
          "app1", "app2", "app3", "app4"),
@@ -153,7 +152,7 @@ boxes2 <- data.table(
     "FlodeRating", "FlodeSegmentedRating",
     "plot_rating_residuals()\nflag_extrapolated_limbs()\nflag_influential_gaugings()\nplot_rating_leverage()",
     "as_rating_table()",
-    "apply_rating()\nrating_plot()",
+    "apply_rating()\napply_rating_inverse()\nrating_plot()",
     "FlodeRatingTable",
     "expand_rating_table() ->\ndetect_rc_gaps() -> resolve_rc_gaps() /\nalign_limb_equations() / align_limb_boundaries() /\ngraft_rating()  (only if gaps found)",
     "FlodeRatingTable\n(gap-free)",
@@ -179,7 +178,7 @@ boxes2 <- data.table(
         2.7,
         2.1, 2.5, 2.7, 3.1),
   h = c(0.8, 0.8,
-        1.5, 0.8, 1.0,
+        1.5, 0.8, 1.2,
         0.8,
         1.5,
         0.9,
@@ -196,7 +195,7 @@ arrows2 <- data.table(
   x    = c(1.5, 1.5, 9,   1.5,  1.5,      1.5,   1.5,  1.5,  1.5,  1.5),
   y    = c(10.6, 10.6, 10.6, 8.6, 6.6,     4.25,  2.55, 2.55, 2.55, 2.55),
   xend = c(-2.3, 1.5, 9,   1.5,  1.5,      1.5,   -3.4, -0.6,  2.5,  5.9),
-  yend = c(9.75, 9.4, 9.5, 7.4, 5.75,      3.4,   1.2,  1.2,  1.2,  1.25)
+  yend = c(9.75, 9.4, 9.6, 7.4, 5.75,      3.4,   1.2,  1.2,  1.2,  1.25)
 )
 
 ggplot() +
@@ -228,21 +227,14 @@ closed by whichever of `resolve_rc_gaps()`, `align_limb_equations()`,
 four). What comes out the far end is a gap-free `FlodeRatingTable`, which
 is what every application function downstream actually reads.
 
-**The `FlodeSegmentedRating` path is shorter today, not incomplete by
-design but genuinely narrower.** `apply_rating()` and `rating_plot()`
-both have `FlodeSegmentedRating` methods and work directly on the fit --
-no bridging step, because there's no junction to check. What it does
-*not* have, as of this vignette, is any of: the four diagnostic functions
-above (all four check `S7_inherits(fit, FlodeRating)` and error otherwise
--- see `?flag_influential_gaugings`), `as_rating_table()` (no method
-registered for `FlodeSegmentedRating`), or, downstream of that,
-`apply_rating_inverse()`, `apply_rating_versioned()`, or
-`compare_ratings()`, all of which expect a `FlodeRatingTable`. If you
-need any of those on a segmented fit today, the practical workaround is
-evaluating the fit's own equation (`rating_coefficients(fit)`,
-`vignette("segmented_model_guide")`'s multiplicative-factor formula)
-across a stage sequence by hand and working from the resulting table
-directly.
+**The `FlodeSegmentedRating` path is shorter.** `apply_rating()`,
+`apply_rating_inverse()` and `rating_plot()` work directly on the fit, with
+no bridging step, because there is no junction to check. `as_rating_table()`
+gives its equations as a `FlodeSegmentedRatingTable`, which the first two
+also take. What it does *not* have is any of the four diagnostic functions
+above, which need a `FlodeRating`, or `apply_rating_versioned()` and
+`compare_ratings()`, which need limbs with their own equations. See
+`vignette("segmented_model_guide")`.
 
 **Coefficient uncertainty runs beside this diagram, not through it.**
 `rating_bootstrap()` and `apply_rating_interval()` (or, for a quick

@@ -7,7 +7,8 @@
 rating_history(x)
 }
 \arguments{
-\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating} or \link{FlodeRatingTable}.}
+\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating}, \link{FlodeRatingTable} or
+\link{FlodeSegmentedRatingTable}.}
 }
 \value{
 A data.table with one row per step, oldest first: \code{step}

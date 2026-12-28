@@ -231,11 +231,10 @@ NULL
 # Technical checks on a segmented fit's joint equation.
 .segmented_technical_checks <- function(x) {
   out <- list()
-  co <- as.list(x@coefficients)
-  k <- as.integer(x@n_segments)
-  bp <- unlist(co[sprintf("bp%d", seq_len(k))])
-  nn <- unlist(co[sprintf("n%d", seq_len(k))])
-  coef_ok <- is.finite(co$C) && co$C > 0 && all(is.finite(bp)) && all(is.finite(nn))
+  parts <- .segmented_parts(x)
+  bp <- parts$bp
+  nn <- parts$n
+  coef_ok <- is.finite(parts$C) && parts$C > 0 && all(is.finite(bp)) && all(is.finite(nn))
   out$coefficients_finite <- .inv(
     "coefficients_finite", "technical", coef_ok,
     "C, every breakpoint and every exponent is finite, and C is positive.",
@@ -247,15 +246,14 @@ NULL
     "The breakpoints are in strictly ascending order.",
     "The breakpoints are not in strictly ascending order.",
     "Breakpoints must increase: bp1 < bp2 < ...")
-  stage <- x@gaugings$stage_m
   if (!coef_ok || !ordered) {
     msg <- "Skipped: the coefficients or breakpoints are not usable."
     out$predictions_finite <- .inv("predictions_finite", "technical", NA, "", msg, not_assessed = TRUE)
     out$monotone_discharge <- .inv("monotone_discharge", "technical", NA, "", msg, not_assessed = TRUE)
     return(out)
   }
-  grid <- seq(min(stage), max(stage), length.out = 4L * .invariant_grid_n)
-  q <- .segmented_predict_cms(co, k, grid)
+  grid <- seq(parts$lower, parts$upper, length.out = 4L * .invariant_grid_n)
+  q <- .segmented_flow(parts, grid)
   out$predictions_finite <- .inv(
     "predictions_finite", "technical", all(is.finite(q)) && all(q >= 0),
     "Discharge is finite and not negative across the gauged range.",
@@ -318,15 +316,19 @@ NULL
 # needs and is quicker than building the full assessment.
 .invariant_results <- function(x, which = c("all", "technical"), continuity_tol = 0.01) {
   which <- match.arg(which)
-  if (S7_inherits(x, FlodeSegmentedRating)) {
+  if (S7_inherits(x, FlodeSegmentedRating) || S7_inherits(x, FlodeSegmentedRatingTable)) {
     res <- .segmented_technical_checks(x)
+    usable <- all(vapply(res, function(r) identical(r$status, "pass"), logical(1)))
     # The same checks as for any rating, so that an independent and a
     # segmented fit are assessed alike. Those that do not apply to one joint
     # equation say why, and are not assessed.
     res$monotone_across_junctions <- .inv("monotone_across_junctions", "technical", TRUE,
       "A single joint equation has no junctions between limbs.", "", blocks = "inverse")
-    res$inverse_consistent <- .inv("inverse_consistent", "technical", NA, "",
-      "A segmented fit has no inverse in this package.", not_assessed = TRUE, blocks = "inverse")
+    res$inverse_consistent <- if (usable) .segmented_inverse_check(x) else {
+      .inv("inverse_consistent", "technical", NA, "",
+           "Skipped: discharge is not finite and rising, so the inverse is not defined.",
+           not_assessed = TRUE, blocks = "inverse")
+    }
     res$interval_ordering <- .inv("interval_ordering", "technical", NA, "",
       "A segmented fit has no bootstrap draws.", not_assessed = TRUE)
     res$bounds_respected <- .inv("bounds_respected", "technical", NA, "",
@@ -351,12 +353,26 @@ NULL
   unname(res)
 }
 
+# Whether discharge to stage and back gives the discharge again, for a
+# segmented rating whose discharge has been found to rise.
+.segmented_inverse_check <- function(x) {
+  parts <- .segmented_parts(x)
+  stage <- seq(max(parts$lower, parts$bp[1L]), parts$upper, length.out = 4L * .invariant_grid_n)
+  flow <- .segmented_flow(parts, stage)
+  flow <- flow[flow > 0]
+  err <- max(abs(.segmented_flow(parts, .segmented_stage(parts, flow)) - flow) / flow)
+  .inv("inverse_consistent", "technical", is.finite(err) && err < 1e-6,
+       "Discharge to stage and back reproduces the discharge.",
+       sprintf("Discharge to stage and back differs by up to %.2g (relative).", err),
+       "The inverse does not undo the forward rating. Check the coefficients.", blocks = "inverse")
+}
+
 # One FlodeAssessment from the results.
 .invariant_assessment <- function(x, continuity_tol = 0.01) {
   res <- .invariant_results(x, "all", continuity_tol)
   rows <- lapply(res, function(r) .check_row(r$check_id, r$domain, r$status, r$message, r$recommendation))
   n_units <- if (S7_inherits(x, FlodeRatingTable)) nrow(x@table)
-    else if (S7_inherits(x, FlodeRating)) nrow(x@limbs) else as.integer(x@n_segments)
+    else if (S7_inherits(x, FlodeRating)) nrow(x@limbs) else length(.segmented_parts(x)$bp)
   FlodeAssessment(checks = rbindlist(rows), subject = "rating", assessed_rows = as.integer(n_units))
 }
 
@@ -429,7 +445,8 @@ NULL
 #' they always describe the rating as it now stands, including after any
 #' change to it.
 #'
-#' @param x A [FlodeRating], [FlodeSegmentedRating] or [FlodeRatingTable].
+#' @param x A [FlodeRating], [FlodeSegmentedRating], [FlodeRatingTable] or
+#'   [FlodeSegmentedRatingTable].
 #' @param continuity_tol Number. The relative jump in discharge at a
 #'   junction above which `limb_continuity` warns. Default 0.01.
 #'
@@ -456,9 +473,9 @@ rating_invariants <- function(x, continuity_tol = 0.01) {
   if (!is.numeric(continuity_tol) || length(continuity_tol) != 1L || is.na(continuity_tol) || continuity_tol < 0) {
     stop("rating_invariants(): continuity_tol must be a single non-negative number", call. = FALSE)
   }
-  if (!(S7_inherits(x, FlodeRatingBase) || S7_inherits(x, FlodeRatingTable))) {
-    stop("rating_invariants(): x must be a FlodeRating, FlodeSegmentedRating or FlodeRatingTable, not ",
-         paste(class(x)[1L]), call. = FALSE)
+  if (!(S7_inherits(x, FlodeRatingBase) || .is_equation_table(x))) {
+    stop("rating_invariants(): x must be a FlodeRating, FlodeSegmentedRating, FlodeRatingTable or ",
+         "FlodeSegmentedRatingTable, not ", paste(class(x)[1L]), call. = FALSE)
   }
   .invariant_assessment(x, continuity_tol)
 }

@@ -7,11 +7,11 @@
 apply_rating(fit, ...)
 }
 \arguments{
-\item{fit}{A \link{FlodeRating}, \link{FlodeRatingTable} or
-\link{FlodeSegmentedRating}.}
+\item{fit}{A \link{FlodeRating}, \link{FlodeRatingTable}, \link{FlodeSegmentedRating} or
+\link{FlodeSegmentedRatingTable}.}
 
 \item{...}{Arguments for the class-specific method, which are the same
-for all three:
+for all four:
 \itemize{
 \item \code{stage_dt}: a data.frame or data.table with a stage column, or a
 numeric vector of stage values. Any other columns, such as
@@ -58,8 +58,8 @@ beyond the gauged range are returned, flagged \code{extrapolation} in the
 }
 \description{
 Converts a stage record to discharge. Dispatches on the class of \code{fit}:
-\link{FlodeRating}, \link{FlodeRatingTable} and \link{FlodeSegmentedRating} each
-provide a method. Replaces the previous separate
+\link{FlodeRating}, \link{FlodeRatingTable}, \link{FlodeSegmentedRating} and
+\link{FlodeSegmentedRatingTable} each provide a method. Replaces the previous separate
 \code{apply_rating()}/\code{apply_segmented_rating()} pair -- one name,
 dispatched by what you're holding.
 
@@ -85,7 +85,9 @@ limb there instead.
 \strong{\link{FlodeSegmentedRating} method.} Discharge comes from the joint
 segmented formula. Stage at or below the zero-flow stage \code{bp1} gives zero
 discharge, which falls out of the formula itself. Only stage above the
-highest gauged stage is flagged \code{extrapolated = TRUE}.
+highest gauged stage is flagged \code{extrapolated = TRUE}. A
+\link{FlodeSegmentedRatingTable} gives the same discharge as the fit it came
+from.
 }
 \examples{
 # A rating typed in by hand, e.g. from a station's published rating

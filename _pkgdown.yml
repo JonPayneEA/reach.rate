@@ -250,6 +250,7 @@ reference:
   - FlodeRating
   - FlodeSegmentedRating
   - FlodeRatingTable
+  - FlodeSegmentedRatingTable
   - FlodeEvidence
   - as_flode_evidence
   - evidence_source_types

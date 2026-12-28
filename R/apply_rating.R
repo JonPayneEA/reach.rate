@@ -448,9 +448,15 @@ apply_rating_versioned <- function(stage_dt, rating_history_dt,
 #' inverse (via the local derivative `dH/dQ = 1/(C n (H-a)^{n-1})`) is
 #' not included in this first version.
 #'
-#' @param fit A [FlodeRating] or [FlodeRatingTable]. A `FlodeRating` is
-#'   bridged via [as_rating_table()] first, the same one-line pattern
-#'   [align_limb_equations()]/[graft_rating()] already use.
+#' **A segmented rating** has no junctions, so there is no gap to check and
+#' `tol_abs` and `tol_rel` are not used. Its first segment is inverted exactly
+#' and the rest numerically, on whole columns at once. An upper exponent below
+#' 0 can make discharge stop rising at some stage above the gauged range. The
+#' stage returned is always the one on the rising part. A discharge the rating
+#' never reaches gives `NA`, with a warning that names that stage.
+#'
+#' @param fit A [FlodeRating], [FlodeSegmentedRating], [FlodeRatingTable] or
+#'   [FlodeSegmentedRatingTable].
 #' @param discharge_dt Data.frame or data.table with a discharge column
 #'   (named by `discharge_col`, default `"discharge"`); any other columns
 #'   are carried through unchanged.
@@ -465,7 +471,9 @@ apply_rating_versioned <- function(stage_dt, rating_history_dt,
 #'   `out_col` (the inverted stage; `NA` where `discharge <= 0`) and
 #'   `extrapolated` (logical; `TRUE` where the discharge fell outside
 #'   every limb's own range and was extrapolated from the nearest one;
-#'   `NA` where `discharge <= 0`, since no lookup was attempted there).
+#'   `NA` where `discharge <= 0`, since no lookup was attempted there). For a
+#'   segmented rating, as in [apply_rating()], only discharge above that of
+#'   the highest gauged stage counts as extrapolated.
 #'
 #' @seealso [apply_rating()] for the forward direction; [detect_rc_gaps()]
 #'   for the same junction check with more diagnostic detail.
@@ -485,13 +493,16 @@ apply_rating_versioned <- function(stage_dt, rating_history_dt,
 #' @export
 apply_rating_inverse <- function(fit, discharge_dt, discharge_col = "discharge", out_col = "stage",
                                   tol_abs = 0.5, tol_rel = 0.02) {
-  if (!(S7_inherits(fit, FlodeRating) || S7_inherits(fit, FlodeRatingTable))) {
-    stop("apply_rating_inverse(): fit must be a FlodeRating or FlodeRatingTable")
+  segmented <- S7_inherits(fit, FlodeSegmentedRating) || S7_inherits(fit, FlodeSegmentedRatingTable)
+  if (!(segmented || S7_inherits(fit, FlodeRating) || S7_inherits(fit, FlodeRatingTable))) {
+    stop("apply_rating_inverse(): fit must be a FlodeRating, FlodeSegmentedRating, FlodeRatingTable or ",
+         "FlodeSegmentedRatingTable")
   }
   .require_valid_rating(fit, "apply_rating_inverse()", operation = "inverse")
   if (S7_inherits(fit, FlodeRating)) fit <- as_rating_table(fit)
   if (!is.data.frame(discharge_dt)) stop("discharge_dt must be a data.frame or data.table")
   if (!discharge_col %in% names(discharge_dt)) stop("discharge_col must be a column of discharge_dt")
+  if (segmented) return(.segmented_inverse(fit, discharge_dt, discharge_col, out_col))
 
   rating_dt <- copy(fit@table)
   setorder(rating_dt, lower_level)

@@ -7,8 +7,8 @@
 \alias{autoplot.FlodeRatingTable}
 \title{Plot a rating with ggplot2}
 \arguments{
-\item{object, x}{A \link{FlodeRating}, \link{FlodeSegmentedRating} or
-\link{FlodeRatingTable} (or, for \code{autoplot()}, a \link{FlodeAssessment} or
+\item{object, x}{A \link{FlodeRating}, \link{FlodeSegmentedRating},
+\link{FlodeRatingTable} or \link{FlodeSegmentedRatingTable} (or, for \code{autoplot()}, a \link{FlodeAssessment} or
 \link{FlodeSensitivity}).}
 
 \item{n_points}{Number of stages per limb at which the curve is drawn.

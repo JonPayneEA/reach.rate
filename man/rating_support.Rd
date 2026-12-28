@@ -7,7 +7,8 @@
 rating_support(x, by = "range")
 }
 \arguments{
-\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating} or \link{FlodeRatingTable}.
+\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating}, \link{FlodeRatingTable} or
+\link{FlodeSegmentedRatingTable}.
 A table holds equations only, so it has no observed or modelled range.}
 
 \item{by}{\code{"range"} (default) for the five ranges, or \code{"limb"} for the

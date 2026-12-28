@@ -539,8 +539,8 @@ rating_plot <- new_generic("rating_plot", "fit")
 #'
 #' @description
 #' Converts a stage record to discharge. Dispatches on the class of `fit`:
-#' [FlodeRating], [FlodeRatingTable] and [FlodeSegmentedRating] each
-#' provide a method. Replaces the previous separate
+#' [FlodeRating], [FlodeRatingTable], [FlodeSegmentedRating] and
+#' [FlodeSegmentedRatingTable] each provide a method. Replaces the previous separate
 #' `apply_rating()`/`apply_segmented_rating()` pair -- one name,
 #' dispatched by what you're holding.
 #'
@@ -566,12 +566,14 @@ rating_plot <- new_generic("rating_plot", "fit")
 #' **[FlodeSegmentedRating] method.** Discharge comes from the joint
 #' segmented formula. Stage at or below the zero-flow stage `bp1` gives zero
 #' discharge, which falls out of the formula itself. Only stage above the
-#' highest gauged stage is flagged `extrapolated = TRUE`.
+#' highest gauged stage is flagged `extrapolated = TRUE`. A
+#' [FlodeSegmentedRatingTable] gives the same discharge as the fit it came
+#' from.
 #'
-#' @param fit A [FlodeRating], [FlodeRatingTable] or
-#'   [FlodeSegmentedRating].
+#' @param fit A [FlodeRating], [FlodeRatingTable], [FlodeSegmentedRating] or
+#'   [FlodeSegmentedRatingTable].
 #' @param ... Arguments for the class-specific method, which are the same
-#'   for all three:
+#'   for all four:
 #'   * `stage_dt`: a data.frame or data.table with a stage column, or a
 #'     numeric vector of stage values. Any other columns, such as
 #'     `datetime`, are carried through unchanged. A vector is wrapped in a
@@ -701,7 +703,7 @@ rating_plot <- new_generic("rating_plot", "fit")
 #' @export
 apply_rating <- new_generic("apply_rating", "fit")
 
-#' Convert a fit to gap_check's equation-table representation (S7 generic)
+#' The equations of a fit, as a table (S7 generic)
 #'
 #' @description
 #' Turns a fitted [FlodeRating] into the equation table (`lower_level`,
@@ -710,16 +712,18 @@ apply_rating <- new_generic("apply_rating", "fit")
 #' and [apply_rating_inverse()] work with. Replaces
 #' `fitted_rating_to_table()`.
 #'
-#' There is a method for [FlodeRating] only. A [FlodeSegmentedRating] is
-#' one joint model with no independent limbs, so it has no table form; a
-#' [FlodeRatingTable] is already one.
+#' A [FlodeSegmentedRating] is one joint equation with no independent limbs,
+#' so it gives a different class, [FlodeSegmentedRatingTable], with a row per
+#' segment. [apply_rating()] and [apply_rating_inverse()] take it; the
+#' functions that compare or join limbs do not.
 #'
-#' @param fit A [FlodeRating].
+#' @param fit A [FlodeRating] or [FlodeSegmentedRating].
 #' @param ... Passed to the class-specific method; none are used.
 #'
 #' @return A [FlodeRatingTable] with status `"independently_fitted"` and no
 #'   previous version, ready for [expand_rating_table()]. A `doubtful`
-#'   column, if [flag_extrapolated_limbs()] has added one, is kept.
+#'   column, if [flag_extrapolated_limbs()] has added one, is kept. For a
+#'   [FlodeSegmentedRating], a [FlodeSegmentedRatingTable].
 #'
 #' @seealso [rating_limbs()] for the same equations as a plain table
 #'   without the class.

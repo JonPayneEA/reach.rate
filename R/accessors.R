@@ -26,10 +26,15 @@ NULL
   sub("^.*::", "", class(x)[1L])
 }
 
+# TRUE for the two classes that hold equations and no gaugings.
+.is_equation_table <- function(x) {
+  S7_inherits(x, FlodeRatingTable) || S7_inherits(x, FlodeSegmentedRatingTable)
+}
+
 # Raised when an accessor is given something that is not a rating at all.
 .accessor_not_a_rating <- function(fn, x) {
   stop(sprintf(
-    "%s(): x must be a FlodeRating, FlodeSegmentedRating or FlodeRatingTable, not %s",
+    "%s(): x must be a FlodeRating, FlodeSegmentedRating, FlodeRatingTable or FlodeSegmentedRatingTable, not %s",
     fn, paste(class(x), collapse = "/")
   ), call. = FALSE)
 }
@@ -138,7 +143,8 @@ method(rating_limbs, FlodeSegmentedRating) <- function(x, all_columns = FALSE) {
 #' the fit was made with `n_boot > 0`. Uncertainty that was not computed
 #' is `NA`, never zero.
 #'
-#' @param x A [FlodeRating], [FlodeSegmentedRating] or [FlodeRatingTable].
+#' @param x A [FlodeRating], [FlodeSegmentedRating], [FlodeRatingTable] or
+#'   [FlodeSegmentedRatingTable].
 #'
 #' @return A data.table with columns `limb` (integer; `NA` for a
 #'   [FlodeSegmentedRating], whose parameters belong to the joint model),
@@ -342,7 +348,8 @@ method(rating_diagnostics, FlodeRatingTable) <- function(x) {
 #' keep another. This lists the whole chain, oldest first, so the steps
 #' between a first fit and the rating in use can be read off.
 #'
-#' @param x A [FlodeRating], [FlodeSegmentedRating] or [FlodeRatingTable].
+#' @param x A [FlodeRating], [FlodeSegmentedRating], [FlodeRatingTable] or
+#'   [FlodeSegmentedRatingTable].
 #'
 #' @return A data.table with one row per step, oldest first: `step`
 #'   (1 is the earliest), `class`, `status` and `n_limbs` (the number of
@@ -367,15 +374,15 @@ method(rating_history, class_any) <- function(x) .accessor_not_a_rating("rating_
   n_limbs <- if (S7_inherits(x, FlodeRating)) nrow(x@limbs)
     else if (S7_inherits(x, FlodeSegmentedRating)) as.integer(x@n_segments)
     else nrow(x@table)
-  fb <- if (!S7_inherits(x, FlodeRatingTable)) x@provenance$constrained_fallbacks else NULL
+  fb <- if (!.is_equation_table(x)) x@provenance$constrained_fallbacks else NULL
   note <- if (!is.null(fb) && nrow(fb)) {
     sprintf("%s kept the unconstrained fit: %s", .limbs_text(fb$limb), paste(unique(fb$reason), collapse = "; "))
   } else NA_character_
   # A note recorded when a rating was amended (for example, operational limits
   # set) belongs to the step that introduced it. Later amendments copy the
   # provenance, so show it only where it differs from the step before.
-  if (is.na(note) && !S7_inherits(x, FlodeRatingTable) && !is.null(x@provenance$amendment_note)) {
-    before <- if (!is.null(x@previous) && !S7_inherits(x@previous, FlodeRatingTable)) x@previous@provenance$amendment_note else NULL
+  if (is.na(note) && !.is_equation_table(x) && !is.null(x@provenance$amendment_note)) {
+    before <- if (!is.null(x@previous) && !.is_equation_table(x@previous)) x@previous@provenance$amendment_note else NULL
     if (!identical(before, x@provenance$amendment_note)) note <- x@provenance$amendment_note
   }
   data.table(class = .rating_class_label(x), fit_origin = x@fit_origin, lifecycle = x@lifecycle,
@@ -409,7 +416,8 @@ method(rating_history, FlodeRatingTable) <- function(x) .rating_history(x)
 #' multi-start and bootstrap were used, any recency weighting, and the
 #' package version. Use it to say exactly how a rating was produced.
 #'
-#' @param x A [FlodeRating], [FlodeSegmentedRating] or [FlodeRatingTable].
+#' @param x A [FlodeRating], [FlodeSegmentedRating], [FlodeRatingTable] or
+#'   [FlodeSegmentedRatingTable].
 #'
 #' @return A list. For a fit, its recorded provenance, a copy. A
 #'   [FlodeRatingTable] was not fitted by this package, so it records only
@@ -472,7 +480,8 @@ method(rating_provenance, FlodeRatingTable) <- function(x) {
 #' its highest gauging is an extrapolation there, whatever its fit statistics
 #' say.
 #'
-#' @param x A [FlodeRating], [FlodeSegmentedRating] or [FlodeRatingTable].
+#' @param x A [FlodeRating], [FlodeSegmentedRating], [FlodeRatingTable] or
+#'   [FlodeSegmentedRatingTable].
 #'   A table holds equations only, so it has no observed or modelled range.
 #' @param by `"range"` (default) for the five ranges, or `"limb"` for the
 #'   per-limb table. `"limb"` needs gaugings, so a [FlodeRatingTable] is

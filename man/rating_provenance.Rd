@@ -7,7 +7,8 @@
 rating_provenance(x)
 }
 \arguments{
-\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating} or \link{FlodeRatingTable}.}
+\item{x}{A \link{FlodeRating}, \link{FlodeSegmentedRating}, \link{FlodeRatingTable} or
+\link{FlodeSegmentedRatingTable}.}
 }
 \value{
 A list. For a fit, its recorded provenance, a copy. A
