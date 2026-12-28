@@ -3,26 +3,26 @@
 # HOW TO READ record_curves.png
 # The rating read back from the record: every pair of stage and archived flow, coloured by
 # period, with each period's curve. A new period starts where the applied rating changed.
-# Red points are flow off the curve: not made from the stage at the time. Dashed lines
+# Black points are flow off the curve: not made from the stage at the time. Dashed lines
 # mark the top of the rating and bankfull, where given.
-# Good: one tight curve, or a few, each with its date in record_revisions.csv, and few red
+# Good: one tight curve, or a few, each with its date in record_revisions.csv, and few black
 #   points.
-# Worry if: a period nobody can date to a rating revision, red points in runs (infilled
+# Worry if: a period nobody can date to a rating revision, black points in runs (infilled
 #   or edited flow), or much of the flow above the top of the rating.
 # With one period and nothing off the curve the plot is a single line that says no more
 # than the table: it is left out.
 
 # HOW TO READ candidate_band.png
-# Left: the candidate rating fitted to the gaugings (dark line), its 95% band (shaded; what it
-# covers is in the legend: the gaugings' sampling, and the shared gauging error when
+# Left: the candidate rating fitted to the gaugings (blue line), its 95% band (shaded; what it
+# covers is under the title: the gaugings' sampling, and the shared gauging error when
 # gauging_uncertainty is given; never stage error or the choice of limbs), the rating in force
-# (red, where given), and the gaugings (points), stage against flow on a log scale, so the low
-# flows where most gaugings sit are not crushed into a corner. Above the highest gauging
+# (dashed orange, where given), and the gaugings (black points), stage against flow on a log
+# scale, so the low flows where most gaugings sit are not crushed into a corner. Above the highest gauging
 # (dashed) the band is extrapolated and widens. Right: each gauging's flow against the
-# candidate's (dark) and the rating in force's (red), per cent, by date.
+# candidate's (blue) and the rating in force's (orange), per cent, by date.
 # Good: the rating in force inside the band wherever the gaugings are; the gaugings scattered
 #   evenly about zero on the right, with no drift through the years.
-# Worry if: the red line leaves the band where most of the flow passes (the gaugings say the
+# Worry if: the orange line leaves the band where most of the flow passes (the gaugings say the
 #   rating in force is off there), or the band balloons above the gaugings where the events
 #   are (the top of the rating needs gaugings, not a refit); the gaugings drift on the right
 #   (the channel changed over time: weed, a bed shift, a new structure), or summer gaugings

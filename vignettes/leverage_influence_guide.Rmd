@@ -20,6 +20,7 @@ knitr::opts_chunk$set(
 library(reach.rate)
 library(data.table)
 library(ggplot2)
+library(reach.viz)
 ```
 
 **Audience:** practitioner. You want to find the gaugings that move a fit most, and decide what to do about them.
@@ -84,9 +85,9 @@ rating_evidence(flagged)[order(-cooks_distance)][1:5, .(stage_m, discharge_cms, 
 The top row is exactly the gauging planted above -- flagged `influential`,
 with a Cook's distance an order of magnitude past everything else in the
 table. `plot_rating_leverage()` shows the same thing across every limb at
-once, leverage against Cook's distance, flagged points picked out in red:
+once, leverage against Cook's distance, flagged points picked out in orange:
 
-```{r plot-leverage, fig.alt="Leverage against Cook's distance for every gauging, one facet per limb, with influential points highlighted in red"}
+```{r plot-leverage, fig.alt="Leverage against Cook's distance for every gauging, one facet per limb, with influential points highlighted in orange"}
 plot_rating_leverage(fit)
 ```
 
@@ -134,13 +135,15 @@ curves_dt <- rbind(
 
 ggplot() +
   geom_line(data = curves_dt, aes(discharge_cms, stage_m, colour = fit), linewidth = 1.1) +
-  geom_point(data = rating_evidence(flagged), aes(discharge_cms, stage_m, shape = influential), size = 2, colour = "grey30") +
+  geom_point(data = rating_evidence(flagged), aes(discharge_cms, stage_m, shape = influential), size = 2) +
+  scale_colour_flood() +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17),
+    labels = c(`FALSE` = "Not influential", `TRUE` = "Influential")) +
   labs(
     title = "One gauging, two fitted curves",
-    x = "Discharge (m^3/s)", y = "Stage (m)", colour = NULL, shape = "Influential"
+    x = "Discharge (m³/s)", y = "Stage (m)"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(plot.title = element_text(face = "bold", size = 13))
+  theme_flood(grid = "xy")
 ```
 
 ```{r refit-pct}

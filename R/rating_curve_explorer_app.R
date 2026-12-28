@@ -29,7 +29,6 @@
 
 STAGE_MIN <- 0.2
 STAGE_MAX <- 4.0
-LIMB_COLOURS <- c("#2E7D6B", "#B5541A", "#5B3B7A")
 
 # Same equation and zero-flow convention used throughout the rest of the
 # toolkit (rate_optimise(), apply_rating()): Q = C(H - a)^n, discharge is
@@ -89,7 +88,7 @@ rating_curve_explorer <- function() {
   break_defaults <- c(1.6, 2.6)
 
   limb_panel <- function(i) {
-    colour <- LIMB_COLOURS[i]
+    colour <- .group_style(i)$colour[i]
     shiny::wellPanel(
       style = sprintf("border-left: 4px solid %s;", colour),
       shiny::tags$div(
@@ -266,19 +265,14 @@ rating_curve_explorer <- function() {
 
       p <- ggplot(cd, aes(x = q, y = stage, colour = limb, group = limb)) +
         geom_path(linewidth = 1.1) +
-        scale_colour_manual(values = LIMB_COLOURS[seq_len(nl)], guide = "none") +
+        scale_colour_manual(values = .group_style(nl)$colour, guide = "none") +
         scale_y_continuous(limits = c(STAGE_MIN, STAGE_MAX), expand = c(0, 0)) +
         scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.06))) +
         labs(x = "Discharge (m\u00b3/s)", y = "Stage (m)") +
-        theme_minimal(base_size = 13) +
-        theme(
-          panel.grid.minor = element_blank(),
-          panel.border = element_rect(colour = "#D8D0BC", fill = NA),
-          text = element_text(colour = "#1C2B2E")
-        )
+        .rating_theme(13)
 
       if (nl > 1) {
-        p <- p + geom_hline(yintercept = bd$upper[-nl], colour = "#5B6B6E", linetype = "dashed", linewidth = 0.5)
+        p <- p + geom_hline(yintercept = bd$upper[-nl], colour = .colour("guide"), linetype = "dotted", linewidth = 0.5)
       }
 
       p

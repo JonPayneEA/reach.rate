@@ -1323,22 +1323,28 @@ method(rating_plot, FlodeRating) <- function(fit, colours = NULL, n_points = 200
     colours <- NULL
   }
 
-  with(gaugings_dt, plot(
-    stage_m ~ discharge_cms,
-    xlab = "Discharge (m\u00b3/s)",
-    ylab = "Stage (m)"
-  ))
+  before <- reach.viz::flood_par()
+  on.exit(graphics::par(before), add = TRUE)
+  shown <- if (is.null(colours)) .colour("rating") else colours
+  reach.viz::flood_plot(gaugings_dt$discharge_cms, gaugings_dt$stage_m, type = "n",
+                        xlab = .discharge_label, ylab = "Stage (m)", grid = "xy")
+  if (n_limbs > 1L) {
+    abline(h = limbs_dt$upper_stage_m[-n_limbs], col = .colour("guide"), lty = 3)
+  }
 
   for (i in seq_len(n_limbs)) {
-    col_i <- if (is.null(colours)) 2 else colours[i]
+    col_i <- if (is.null(colours)) shown else colours[i]
     stage_seq <- seq(limbs_dt$lower_stage_m[i], limbs_dt$upper_stage_m[i], length.out = n_points)
     discharge_seq <- limbs_dt$C[i] * (stage_seq - limbs_dt$a[i])^limbs_dt$n[i]
-    lines(discharge_seq, stage_seq, col = col_i, lwd = 4)
+    lines(discharge_seq, stage_seq, col = col_i, lwd = 2.5)
   }
-
-  if (n_limbs > 1L) {
-    abline(h = limbs_dt$upper_stage_m[-n_limbs], col = 2, lwd = 2, lty = 2)
-  }
+  graphics::points(gaugings_dt$discharge_cms, gaugings_dt$stage_m, pch = 16, cex = 0.8,
+                   col = .colour("gauging"))
+  reach.viz::flood_key(
+    c("Gaugings", if (is.null(colours)) "Rating" else paste("Limb", seq_len(n_limbs))),
+    col = c(.colour("gauging"), shown), lty = c(NA, rep(1, length(shown))),
+    pch = c(16, rep(NA, length(shown))), main = "Rating curve"
+  )
 
   invisible(NULL)
 }
@@ -1384,15 +1390,16 @@ plot_rating_residuals <- function(fit) {
   gaugings_dt[, residual_cms := discharge_cms - fitted_cms]
 
   p <- ggplot(gaugings_dt, aes(x = stage_m, y = residual_cms)) +
-    geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
-    geom_point(aes(colour = factor(limb)), size = 2) +
-    facet_wrap(~limb, scales = "free_x", labeller = label_both) +
+    geom_hline(yintercept = 0, linetype = "dashed", colour = .colour("guide")) +
+    geom_point(colour = .colour("gauging"), size = 1.8) +
+    facet_wrap(~limb, scales = "free_x", labeller = as_labeller(function(l) paste("Limb", l))) +
     labs(
-      title = "Rating Fit Residuals by Limb",
-      x = "Stage (m)", y = "Residual (m\u00b3/s)", colour = "Limb"
+      title = "What the rating leaves over, limb by limb",
+      subtitle = "Each point is a gauging: its flow less the rating's",
+      x = "Stage (m)", y = "Residual (m\u00b3/s)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(plot.title = element_text(face = "bold", size = 13))
+    reach.viz::theme_flood() +
+    theme(panel.spacing.x = grid::unit(1.5, "lines"))
 
   print(p)
   invisible(p)
@@ -1682,15 +1689,18 @@ plot_rating_leverage <- function(fit, cooks_mult = 4, leverage_mult = 2) {
 
   p <- ggplot(plot_dt, aes(x = leverage, y = cooks_distance)) +
     geom_point(aes(size = cooks_distance, colour = influential), alpha = 0.8) +
-    scale_colour_manual(values = c(`TRUE` = "#d62728", `FALSE` = "grey50"), na.value = "grey80") +
-    facet_wrap(~limb, scales = "free", labeller = label_both) +
-    labs(
-      title = "Leverage vs. Influence by Limb",
-      x = "Leverage", y = "Cook's distance",
-      size = "Cook's distance", colour = "Influential"
+    scale_colour_manual(
+      values = c(`TRUE` = .colour("flagged"), `FALSE` = .colour("excluded")),
+      labels = c(`TRUE` = "Influential", `FALSE` = "Not influential"),
+      na.value = .colour("ground")
     ) +
-    theme_minimal(base_size = 12) +
-    theme(plot.title = element_text(face = "bold", size = 13))
+    scale_size(range = c(1.3, 5), guide = "none") +
+    facet_wrap(~limb, scales = "free", labeller = as_labeller(function(l) paste("Limb", l))) +
+    labs(
+      title = "Leverage against influence, limb by limb",
+      x = "Leverage", y = "Cook's distance"
+    ) +
+    reach.viz::theme_flood()
 
   print(p)
   invisible(p)

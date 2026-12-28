@@ -416,58 +416,56 @@ review_rating <- function(settings, report = TRUE) {
     b <- band_curve[order(band_curve$stage_m), ]
     b$lower_cms <- pmax(b$lower_cms, 1e-4)
     pos <- function(x) x[is.finite(x) & x > 0]
-    graphics::par(mfrow = c(1, 2), mar = c(4.5, 4.5, 2, 1))
-    graphics::plot(range(pos(c(b$median_cms, b$upper_cms, b$in_force_cms,
-                               gaugings$discharge_cms))) * c(0.7, 1),
-                   range(b$stage_m, gaugings$stage_m),
-                   type = "n",
-                   log = "x",
-                   xlab = "Flow, m3/s (log scale)",
-                   ylab = "Stage, m",
-                   main = "The candidate rating, its band, and the rating in force")
+    graphics::par(mfrow = c(1, 2))
+    reach.viz::flood_par(mar = c(3.8, 4.4, 5, 1))
+    reach.viz::flood_plot(range(pos(c(b$median_cms, b$upper_cms, b$in_force_cms,
+                                      gaugings$discharge_cms))) * c(0.7, 1),
+                          range(b$stage_m, gaugings$stage_m), type = "n", log = "x", grid = "xy",
+                          xlab = "Flow (m\u00b3/s, log scale)", ylab = "Stage (m)")
     graphics::polygon(c(b$lower_cms, rev(b$upper_cms)),
                       c(b$stage_m, rev(b$stage_m)),
-                      col = grDevices::adjustcolor("#1B6F80", 0.25),
+                      col = .tint("rating", 0.25),
                       border = NA)
-    graphics::lines(b$median_cms, b$stage_m, col = "#1B6F80", lwd = 2)
-    if (!is.null(b$in_force_cms)) {
-      graphics::lines(b$in_force_cms, b$stage_m, col = "#B3261E", lwd = 1.5)
+    graphics::abline(h = max(gaugings$stage_m), lty = 2, col = .colour("guide"))
+    graphics::lines(b$median_cms, b$stage_m, col = .colour("rating"), lwd = 2)
+    in_force <- !is.null(b$in_force_cms)
+    if (in_force) {
+      graphics::lines(b$in_force_cms, b$stage_m, col = .colour("earlier"), lwd = 2, lty = 2)
     }
-    graphics::points(gaugings$discharge_cms, gaugings$stage_m, pch = 19, cex = 0.7)
-    graphics::abline(h = max(gaugings$stage_m), lty = 2, col = "grey40")
-    graphics::legend("topleft",
-                     bty = "n",
-                     cex = 0.75,
-                     c("Candidate", sprintf("Its 95%% band (%s)", band_label), "Rating in force",
-                       "Gaugings", "Highest gauging"),
-                     col = c("#1B6F80", grDevices::adjustcolor("#1B6F80", 0.25), "#B3261E",
-                             "black", "grey40"),
-                     lwd = c(2, 8, 1.5, NA, 1),
-                     lty = c(1, 1, 1, NA, 2),
-                     pch = c(NA, NA, NA, 19, NA))
+    graphics::points(gaugings$discharge_cms, gaugings$stage_m, pch = 16, cex = 0.7,
+                     col = .colour("gauging"))
+    reach.viz::flood_key(c("Candidate", "Its 95% band", if (in_force) "Rating in force",
+                           "Gaugings", "Highest gauging"),
+                         col = c(.colour("rating"), .tint("rating", 0.25),
+                                 if (in_force) .colour("earlier"), .colour(c("gauging", "guide"))),
+                         lwd = c(2, 8, if (in_force) 2, NA, 1),
+                         lty = c(1, 1, if (in_force) 2, NA, 2),
+                         pch = c(NA, NA, if (in_force) NA, 16, NA),
+                         main = "The candidate rating and its band",
+                         sub = sprintf("The band covers %s", band_label))
     # The gaugings against both ratings, by date.
     when <- gaugings$observation_time
     if (is.null(when) || !any(!is.na(when))) {
       graphics::plot.new()
-      graphics::text(0.5, 0.5, "The gaugings carry no dates.")
+      graphics::text(0.5, 0.5, "The gaugings carry no dates.", col = .colour("soft"))
       return(invisible())
     }
     at <- function(curve) {
       stats::approx(b$stage_m, curve, xout = gaugings$stage_m, rule = 2)$y
     }
     res_c <- 100 * (gaugings$discharge_cms / at(b$median_cms) - 1)
-    res_f <- if (!is.null(b$in_force_cms)) 100 * (gaugings$discharge_cms / at(b$in_force_cms) - 1)
+    res_f <- if (in_force) 100 * (gaugings$discharge_cms / at(b$in_force_cms) - 1)
     yr <- range(c(-25, 25, res_c, res_f), finite = TRUE)
-    graphics::plot(when, res_c, ylim = yr, pch = 19, col = "#1B6F80", cex = 0.8, xlab = "",
-                   ylab = "Gauged flow against the rating, %",
-                   main = "The gaugings against each rating, by date")
-    if (!is.null(res_f)) graphics::points(when, res_f, pch = 1, col = "#B3261E", cex = 0.8)
-    graphics::abline(h = 0, col = "grey50")
-    graphics::abline(h = c(-10, 10), lty = 3, col = "grey70")
-    graphics::legend("topleft", bty = "n", cex = 0.75,
-                     c("Against the candidate", if (!is.null(res_f)) "Against the rating in force"),
-                     pch = c(19, if (!is.null(res_f)) 1),
-                     col = c("#1B6F80", if (!is.null(res_f)) "#B3261E"))
+    reach.viz::flood_plot(when, res_c, type = "n", ylim = yr, xlab = "",
+                          ylab = "Gauged flow against the rating (%)")
+    graphics::abline(h = c(-10, 10), lty = 3, col = .colour("guide"))
+    graphics::abline(h = 0, col = .colour("guide"))
+    if (in_force) graphics::points(when, res_f, pch = 1, col = .colour("earlier"), cex = 0.8)
+    graphics::points(when, res_c, pch = 16, col = .colour("rating"), cex = 0.8)
+    reach.viz::flood_key(c("Against the candidate", if (in_force) "Against the rating in force"),
+                         pch = c(16, if (in_force) 1),
+                         col = .colour(c("rating", if (in_force) "earlier")),
+                         main = "The gaugings against each rating, by date")
   }, width = 2000)
 
   mget(c("record_check", "record_skip", "gaugings_vs_rating", "stage", "stage_path", "gaugings",

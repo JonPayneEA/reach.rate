@@ -120,14 +120,13 @@ demo_cross_section_rating <- function(plot = TRUE) {
     )
   )
 
-  # Bank-full / water surface levels to annotate. Colours are distinct and
-  # solid (no shared hue family relying on alpha to separate them), since
-  # the bands below no longer overlap and so no longer need transparency
-  # to stay legible.
+  # Bank-full / water surface levels to annotate. The bands below do not
+  # overlap, so their colours are solid: one blue, darkest where the water
+  # stands most of the time. The labels name each level.
   water_levels_dt <- data.table(
     label = c("Low flow", "Bankfull", "Flood"),
     elevation_maod = c(8.8, 10.2, 11.4),
-    colour = c("#0288d1", "#01579b", "#7b1fa2")
+    colour = .colour(c("water_low", "water_bankfull", "water_flood"))
   )
 
   channel_bottom_maod <- min(cross_section_dt$elevation_maod)
@@ -186,7 +185,7 @@ demo_cross_section_rating <- function(plot = TRUE) {
     geom_ribbon(
       data = cross_section_dt,
       aes(x = distance_m, ymin = 6.5, ymax = elevation_maod),
-      fill = "#8d6e63", colour = NA
+      fill = .colour("ground"), colour = NA
     ) +
     # Non-overlapping water bands, drawn as flat opaque colours -- each
     # metre of the panel belongs to exactly one band, so there's no alpha
@@ -204,12 +203,12 @@ demo_cross_section_rating <- function(plot = TRUE) {
     geom_line(
       data = cross_section_dt,
       aes(distance_m, elevation_maod),
-      colour = "#4e342e", linewidth = 1.2
+      colour = .colour("bed"), linewidth = 1.2
     ) +
     geom_hline(
       data = water_levels_dt,
-      aes(yintercept = elevation_maod, colour = label),
-      linetype = "dashed", linewidth = 0.5, alpha = 0.9
+      aes(yintercept = elevation_maod),
+      colour = .colour("limit"), linetype = "longdash", linewidth = 0.5
     ) +
     # Labels sit at the right edge, away from the bed's left-bank rise and
     # away from the water fill, so the white label background always reads
@@ -217,27 +216,18 @@ demo_cross_section_rating <- function(plot = TRUE) {
     # a colour block.
     geom_label(
       data = water_levels_dt,
-      aes(x = max(cross_section_dt$distance_m) - 1, y = elevation_maod, label = label, colour = label),
-      hjust = 1, vjust = -0.4, size = 3.5, fontface = "bold",
-      label.size = 0.4, fill = "white", alpha = 0.95
-    ) +
-    scale_colour_manual(
-      values = setNames(water_levels_dt$colour, water_levels_dt$label),
-      guide = "none"
+      aes(x = max(cross_section_dt$distance_m) - 1, y = elevation_maod, label = label),
+      hjust = 1, vjust = -0.4, size = 3.5, fontface = "bold", colour = .colour("ink"),
+      label.size = 0, fill = .colour("paper"), alpha = 0.95
     ) +
     scale_y_continuous(limits = c(6.5, 12.8), expand = c(0, 0)) +
     scale_x_continuous(expand = c(0, 0)) +
     labs(
-      title = "River Cross-Section with Stage Levels",
+      title = "River cross-section with stage levels",
       x = "Distance across channel (m)",
       y = "Elevation (m AOD)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "grey80", fill = NA)
-    )
+    reach.viz::theme_flood()
 
   # ---------------------------------------------------------------- #
   # 4. Plot B - Rating curve
@@ -248,38 +238,30 @@ demo_cross_section_rating <- function(plot = TRUE) {
       xmin = -Inf, xmax = Inf,
       ymin = water_levels_dt$elevation_maod[2],
       ymax = Inf,
-      fill = "#01579b", alpha = 0.08
+      fill = .colour("water_flood"), alpha = 0.4
     ) +
     geom_hline(
       yintercept = water_levels_dt$elevation_maod[2],
-      colour = "#0288d1", linetype = "dashed", linewidth = 0.7
+      colour = .colour("limit"), linetype = "longdash", linewidth = 0.5
     ) +
     annotate("text",
       x = max(rating_curve_dt$discharge_cms) * 0.95,
       y = water_levels_dt$elevation_maod[2] + 0.12,
-      label = "Bankfull", colour = "#0288d1",
+      label = "Bankfull", colour = .colour("soft"),
       hjust = 1, size = 3
     ) +
-    geom_line(
-      data = rating_curve_dt[above_bankfull == FALSE],
-      colour = "#0288d1", linewidth = 1.4
-    ) +
-    geom_line(
-      data = rating_curve_dt[above_bankfull == TRUE],
-      colour = "#01579b", linewidth = 1.4, linetype = "solid"
-    ) +
+    geom_line(colour = .colour("rating"), linewidth = 1.2) +
     geom_point(
-      data = gauged_dt,
+      data = gauged_dt[stage_maod <= max(rating_curve_dt$stage_maod)],
       aes(discharge_cms, stage_maod),
-      colour = "#e65100", size = 2.5, shape = 21,
-      fill = "#ff8a65", stroke = 1
+      colour = .colour("gauging"), size = 2.2
     ) +
     annotate("text",
-      x = 30, y = 8.45, label = "Gauged observations",
-      colour = "#e65100", size = 3, hjust = 0
+      x = 30, y = 8.45, label = "Gaugings in black",
+      colour = .colour("soft"), size = 3, hjust = 0
     ) +
     scale_x_continuous(
-      labels = comma_format(suffix = " m\u00b3/s"),
+      labels = comma_format(),
       expand = expansion(mult = c(0, 0.05))
     ) +
     scale_y_continuous(
@@ -287,16 +269,11 @@ demo_cross_section_rating <- function(plot = TRUE) {
       expand = expansion(mult = c(0, 0.05))
     ) +
     labs(
-      title = "Rating Curve (Stage-Discharge)",
+      title = "Rating curve",
       x = "Discharge (m\u00b3/s)",
       y = "Stage / Water surface elevation (m AOD)"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 13),
-      panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "grey80", fill = NA)
-    )
+    .rating_theme()
 
   # ---------------------------------------------------------------- #
   # 5. Combine
@@ -309,12 +286,12 @@ demo_cross_section_rating <- function(plot = TRUE) {
     p_xs, p_rc,
     ncol = 1,
     top = textGrob(
-      "Hydrometric Station: Cross-Section & Rating Curve",
-      gp = gpar(fontface = "bold", fontsize = 15)
+      "Hydrometric station: cross-section and rating curve",
+      gp = gpar(fontface = "bold", fontsize = 15, col = .colour("ink"))
     ),
     bottom = textGrob(
       "Synthetic example | Manning-derived power-law rating | Q = 12\u00b7(H - H0)^1.65",
-      gp = gpar(fontsize = 9, col = "grey50")
+      gp = gpar(fontsize = 9, col = .colour("soft"))
     )
   )
 

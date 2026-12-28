@@ -88,22 +88,21 @@ q_h <- rating_dt$C[1] * (h - rating_dt$a[1])^rating_dt$n[1]
 library(ggplot2)
 base_plot <- ggplot(curves, aes(stage, discharge, colour = rating, linetype = rating)) +
   annotate("rect", xmin = -Inf, xmax = h, ymin = -Inf, ymax = Inf,
-           fill = "#00A33B", alpha = 0.07) +
-  geom_vline(xintercept = 0, colour = "grey70") +
+           fill = reach.viz::flood_colours("simulated"), alpha = 0.07) +
+  geom_vline(xintercept = 0, colour = reach.viz::flood_colours("reference")) +
   geom_line(linewidth = 0.9) +
   annotate("point", x = h, y = q_h, size = 3) +
   annotate("text", x = h, y = q_h, label = "  junction: value and gradient match",
            hjust = 0, vjust = 1.6, size = 3.3) +
   annotate("point", x = h0, y = 0, shape = 4, size = 3, stroke = 1.2) +
-  scale_colour_manual(values = c("With linear limb" = "#00A33B",
-                                 "Power law extrapolated" = "grey40")) +
+  scale_colour_manual(values = setNames(reach.viz::flood_colours(c("simulated", "alternative")),
+                                        c("With linear limb", "Power law extrapolated"))) +
   scale_linetype_manual(values = c("With linear limb" = "solid",
                                    "Power law extrapolated" = "22")) +
-  labs(x = "Stage (m)", y = "Discharge (cumecs)", colour = NULL, linetype = NULL,
+  labs(x = "Stage (m)", y = "Discharge (cumecs)",
        title = "Linear limb below the lowest gauged stage",
        subtitle = "Shaded: stage below the lowest limb. Cross: zero flow on the line.") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  reach.viz::theme_flood()
 base_plot
 
 # Zoomed to the extension itself: the line is the tangent at the

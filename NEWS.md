@@ -1,3 +1,14 @@
+# reach.rate 0.5.0
+
+* **Every chart now takes the Flode chart style from reach.viz.** Gaugings are black and the
+  rating is blue in all of them. An old rating, or the one in force, is dashed orange. Bankfull,
+  the top of a rating and the operational limits share one dashed line. Limbs, periods and named
+  ratings take the same six colours in the same order. No number has changed.
+* The gap chart draws the original limbs over the corrected ones, which used to hide them.
+* The assessment chart's key shows the colour of a failed check even when none failed.
+* `rating_plot()` on a rating from `rate_optimise()` gives the page back its own margins.
+* reach.viz (0.3.0 or later) is now needed.
+
 # reach.rate 0.4.0
 
 * **The rating store comes from reach.io: `save_rating()`, `load_rating()` and `list_ratings()`.**

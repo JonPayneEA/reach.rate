@@ -487,10 +487,10 @@ method(.s7_print, FlodeRatingTable) <- function(x, ...) {
 #' vertical. Dispatches on the class of `fit`, so the same call works
 #' whichever model produced the rating:
 #'
-#' * [FlodeRating]: the gauged points with each limb's fitted curve drawn
-#'   over them, one colour per limb, in base graphics.
+#' * [FlodeRating]: the gauged points in black over the fitted curve in blue, in
+#'   base graphics. Dotted lines mark the breakpoints.
 #' * [FlodeSegmentedRating]: the gauged points and the single joint curve,
-#'   with dashed horizontal lines where each segment's factor turns on
+#'   with dotted horizontal lines where each segment's factor turns on
 #'   (`bp1` to `bpk`), as a ggplot2 figure.
 #' * [FlodeRatingTable]: each limb's curve in its own colour, so a kink or
 #'   overlap at a junction can be seen, as a ggplot2 figure. A table holds
@@ -667,15 +667,16 @@ rating_plot <- new_generic("rating_plot", "fit")
 #' ggplot() +
 #'   geom_line(data = curve_dt, aes(stage, discharge, colour = limb), linewidth = 1.1) +
 #'   geom_point(data = flow_dt, aes(stage, discharge, shape = extrapolated),
-#'              colour = "grey20", size = 1.6, alpha = 0.6) +
-#'   geom_vline(xintercept = rating_dt$upper_level[-4], linetype = "22", colour = "grey60") +
+#'              size = 1.6, alpha = 0.6) +
+#'   geom_vline(xintercept = rating_dt$upper_level[-4], linetype = "22",
+#'              colour = reach.viz::flood_colours("reference")) +
+#'   reach.viz::scale_colour_flood() +
 #'   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 4),
 #'                      labels = c(`FALSE` = "Inside rating", `TRUE` = "Extrapolated")) +
-#'   labs(x = "Stage (m)", y = "Discharge (cumecs)", colour = "Limb", shape = NULL,
+#'   labs(x = "Stage (m)", y = "Discharge (cumecs)",
 #'        title = "A four-limb rating applied to a stage record",
 #'        subtitle = "Dashed lines mark the limb boundaries. Crosses were outside the rating.") +
-#'   theme_minimal() +
-#'   theme(legend.position = "bottom")
+#'   reach.viz::theme_flood()
 #'
 #' # The same event as a flow hydrograph beneath its stage record
 #' long_dt <- data.table::melt(flow_dt, id.vars = "datetime",
@@ -684,10 +685,10 @@ rating_plot <- new_generic("rating_plot", "fit")
 #' long_dt$series <- factor(long_dt$series, c("stage", "discharge"),
 #'                          c("Stage (m)", "Discharge (cumecs)"))
 #' ggplot(long_dt, aes(datetime, value)) +
-#'   geom_line(colour = "#00A33B", linewidth = 0.8) +
+#'   geom_line(colour = reach.viz::flood_colours("simulated"), linewidth = 0.8) +
 #'   facet_grid(series ~ ., scales = "free_y", switch = "y") +
 #'   labs(x = NULL, y = NULL, title = "Stage converted to flow") +
-#'   theme_minimal() +
+#'   reach.viz::theme_flood() +
 #'   theme(strip.placement = "outside")
 #'
 #' # A plain vector of stage values works too, and a fit from

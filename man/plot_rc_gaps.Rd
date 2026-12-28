@@ -44,10 +44,10 @@ invisibly so it can be further modified or saved with
 Produces a ggplot2 figure overlaying the original (dashed) and corrected
 (solid) rating curves. Works for any number of limbs.
 
-The original (Before) curve is drawn as one dashed line per limb,
-coloured by limb ID, so gaps between independently-fitted segments are
-visible. The corrected (After) curve is drawn the same way; junction
-dots bridge the colour seam where adjacent limbs meet post-resolution.
+The corrected (After) curve is drawn as one solid line per limb,
+coloured by limb ID. The original (Before) curve goes over it as a thin
+dashed black line per limb, so gaps between independently-fitted segments
+are visible. Dots mark the junctions where adjacent limbs now meet.
 
 Flagged gap junctions are marked with a dotted horizontal line; labels
 are pinned to the right margin and staggered vertically so they never

@@ -38,10 +38,10 @@ Draws a rating with discharge on the horizontal axis and stage on the
 vertical. Dispatches on the class of \code{fit}, so the same call works
 whichever model produced the rating:
 \itemize{
-\item \link{FlodeRating}: the gauged points with each limb's fitted curve drawn
-over them, one colour per limb, in base graphics.
+\item \link{FlodeRating}: the gauged points in black over the fitted curve in blue, in
+base graphics. Dotted lines mark the breakpoints.
 \item \link{FlodeSegmentedRating}: the gauged points and the single joint curve,
-with dashed horizontal lines where each segment's factor turns on
+with dotted horizontal lines where each segment's factor turns on
 (\code{bp1} to \code{bpk}), as a ggplot2 figure.
 \item \link{FlodeRatingTable}: each limb's curve in its own colour, so a kink or
 overlap at a junction can be seen, as a ggplot2 figure. A table holds

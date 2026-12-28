@@ -419,17 +419,21 @@ method(.s7_print, FlodeUncertainty) <- function(x, ...) {
   p <- ggplot2::ggplot(mapping = ggplot2::aes(y = stage_m))
   if (nrow(sr)) {
     p <- p + ggplot2::geom_ribbon(data = sr, ggplot2::aes(xmin = min, xmax = max, fill = "structure (range)"),
-                                  orientation = "y", alpha = 0.25)
+                                  orientation = "y", alpha = 0.35)
   }
   if (nrow(iv)) {
     p <- p + ggplot2::geom_ribbon(data = iv, ggplot2::aes(xmin = lower, xmax = upper, fill = source),
                                   orientation = "y", alpha = 0.35)
   }
-  p + ggplot2::geom_path(data = b[!duplicated(b$stage_m)], ggplot2::aes(x = rating_cms), linewidth = 0.6) +
-    ggplot2::labs(x = "Discharge (m3/s)", y = "Stage (m)", fill = "Source",
+  p + ggplot2::geom_path(data = b[!duplicated(b$stage_m)], ggplot2::aes(x = rating_cms),
+                         colour = .colour("rating"), linewidth = 0.9) +
+    ggplot2::scale_fill_manual(values = c(sampling = .colour("sampling"),
+                                          gauging = .colour("gauging_error"),
+                                          `structure (range)` = .colour("structure"))) +
+    ggplot2::labs(x = .discharge_label, y = "Stage (m)",
                   title = "A rating's uncertainty, source by source",
                   subtitle = "Each source on its own; structure is a range, not an interval. Not a complete budget.") +
-    ggplot2::theme_minimal()
+    .rating_theme()
 }
 
 #' @noRd

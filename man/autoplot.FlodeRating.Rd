@@ -39,9 +39,9 @@ What is on the plot:
 \item the \strong{gaugings}, shaped by \code{source_type} (a circle for a gauging, other
 shapes for modelled, cross-section, structure and operational-rating
 evidence) so evidence that is not a measurement cannot be mistaken for
-one; rows excluded from the fit are drawn grey, smaller and fainter,
-never hidden;
-\item the \strong{curve}, with the interior breakpoints marked faintly;
+one; they are black, and rows excluded from the fit are drawn grey,
+smaller and fainter, never hidden;
+\item the \strong{curve}, in blue, with the interior breakpoints marked faintly;
 \item a \strong{95\% band} from the bootstrap draws, if the fit made them (the
 caption and subtitle say so; there is no band to draw otherwise);
 \item the \strong{stage ranges the rating rests on}: a green tint over the range of

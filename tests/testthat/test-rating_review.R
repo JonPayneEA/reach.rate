@@ -80,7 +80,7 @@ test_that("the report carries each plot with its note, and says what was not che
   expect_true(file.exists(file.path(out, "report.html")))
   expect_true(file.exists(file.path(out, "plots", "candidate_band.png")))
   html <- paste(readLines(file.path(out, "report.html"), warn = FALSE), collapse = "\n")
-  expect_match(html, "the candidate rating fitted to the gaugings \\(dark line\\)")
+  expect_match(html, "the candidate rating fitted to the gaugings \\(blue line\\)")
   # Without stage, nothing to check the record from.
   s <- read_rating_settings(folder)
   s$stage_file <- NULL

@@ -826,19 +826,20 @@ autoplot.flode_record_check <- function(object, ...) {
   curves <- rbindlist(lapply(seq_along(object$curves), function(p) {
     copy(object$curves[[p]])[, Period := factor(p, levels = levels(steps$Period))]
   }))
-  p <- ggplot2::ggplot(steps, ggplot2::aes(x = discharge_cms, y = stage_m, colour = Period)) +
+  p <- ggplot2::ggplot(steps, ggplot2::aes(x = discharge_cms, y = stage_m, colour = Period, linetype = Period)) +
     ggplot2::geom_point(size = 0.4, alpha = 0.3) +
     ggplot2::geom_path(data = curves, linewidth = 0.6) +
-    ggplot2::geom_point(data = steps[departs == TRUE], colour = "#c0392b", size = 0.8) +
-    ggplot2::labs(x = "Archived flow (m3/s)", y = "Stage (m)",
+    ggplot2::geom_point(data = steps[departs == TRUE], colour = .colour("gauging"), size = 0.8) +
+    .group_scales(levels(steps$Period), paste("Period", levels(steps$Period))) +
+    ggplot2::labs(x = "Archived flow (m\u00b3/s)", y = "Stage (m)",
                   title = "The rating read back from the record",
-                  subtitle = "Each period's curve; steps off it in red") +
-    ggplot2::theme_minimal()
+                  subtitle = "Each period's curve; steps off it in black") +
+    .rating_theme()
   for (lim in c("top_stage_m", "bankfull_stage_m")) {
     level <- object$settings[[lim]]
     if (!is.null(level)) {
-      p <- p + ggplot2::geom_hline(yintercept = level, linetype = "dashed", colour = "#555555") +
-        ggplot2::annotate("text", x = -Inf, y = level, hjust = -0.1, vjust = -0.4, size = 3,
+      p <- p + ggplot2::geom_hline(yintercept = level, linetype = "longdash", colour = .colour("limit")) +
+        ggplot2::annotate("text", x = -Inf, y = level, hjust = -0.1, vjust = -0.4, size = 3, colour = .colour("soft"),
                           label = if (lim == "top_stage_m") "top of rating" else "bankfull")
     }
   }
