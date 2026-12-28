@@ -283,9 +283,8 @@ rating_schema_version <- function() .rating_schema_version
 # said it was a FlodeEvidence and had no conversion_note, which then failed
 # to print or validate. Here, a result that still has every canonical column
 # stays evidence and keeps its note; one that does not becomes an ordinary
-# data.table. Registered in .onLoad(), because S7 gives the class a name
-# (`reach.rate::FlodeEvidence`) that roxygen cannot write into NAMESPACE.
-.subset_flode_evidence <- function(x, ...) {
+# data.table.
+method(.s7_subset, FlodeEvidence) <- function(x, ...) {
   note <- attr(x, "conversion_note", exact = TRUE)
   out <- NextMethod()
   if (!inherits(out, "data.table")) return(out)
