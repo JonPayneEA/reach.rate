@@ -1,21 +1,17 @@
 # ============================================================ #
 # Tool:         rate_level
-# Description:  Convert a reach.io level object (FlodeLevel_15min or
-#               FlodeLevel_Daily) to a flow object of the same period,
-#               using a rating held in this package. Level-to-flow
-#               conversion belongs here; reach.io only holds the data.
-#               reach.io is an undeclared, optional dependency: the methods are registered
-#               when reach.io loads, so this package never needs it
-#               installed.
+# Description:  Convert a level series to a flow series of the same step, using a rating held in
+#               this package. The series classes are in reach.utils, so it does not matter whether
+#               the level came from reach.io or from a file.
 # ============================================================ #
 
-#' Convert a reach.io level object to a flow object (S7 generic)
+#' Convert a level series to a flow series
 #'
 #' @description
-#' Rates a `FlodeLevel_15min` or `FlodeLevel_Daily` object from reach.io and
-#' returns the matching `FlodeFlow_15min` or `FlodeFlow_Daily`. Each level
-#' reading is converted with [apply_rating()], so the same equations, limb
-#' bounds and extrapolation flags apply.
+#' Rates a level series, such as a [reach.utils::FlodeLevel_15min], and returns the flow series of
+#' the same step. `reach.io` returns level series, and so does
+#' `reach.utils::read_hydro_series(file, parameter = "level")`. Each reading is converted with
+#' [apply_rating()], so the same equations, limb bounds and extrapolation flags apply.
 #'
 #' The flow readings keep every column of the level readings (`dateTime`,
 #' `date`, `measure_notation`, `quality` and any others), with these
@@ -34,44 +30,33 @@
 #' what the gauge reported. `measure_notation` is also unchanged: it names
 #' the level measure the flow came from.
 #'
-#' The methods are registered when reach.io loads. reach.io is not a declared
-#' dependency, so it is never installed with reach.rate; install it to use these
-#' methods.
-#'
-#' @param level A reach.io `FlodeLevel_15min` or `FlodeLevel_Daily`.
+#' @param level A level series.
 #' @param fit A rating accepted by [apply_rating()], or a table of dated
 #'   versions such as [load_rating()] returns, applied with
 #'   [apply_rating_versioned()].
 #' @param ... Passed to [apply_rating()].
 #'
-#' @return A `FlodeFlow_15min` (from `FlodeLevel_15min`) or `FlodeFlow_Daily`
-#'   (from `FlodeLevel_Daily`), with `from_date` and `to_date` carried over.
+#' @return A flow series, such as a [reach.utils::FlodeFlow_15min], with `from_date`, `to_date` and
+#'   `source` carried over.
 #'
 #' @seealso [apply_rating()] for plain tables and vectors.
 #'
 #' @examples
-#' if (nzchar(system.file(package = "reach.io"))) {
-#'   io <- function(name) getExportedValue("reach.io", name)
-#'   rating <- FlodeRatingTable(table = data.table::data.table(
-#'     lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
-#'   ))
-#'   readings <- data.table::data.table(
-#'     dateTime = as.POSIXct("2026-01-01 00:00", tz = "UTC") + 900 * 0:3,
-#'     date = as.Date("2026-01-01"),
-#'     value = c(0.4, 0.8, 1.6, 2.1),
-#'     measure_notation = "L1"
-#'   )
-#'   level <- io("FlodeLevel_15min")(readings)
-#'   flow <- rate_level(level, rating)
-#'   flow@readings
-#' }
+#' rating <- FlodeRatingTable(table = data.table::data.table(
+#'   lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
+#' ))
+#' level <- reach.utils::hydro_series(data.frame(
+#'   dateTime = as.POSIXct("2026-01-01 00:00", tz = "UTC") + 900 * 0:3,
+#'   value = c(0.4, 0.8, 1.6, 2.1)
+#' ), "level")
+#' flow <- rate_level(level, rating)
+#' flow@readings
 #' @export
 rate_level <- S7::new_generic("rate_level", "level", function(level, fit, ...) {
   S7::S7_dispatch()
 })
 
-# Core shared by the methods and tested without reach.io: level readings in,
-# flow readings out.
+# Level readings in, flow readings out.
 .rate_level_readings <- function(readings, fit, ...) {
   readings <- data.table::as.data.table(readings)
   stage_dt <- data.table::data.table(stage = as.numeric(readings$value))
@@ -97,33 +82,13 @@ rate_level <- S7::new_generic("rate_level", "level", function(level, fit, ...) {
   out
 }
 
-.reach_io_ctor <- function(name) getExportedValue("reach.io", name)
-
-.rate_level_method <- function(flow_class) {
-  force(flow_class)
-  function(level, fit, ...) {
-    readings <- .rate_level_readings(level@readings, fit, ...)
-    ctor <- .reach_io_ctor(flow_class)
-    ctor(readings, from_date = level@from_date, to_date = level@to_date)
+method(rate_level, FlodeHydroData) <- function(level, fit, ...) {
+  got <- level@parameter
+  if (is.na(got)) got <- "one that does not say what it holds. Read it with parameter = \"level\""
+  if (got != "level") {
+    stop("rate_level: expected a level series; got ", got, ".", call. = FALSE)
   }
-}
-
-.reach_io_level_methods <- list(
-  FlodeLevel_15min = "FlodeFlow_15min",
-  FlodeLevel_Daily = "FlodeFlow_Daily"
-)
-
-# Register against reach.io's classes once reach.io is loaded. The call is
-# evaluated outside this package's namespace: S7 defers a method registered
-# from inside a package until that package's methods_register() runs, which
-# is too early for a class whose package loads later.
-.register_reach_io_methods <- function() {
-  for (cls in names(.reach_io_level_methods)) {
-    env <- new.env(parent = globalenv())
-    env$generic <- rate_level
-    env$class <- S7::new_external_class("reach.io", cls)
-    env$fn <- .rate_level_method(.reach_io_level_methods[[cls]])
-    eval(quote(S7::`method<-`(generic, class, value = fn)), env)
-  }
-  invisible(TRUE)
+  hydro_series(.rate_level_readings(level@readings, fit, ...), "flow",
+               period_name = level@period_name, from_date = level@from_date,
+               to_date = level@to_date, source = level@source)
 }

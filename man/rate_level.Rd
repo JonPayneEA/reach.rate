@@ -2,12 +2,12 @@
 % Please edit documentation in R/rate_level.R
 \name{rate_level}
 \alias{rate_level}
-\title{Convert a reach.io level object to a flow object (S7 generic)}
+\title{Convert a level series to a flow series}
 \usage{
 rate_level(level, fit, ...)
 }
 \arguments{
-\item{level}{A reach.io \code{FlodeLevel_15min} or \code{FlodeLevel_Daily}.}
+\item{level}{A level series.}
 
 \item{fit}{A rating accepted by \code{\link[=apply_rating]{apply_rating()}}, or a table of dated
 versions such as \code{\link[=load_rating]{load_rating()}} returns, applied with
@@ -16,14 +16,14 @@ versions such as \code{\link[=load_rating]{load_rating()}} returns, applied with
 \item{...}{Passed to \code{\link[=apply_rating]{apply_rating()}}.}
 }
 \value{
-A \code{FlodeFlow_15min} (from \code{FlodeLevel_15min}) or \code{FlodeFlow_Daily}
-(from \code{FlodeLevel_Daily}), with \code{from_date} and \code{to_date} carried over.
+A flow series, such as a \link[reach.utils:hydro_classes]{reach.utils::FlodeFlow_15min}, with \code{from_date}, \code{to_date} and
+\code{source} carried over.
 }
 \description{
-Rates a \code{FlodeLevel_15min} or \code{FlodeLevel_Daily} object from reach.io and
-returns the matching \code{FlodeFlow_15min} or \code{FlodeFlow_Daily}. Each level
-reading is converted with \code{\link[=apply_rating]{apply_rating()}}, so the same equations, limb
-bounds and extrapolation flags apply.
+Rates a level series, such as a \link[reach.utils:hydro_classes]{reach.utils::FlodeLevel_15min}, and returns the flow series of
+the same step. \code{reach.io} returns level series, and so does
+\code{reach.utils::read_hydro_series(file, parameter = "level")}. Each reading is converted with
+\code{\link[=apply_rating]{apply_rating()}}, so the same equations, limb bounds and extrapolation flags apply.
 
 The flow readings keep every column of the level readings (\code{dateTime},
 \code{date}, \code{measure_notation}, \code{quality} and any others), with these
@@ -43,27 +43,17 @@ A missing level stays missing. Nothing is filled or interpolated, and
 \code{quality} flags pass through unchanged, so downstream checks still see
 what the gauge reported. \code{measure_notation} is also unchanged: it names
 the level measure the flow came from.
-
-The methods are registered when reach.io loads. reach.io is not a declared
-dependency, so it is never installed with reach.rate; install it to use these
-methods.
 }
 \examples{
-if (nzchar(system.file(package = "reach.io"))) {
-  io <- function(name) getExportedValue("reach.io", name)
-  rating <- FlodeRatingTable(table = data.table::data.table(
-    lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
-  ))
-  readings <- data.table::data.table(
-    dateTime = as.POSIXct("2026-01-01 00:00", tz = "UTC") + 900 * 0:3,
-    date = as.Date("2026-01-01"),
-    value = c(0.4, 0.8, 1.6, 2.1),
-    measure_notation = "L1"
-  )
-  level <- io("FlodeLevel_15min")(readings)
-  flow <- rate_level(level, rating)
-  flow@readings
-}
+rating <- FlodeRatingTable(table = data.table::data.table(
+  lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
+))
+level <- reach.utils::hydro_series(data.frame(
+  dateTime = as.POSIXct("2026-01-01 00:00", tz = "UTC") + 900 * 0:3,
+  value = c(0.4, 0.8, 1.6, 2.1)
+), "level")
+flow <- rate_level(level, rating)
+flow@readings
 }
 \seealso{
 \code{\link[=apply_rating]{apply_rating()}} for plain tables and vectors.
