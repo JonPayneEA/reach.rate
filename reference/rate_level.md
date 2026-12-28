@@ -1,8 +1,11 @@
-# Convert a reach.io level object to a flow object (S7 generic)
+# Convert a level series to a flow series
 
-Rates a `FlodeLevel_15min` or `FlodeLevel_Daily` object from reach.io
-and returns the matching `FlodeFlow_15min` or `FlodeFlow_Daily`. Each
-level reading is converted with
+Rates a level series, such as a
+[reach.utils::FlodeLevel_15min](https://rdrr.io/pkg/reach.utils/man/hydro_classes.html),
+and returns the flow series of the same step. `reach.io` returns level
+series, and so does
+`reach.utils::read_hydro_series(file, parameter = "level")`. Each
+reading is converted with
 [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md),
 so the same equations, limb bounds and extrapolation flags apply.
 
@@ -30,10 +33,6 @@ A missing level stays missing. Nothing is filled or interpolated, and
 what the gauge reported. `measure_notation` is also unchanged: it names
 the level measure the flow came from.
 
-The methods are registered when reach.io loads. reach.io is not a
-declared dependency, so it is never installed with reach.rate; install
-it to use these methods.
-
 ## Usage
 
 ``` r
@@ -44,7 +43,7 @@ rate_level(level, fit, ...)
 
 - level:
 
-  A reach.io `FlodeLevel_15min` or `FlodeLevel_Daily`.
+  A level series.
 
 - fit:
 
@@ -62,8 +61,9 @@ rate_level(level, fit, ...)
 
 ## Value
 
-A `FlodeFlow_15min` (from `FlodeLevel_15min`) or `FlodeFlow_Daily` (from
-`FlodeLevel_Daily`), with `from_date` and `to_date` carried over.
+A flow series, such as a
+[reach.utils::FlodeFlow_15min](https://rdrr.io/pkg/reach.utils/man/hydro_classes.html),
+with `from_date`, `to_date` and `source` carried over.
 
 ## See also
 
@@ -73,27 +73,21 @@ for plain tables and vectors.
 ## Examples
 
 ``` r
-if (nzchar(system.file(package = "reach.io"))) {
-  io <- function(name) getExportedValue("reach.io", name)
-  rating <- FlodeRatingTable(table = data.table::data.table(
-    lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
-  ))
-  readings <- data.table::data.table(
-    dateTime = as.POSIXct("2026-01-01 00:00", tz = "UTC") + 900 * 0:3,
-    date = as.Date("2026-01-01"),
-    value = c(0.4, 0.8, 1.6, 2.1),
-    measure_notation = "L1"
-  )
-  level <- io("FlodeLevel_15min")(readings)
-  flow <- rate_level(level, rating)
-  flow@readings
-}
+rating <- FlodeRatingTable(table = data.table::data.table(
+  lower_level = 0, upper_level = 3, C = 2.5, a = 0, n = 1.5
+))
+level <- reach.utils::hydro_series(data.frame(
+  dateTime = as.POSIXct("2026-01-01 00:00", tz = "UTC") + 900 * 0:3,
+  value = c(0.4, 0.8, 1.6, 2.1)
+), "level")
+flow <- rate_level(level, rating)
+flow@readings
 #>               dateTime       date     value measure_notation level extrapolated
 #>                 <POSc>     <Date>     <num>           <char> <num>       <lgcl>
-#> 1: 2026-01-01 00:00:00 2026-01-01 0.6324555               L1   0.4        FALSE
-#> 2: 2026-01-01 00:15:00 2026-01-01 1.7888544               L1   0.8        FALSE
-#> 3: 2026-01-01 00:30:00 2026-01-01 5.0596443               L1   1.6        FALSE
-#> 4: 2026-01-01 00:45:00 2026-01-01 7.6079728               L1   2.1        FALSE
+#> 1: 2026-01-01 00:00:00 2026-01-01 0.6324555           series   0.4        FALSE
+#> 2: 2026-01-01 00:15:00 2026-01-01 1.7888544           series   0.8        FALSE
+#> 3: 2026-01-01 00:30:00 2026-01-01 5.0596443           series   1.6        FALSE
+#> 4: 2026-01-01 00:45:00 2026-01-01 7.6079728           series   2.1        FALSE
 #>            support
 #>             <char>
 #> 1: model_supported

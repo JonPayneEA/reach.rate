@@ -95,7 +95,7 @@ out$files[, c("file", "bytes")]
 #>                     file bytes
 #>                   <char> <num>
 #> 1:            rating.rds 12194
-#> 2:        assessment.rds  6930
+#> 2:        assessment.rds  6931
 #> 3:             limbs.csv   100
 #> 4:      coefficients.csv   220
 #> 5:          evidence.csv  1531

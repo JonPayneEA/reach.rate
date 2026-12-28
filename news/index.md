@@ -1,5 +1,16 @@
 # Changelog
 
+## reach.rate 0.6.0
+
+- **[`rate_level()`](https://jonpayneea.github.io/reach.rate/reference/rate_level.md)
+  takes a level series from a file as well as from `reach.io`, at any
+  step.** The series classes are now in `reach.utils`, so
+  `read_hydro_series("stage.csv", parameter = "level")` can go straight
+  in. It no longer waits for `reach.io` to load.
+- [`rate_level()`](https://jonpayneea.github.io/reach.rate/reference/rate_level.md)
+  says so when it is given a series that is not level.
+- `reach.utils` 0.10.0 or later is needed.
+
 ## reach.rate 0.5.0
 
 - **Every chart now takes the Flode chart style from reach.viz.**

@@ -99,7 +99,7 @@ writeLines(c("stage_file: stage.csv", "gaugings_file: gaugings.csv",
              "ratings_file: ratings.csv", "candidate_boot: 0"),
            file.path(folder, "rating.yml"))
 x <- review_rating(folder, report = FALSE)
-#> Reviewing the rating into /tmp/RtmpqhdT1S/rating_example/2_rating
+#> Reviewing the rating into /tmp/RtmpHmsfxB/rating_example/2_rating
 #> read_operational_ratings(): 2 limbs in 1 ratings at 1 stations.
 #>   G2G-only rows omitted: 0. Rows for both EA and G2G kept: 0. Rows with a note: 0. Most common: none.
 #>   rating: fit a candidate rating

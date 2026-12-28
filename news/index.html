@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,15 @@
       <small>Source: <a href="https://github.com/JonPayneEA/reach.rate/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="reachrate-060">reach.rate 0.6.0<a class="anchor" aria-label="anchor" href="#reachrate-060"></a></h2>
+<ul><li>
+<strong><code><a href="../reference/rate_level.html">rate_level()</a></code> takes a level series from a file as well as from <code>reach.io</code>, at any step.</strong> The series classes are now in <code>reach.utils</code>, so <code>read_hydro_series("stage.csv", parameter = "level")</code> can go straight in. It no longer waits for <code>reach.io</code> to load.</li>
+<li>
+<code><a href="../reference/rate_level.html">rate_level()</a></code> says so when it is given a series that is not level.</li>
+<li>
+<code>reach.utils</code> 0.10.0 or later is needed.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="reachrate-050">reach.rate 0.5.0<a class="anchor" aria-label="anchor" href="#reachrate-050"></a></h2>
 <ul><li>
