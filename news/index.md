@@ -1,5 +1,10 @@
 # Changelog
 
+## reach.rate 0.6.1
+
+- The `[` method for evidence is registered as the class rules ask.
+  Results are unchanged.
+
 ## reach.rate 0.6.0
 
 - **[`rate_level()`](https://jonpayneea.github.io/reach.rate/reference/rate_level.md)
