@@ -92,16 +92,15 @@ for the equations themselves.
 Once you hold a `FlodeRating` or `FlodeSegmentedRating`, what happens
 next genuinely differs between the two – not because one is more
 finished than the other, but because a joint segmented model has no
-junction to check and no natural table form the way independently-fitted
-limbs do.
+junction to check, and its equations cannot be split into limbs.
 
 ![Flow diagram: FlodeRating branches to diagnostic functions (a dead
 end) and to as_rating_table(), producing a FlodeRatingTable, which
 passes through gap detection and resolution to a gap-free
 FlodeRatingTable, which feeds apply_rating(), apply_rating_inverse(),
 apply_rating_versioned(), and compare_ratings(). FlodeSegmentedRating
-goes directly to apply_rating() and rating_plot(), with no gap-check
-step and no diagnostic-function
+goes directly to apply_rating(), apply_rating_inverse() and
+rating_plot(), with no gap-check step and no diagnostic-function
 equivalent.](rating_methods_overview_files/figure-html/diagram-downstream-1.png)
 
 **The `FlodeRating` path is the fuller one**, because
@@ -130,30 +129,22 @@ problem” section covers all four). What comes out the far end is a
 gap-free `FlodeRatingTable`, which is what every application function
 downstream actually reads.
 
-**The `FlodeSegmentedRating` path is shorter today, not incomplete by
-design but genuinely narrower.**
-[`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
+**The `FlodeSegmentedRating` path is shorter.**
+[`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md),
+[`apply_rating_inverse()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_inverse.md)
 and
 [`rating_plot()`](https://jonpayneea.github.io/reach.rate/reference/rating_plot.md)
-both have `FlodeSegmentedRating` methods and work directly on the fit –
-no bridging step, because there’s no junction to check. What it does
-*not* have, as of this vignette, is any of: the four diagnostic
-functions above (all four check `S7_inherits(fit, FlodeRating)` and
-error otherwise – see
-[`?flag_influential_gaugings`](https://jonpayneea.github.io/reach.rate/reference/flag_influential_gaugings.md)),
+work directly on the fit, with no bridging step, because there is no
+junction to check.
 [`as_rating_table()`](https://jonpayneea.github.io/reach.rate/reference/as_rating_table.md)
-(no method registered for `FlodeSegmentedRating`), or, downstream of
-that,
-[`apply_rating_inverse()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_inverse.md),
-[`apply_rating_versioned()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_versioned.md),
-or
+gives its equations as a `FlodeSegmentedRatingTable`, which the first
+two also take. What it does *not* have is any of the four diagnostic
+functions above, which need a `FlodeRating`, or
+[`apply_rating_versioned()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_versioned.md)
+and
 [`compare_ratings()`](https://jonpayneea.github.io/reach.rate/reference/compare_ratings.md),
-all of which expect a `FlodeRatingTable`. If you need any of those on a
-segmented fit today, the practical workaround is evaluating the fit’s
-own equation (`rating_coefficients(fit)`,
-[`vignette("segmented_model_guide")`](https://jonpayneea.github.io/reach.rate/articles/segmented_model_guide.md)’s
-multiplicative-factor formula) across a stage sequence by hand and
-working from the resulting table directly.
+which need limbs with their own equations. See
+[`vignette("segmented_model_guide")`](https://jonpayneea.github.io/reach.rate/articles/segmented_model_guide.md).
 
 **Coefficient uncertainty runs beside this diagram, not through it.**
 [`rating_bootstrap()`](https://jonpayneea.github.io/reach.rate/reference/rating_bootstrap.md)

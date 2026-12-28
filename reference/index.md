@@ -260,8 +260,7 @@ Move between a fitted rating and its equation-table form, patch junction
 gaps at table level, and apply ratings that changed over time.
 
 - [`as_rating_table()`](https://jonpayneea.github.io/reach.rate/reference/as_rating_table.md)
-  : Convert a fit to gap_check's equation-table representation (S7
-  generic)
+  : The equations of a fit, as a table (S7 generic)
 - [`convert_offset_convention()`](https://jonpayneea.github.io/reach.rate/reference/convert_offset_convention.md)
   : Convert a rating's offset between the two sign conventions
 - [`expand_rating_table()`](https://jonpayneea.github.io/reach.rate/reference/expand_rating_table.md)
@@ -292,6 +291,8 @@ to how they are built.
   parameterisation (S7)
 - [`FlodeRatingTable()`](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
   : A rating equation table (S7), gap_check's native representation
+- [`FlodeSegmentedRatingTable()`](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md)
+  : A segmented rating's equations (S7)
 - [`FlodeEvidence()`](https://jonpayneea.github.io/reach.rate/reference/FlodeEvidence.md)
   : Evidence a rating rests on (S7)
 - [`as_flode_evidence()`](https://jonpayneea.github.io/reach.rate/reference/as_flode_evidence.md)

@@ -55,9 +55,10 @@ and a
 
   A
   [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md),
-  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
-  or
+  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md),
   [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
+  or
+  [FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md)
   (or, for
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
   a

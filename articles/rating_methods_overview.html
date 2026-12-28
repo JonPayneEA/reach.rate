@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,9 +178,9 @@ themselves.</p>
 <p>Once you hold a <code>FlodeRating</code> or
 <code>FlodeSegmentedRating</code>, what happens next genuinely differs
 between the two – not because one is more finished than the other, but
-because a joint segmented model has no junction to check and no natural
-table form the way independently-fitted limbs do.</p>
-<p><img src="rating_methods_overview_files/figure-html/diagram-downstream-1.png" class="r-plt" alt="Flow diagram: FlodeRating branches to diagnostic functions (a dead end) and to as_rating_table(), producing a FlodeRatingTable, which passes through gap detection and resolution to a gap-free FlodeRatingTable, which feeds apply_rating(), apply_rating_inverse(), apply_rating_versioned(), and compare_ratings(). FlodeSegmentedRating goes directly to apply_rating() and rating_plot(), with no gap-check step and no diagnostic-function equivalent." width="1008"></p>
+because a joint segmented model has no junction to check, and its
+equations cannot be split into limbs.</p>
+<p><img src="rating_methods_overview_files/figure-html/diagram-downstream-1.png" class="r-plt" alt="Flow diagram: FlodeRating branches to diagnostic functions (a dead end) and to as_rating_table(), producing a FlodeRatingTable, which passes through gap detection and resolution to a gap-free FlodeRatingTable, which feeds apply_rating(), apply_rating_inverse(), apply_rating_versioned(), and compare_ratings(). FlodeSegmentedRating goes directly to apply_rating(), apply_rating_inverse() and rating_plot(), with no gap-check step and no diagnostic-function equivalent." width="1008"></p>
 <p><strong>The <code>FlodeRating</code> path is the fuller one</strong>,
 because independently-fitted limbs create two problems a joint model
 doesn’t have: you might want to know which gaugings are quietly steering
@@ -199,25 +199,17 @@ fits the situation – <code>rating_curves_guide.Rmd</code>’s “The
 junction gap problem” section covers all four). What comes out the far
 end is a gap-free <code>FlodeRatingTable</code>, which is what every
 application function downstream actually reads.</p>
-<p><strong>The <code>FlodeSegmentedRating</code> path is shorter today,
-not incomplete by design but genuinely narrower.</strong>
-<code><a href="../reference/apply_rating.html">apply_rating()</a></code> and <code><a href="../reference/rating_plot.html">rating_plot()</a></code> both have
-<code>FlodeSegmentedRating</code> methods and work directly on the fit –
-no bridging step, because there’s no junction to check. What it does
-<em>not</em> have, as of this vignette, is any of: the four diagnostic
-functions above (all four check
-<code>S7_inherits(fit, FlodeRating)</code> and error otherwise – see
-<code><a href="../reference/flag_influential_gaugings.html">?flag_influential_gaugings</a></code>), <code><a href="../reference/as_rating_table.html">as_rating_table()</a></code>
-(no method registered for <code>FlodeSegmentedRating</code>), or,
-downstream of that, <code><a href="../reference/apply_rating_inverse.html">apply_rating_inverse()</a></code>,
-<code><a href="../reference/apply_rating_versioned.html">apply_rating_versioned()</a></code>, or
-<code><a href="../reference/compare_ratings.html">compare_ratings()</a></code>, all of which expect a
-<code>FlodeRatingTable</code>. If you need any of those on a segmented
-fit today, the practical workaround is evaluating the fit’s own equation
-(<code>rating_coefficients(fit)</code>,
-<code><a href="../articles/segmented_model_guide.html">vignette("segmented_model_guide")</a></code>’s multiplicative-factor
-formula) across a stage sequence by hand and working from the resulting
-table directly.</p>
+<p><strong>The <code>FlodeSegmentedRating</code> path is
+shorter.</strong> <code><a href="../reference/apply_rating.html">apply_rating()</a></code>,
+<code><a href="../reference/apply_rating_inverse.html">apply_rating_inverse()</a></code> and <code><a href="../reference/rating_plot.html">rating_plot()</a></code> work
+directly on the fit, with no bridging step, because there is no junction
+to check. <code><a href="../reference/as_rating_table.html">as_rating_table()</a></code> gives its equations as a
+<code>FlodeSegmentedRatingTable</code>, which the first two also take.
+What it does <em>not</em> have is any of the four diagnostic functions
+above, which need a <code>FlodeRating</code>, or
+<code><a href="../reference/apply_rating_versioned.html">apply_rating_versioned()</a></code> and
+<code><a href="../reference/compare_ratings.html">compare_ratings()</a></code>, which need limbs with their own
+equations. See <code><a href="../articles/segmented_model_guide.html">vignette("segmented_model_guide")</a></code>.</p>
 <p><strong>Coefficient uncertainty runs beside this diagram, not through
 it.</strong> <code><a href="../reference/rating_bootstrap.html">rating_bootstrap()</a></code> and
 <code><a href="../reference/apply_rating_interval.html">apply_rating_interval()</a></code> (or, for a quick closed-form

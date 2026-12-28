@@ -1,4 +1,4 @@
-# Convert a fit to gap_check's equation-table representation (S7 generic)
+# The equations of a fit, as a table (S7 generic)
 
 Turns a fitted
 [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md)
@@ -11,13 +11,16 @@ and
 [`apply_rating_inverse()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_inverse.md)
 work with. Replaces `fitted_rating_to_table()`.
 
-There is a method for
-[FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md)
-only. A
+A
 [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
-is one joint model with no independent limbs, so it has no table form; a
-[FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
-is already one.
+is one joint equation with no independent limbs, so it gives a different
+class,
+[FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md),
+with a row per segment.
+[`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
+and
+[`apply_rating_inverse()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_inverse.md)
+take it; the functions that compare or join limbs do not.
 
 ## Usage
 
@@ -30,7 +33,9 @@ as_rating_table(fit, ...)
 - fit:
 
   A
-  [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md).
+  [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md)
+  or
+  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md).
 
 - ...:
 
@@ -44,7 +49,10 @@ with status `"independently_fitted"` and no previous version, ready for
 [`expand_rating_table()`](https://jonpayneea.github.io/reach.rate/reference/expand_rating_table.md).
 A `doubtful` column, if
 [`flag_extrapolated_limbs()`](https://jonpayneea.github.io/reach.rate/reference/flag_extrapolated_limbs.md)
-has added one, is kept.
+has added one, is kept. For a
+[FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md),
+a
+[FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md).
 
 ## See also
 

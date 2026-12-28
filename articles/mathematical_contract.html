@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -213,6 +213,9 @@ discharge or <code>NA</code> gives <code>NA</code> stage, because zero
 discharge corresponds to every stage at or below <span class="math inline">\(a\)</span> and has no single answer. The inverse
 is only defined where discharge rises across the limbs; it refuses a
 rating where it does not.</p>
+<p>For a segmented rating the same formula, with <span class="math inline">\(C\)</span>, <span class="math inline">\(bp_1\)</span> and <span class="math inline">\(n_1\)</span>, gives the stage below the second
+breakpoint. Above it the stage is found numerically. A discharge above
+the highest the rating reaches gives <code>NA</code>.</p>
 <div class="section level3">
 <h3 id="how-well-a-stage-is-supported">How well a stage is supported<a class="anchor" aria-label="anchor" href="#how-well-a-stage-is-supported"></a>
 </h3>

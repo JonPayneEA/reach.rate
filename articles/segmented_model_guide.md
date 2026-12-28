@@ -147,6 +147,54 @@ guaranteed continuity comes from giving up the independence that made
 each limb’s own fit a comparatively easy, well-behaved three-parameter
 problem.
 
+## From flow back to level
+
+[`apply_rating_inverse()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating_inverse.md)
+takes a segmented fit directly:
+
+``` r
+
+flow_dt <- apply_rating(fit_seg, c(1.0, 1.6, 1.8, 2.6))
+apply_rating_inverse(fit_seg, flow_dt[, .(discharge)], out_col = "stage_back_m")
+#>    discharge stage_back_m extrapolated
+#>        <num>        <num>       <lgcl>
+#> 1:  3.456785          1.0        FALSE
+#> 2:  7.566878          1.6        FALSE
+#> 3: 10.806953          1.8        FALSE
+#> 4: 37.723333          2.6        FALSE
+```
+
+Below the second breakpoint only one factor is active, so the equation
+inverts exactly. Above it there is no algebraic inverse, and the stage
+is found numerically.
+
+An upper exponent can be negative, which flattens the curve. If it is
+negative enough, discharge stops rising at some stage above the
+gaugings. The inverse then answers on the rising part only. A discharge
+the rating never reaches gives `NA`, with a warning that names the stage
+where it stops rising.
+
+[`as_rating_table()`](https://jonpayneea.github.io/reach.rate/reference/as_rating_table.md)
+gives the equations without the gaugings, one row per segment:
+
+``` r
+
+as_rating_table(fit_seg)
+#> <FlodeSegmentedRatingTable> 3 segments, C = 4.50439, origin: independently_fitted, lifecycle: draft
+#>   gauged: 0.3 to 3.48 m
+#>   converged: not assessed (no optimiser record for this rating)
+#>   valid: yes
+#>    segment        bp         n
+#>      <int>     <num>     <num>
+#> 1:       1 0.1675615 1.4434025
+#> 2:       2 1.6000000 0.9201393
+#> 3:       3 2.4000000 1.1211046
+```
+
+This is a `FlodeSegmentedRatingTable`, not a `FlodeRatingTable`. Its
+rows multiply together, so none gives a discharge on its own, and the
+functions that compare or join limbs do not take it.
+
 ## References
 
 Hodson, T.O., et al. (2024). Rating curve estimation under model and

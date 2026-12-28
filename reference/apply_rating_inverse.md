@@ -43,6 +43,14 @@ a runtime check. Uncertainty propagation through the inverse (via the
 local derivative `dH/dQ = 1/(C n (H-a)^{n-1})`) is not included in this
 first version.
 
+**A segmented rating** has no junctions, so there is no gap to check and
+`tol_abs` and `tol_rel` are not used. Its first segment is inverted
+exactly and the rest numerically, on whole columns at once. An upper
+exponent below 0 can make discharge stop rising at some stage above the
+gauged range. The stage returned is always the one on the rising part. A
+discharge the rating never reaches gives `NA`, with a warning that names
+that stage.
+
 ## Usage
 
 ``` r
@@ -61,14 +69,11 @@ apply_rating_inverse(
 - fit:
 
   A
-  [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md)
+  [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md),
+  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md),
+  [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
   or
-  [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md).
-  A `FlodeRating` is bridged via
-  [`as_rating_table()`](https://jonpayneea.github.io/reach.rate/reference/as_rating_table.md)
-  first, the same one-line pattern
-  [`align_limb_equations()`](https://jonpayneea.github.io/reach.rate/reference/align_limb_equations.md)/[`graft_rating()`](https://jonpayneea.github.io/reach.rate/reference/graft_rating.md)
-  already use.
+  [FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md).
 
 - discharge_dt:
 
@@ -95,7 +100,10 @@ apply_rating_inverse(
 inverted stage; `NA` where `discharge <= 0`) and `extrapolated`
 (logical; `TRUE` where the discharge fell outside every limb's own range
 and was extrapolated from the nearest one; `NA` where `discharge <= 0`,
-since no lookup was attempted there).
+since no lookup was attempted there). For a segmented rating, as in
+[`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md),
+only discharge above that of the highest gauged stage counts as
+extrapolated.
 
 ## See also
 
@@ -117,7 +125,7 @@ rating_dt <- data.table::data.table(
 rating_table <- FlodeRatingTable(table = rating_dt)
 discharge_dt <- data.table::data.table(discharge = c(1.0, 5.0, 20.0))
 apply_rating_inverse(rating_table, discharge_dt)
-#> INFO [2026-12-28 14:05:42] apply_rating_inverse(): 1 of 3 discharge value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-28 14:58:47] apply_rating_inverse(): 1 of 3 discharge value(s) fell outside the rating and were extrapolated.
 #>    discharge     stage extrapolated
 #>        <num>     <num>       <lgcl>
 #> 1:         1 0.5428835        FALSE

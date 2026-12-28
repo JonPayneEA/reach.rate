@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,15 @@
       <small>Source: <a href="https://github.com/JonPayneEA/reach.rate/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="reachrate-070">reach.rate 0.7.0<a class="anchor" aria-label="anchor" href="#reachrate-070"></a></h2>
+<ul><li>
+<strong><code><a href="../reference/apply_rating_inverse.html">apply_rating_inverse()</a></code> takes a segmented rating</strong>, so you can go from flow back to level. An upper exponent below 0 can make flow stop rising; a flow the rating never reaches gives <code>NA</code>, with a warning.</li>
+<li>
+<code><a href="../reference/as_rating_table.html">as_rating_table()</a></code> takes a segmented rating and gives a <code>FlodeSegmentedRatingTable</code>: its equations and gauged range, without the gaugings. It can be applied, inverted, checked and plotted. The functions that compare or join limbs still need a <code>FlodeRatingTable</code>.</li>
+<li>
+<code><a href="../reference/rating_invariants.html">rating_invariants()</a></code> now runs the inverse check on a segmented rating, which used to be “not assessed”.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.1" id="reachrate-061">reach.rate 0.6.1<a class="anchor" aria-label="anchor" href="#reachrate-061"></a></h2>
 <ul><li>The <code>[</code> method for evidence is registered as the class rules ask. Results are unchanged.</li>

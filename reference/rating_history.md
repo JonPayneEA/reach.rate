@@ -21,9 +21,10 @@ rating_history(x)
 
   A
   [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md),
-  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
+  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md),
+  [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
   or
-  [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md).
+  [FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md).
 
 ## Value
 

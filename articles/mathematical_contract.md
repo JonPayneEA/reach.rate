@@ -105,6 +105,11 @@ to every stage at or below \\a\\ and has no single answer. The inverse
 is only defined where discharge rises across the limbs; it refuses a
 rating where it does not.
 
+For a segmented rating the same formula, with \\C\\, \\bp_1\\ and
+\\n_1\\, gives the stage below the second breakpoint. Above it the stage
+is found numerically. A discharge above the highest the rating reaches
+gives `NA`.
+
 ### How well a stage is supported
 
 [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)

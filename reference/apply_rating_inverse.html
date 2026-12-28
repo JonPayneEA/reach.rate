@@ -34,7 +34,13 @@ relationship is not single-valued at all; no data available from a
 table alone can detect that condition, so this is a documented
 limitation, not a runtime check. Uncertainty propagation through the
 inverse (via the local derivative dH/dQ = 1/(C n (H-a)^{n-1})) is
-not included in this first version."><meta property="og:description" content="The other direction from apply_rating(): given a discharge series,
+not included in this first version.
+A segmented rating has no junctions, so there is no gap to check and
+tol_abs and tol_rel are not used. Its first segment is inverted exactly
+and the rest numerically, on whole columns at once. An upper exponent below
+0 can make discharge stop rising at some stage above the gauged range. The
+stage returned is always the one on the rising part. A discharge the rating
+never reaches gives NA, with a warning that names that stage."><meta property="og:description" content="The other direction from apply_rating(): given a discharge series,
 find the stage that produced it. Within one limb this is safe and
 closed-form – H = a + (Q/C)^(1/n) – since FlodeRatingTable's own
 validator already requires C &amp;gt; 0 and n &amp;gt; 0 for every limb, which
@@ -63,7 +69,13 @@ relationship is not single-valued at all; no data available from a
 table alone can detect that condition, so this is a documented
 limitation, not a runtime check. Uncertainty propagation through the
 inverse (via the local derivative dH/dQ = 1/(C n (H-a)^{n-1})) is
-not included in this first version."><script type="module">
+not included in this first version.
+A segmented rating has no junctions, so there is no gap to check and
+tol_abs and tol_rel are not used. Its first segment is inverted exactly
+and the rest numerically, on whole columns at once. An upper exponent below
+0 can make discharge stop rising at some stage above the gauged range. The
+stage returned is always the one on the rising part. A discharge the rating
+never reaches gives NA, with a warning that names that stage."><script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
   mermaid.initialize({ startOnLoad: true, theme: "neutral" });
 </script></head><body>
@@ -74,7 +86,7 @@ not included in this first version."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,6 +167,12 @@ table alone can detect that condition, so this is a documented
 limitation, not a runtime check. Uncertainty propagation through the
 inverse (via the local derivative <code>dH/dQ = 1/(C n (H-a)^{n-1})</code>) is
 not included in this first version.</p>
+<p><strong>A segmented rating</strong> has no junctions, so there is no gap to check and
+<code>tol_abs</code> and <code>tol_rel</code> are not used. Its first segment is inverted exactly
+and the rest numerically, on whole columns at once. An upper exponent below
+0 can make discharge stop rising at some stage above the gauged range. The
+stage returned is always the one on the rising part. A discharge the rating
+never reaches gives <code>NA</code>, with a warning that names that stage.</p>
     </div>
 
     <div class="section level2">
@@ -174,9 +192,8 @@ not included in this first version.</p>
 
 
 <dl><dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
-<dd><p>A <a href="FlodeRating.html">FlodeRating</a> or <a href="FlodeRatingTable.html">FlodeRatingTable</a>. A <code>FlodeRating</code> is
-bridged via <code><a href="as_rating_table.html">as_rating_table()</a></code> first, the same one-line pattern
-<code><a href="align_limb_equations.html">align_limb_equations()</a></code>/<code><a href="graft_rating.html">graft_rating()</a></code> already use.</p></dd>
+<dd><p>A <a href="FlodeRating.html">FlodeRating</a>, <a href="FlodeSegmentedRating.html">FlodeSegmentedRating</a>, <a href="FlodeRatingTable.html">FlodeRatingTable</a> or
+<a href="FlodeSegmentedRatingTable.html">FlodeSegmentedRatingTable</a>.</p></dd>
 
 
 <dt id="arg-discharge-dt">discharge_dt<a class="anchor" aria-label="anchor" href="#arg-discharge-dt"></a></dt>
@@ -203,7 +220,9 @@ the absolute or the relative tolerance.</p></dd>
 <code>out_col</code> (the inverted stage; <code>NA</code> where <code>discharge &lt;= 0</code>) and
 <code>extrapolated</code> (logical; <code>TRUE</code> where the discharge fell outside
 every limb's own range and was extrapolated from the nearest one;
-<code>NA</code> where <code>discharge &lt;= 0</code>, since no lookup was attempted there).</p>
+<code>NA</code> where <code>discharge &lt;= 0</code>, since no lookup was attempted there). For a
+segmented rating, as in <code><a href="apply_rating.html">apply_rating()</a></code>, only discharge above that of
+the highest gauged stage counts as extrapolated.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -223,7 +242,7 @@ for the same junction check with more diagnostic detail.</p></div>
 <span class="r-in"><span><span class="va">rating_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="FlodeRatingTable.html">FlodeRatingTable</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">rating_dt</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">discharge_dt</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>discharge <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">5.0</span>, <span class="fl">20.0</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">apply_rating_inverse</span><span class="op">(</span><span class="va">rating_table</span>, <span class="va">discharge_dt</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> INFO [2026-12-28 14:05:42] apply_rating_inverse(): 1 of 3 discharge value(s) fell outside the rating and were extrapolated.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> INFO [2026-12-28 14:58:47] apply_rating_inverse(): 1 of 3 discharge value(s) fell outside the rating and were extrapolated.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    discharge     stage extrapolated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;num&gt;     &lt;num&gt;       &lt;lgcl&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:         1 0.5428835        FALSE</span>

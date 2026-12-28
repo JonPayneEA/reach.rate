@@ -2,9 +2,10 @@
 
 Converts a stage record to discharge. Dispatches on the class of `fit`:
 [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md),
-[FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
-and
+[FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md),
 [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
+and
+[FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md)
 each provide a method. Replaces the previous separate
 `apply_rating()`/`apply_segmented_rating()` pair – one name, dispatched
 by what you're holding.
@@ -24,14 +25,15 @@ apply_rating(fit, ...)
 
   A
   [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md),
-  [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
+  [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md),
+  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
   or
-  [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md).
+  [FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md).
 
 - ...:
 
   Arguments for the class-specific method, which are the same for all
-  three:
+  four:
 
   - `stage_dt`: a data.frame or data.table with a stage column, or a
     numeric vector of stage values. Any other columns, such as
@@ -114,7 +116,9 @@ adds an explicit linear limb there instead.
 method.** Discharge comes from the joint segmented formula. Stage at or
 below the zero-flow stage `bp1` gives zero discharge, which falls out of
 the formula itself. Only stage above the highest gauged stage is flagged
-`extrapolated = TRUE`.
+`extrapolated = TRUE`. A
+[FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md)
+gives the same discharge as the fit it came from.
 
 ## See also
 
@@ -156,7 +160,7 @@ stage_dt <- data.table::data.table(
 )
 
 flow_dt <- apply_rating(my_fit, stage_dt)
-#> INFO [2026-12-28 14:05:40] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-28 14:58:46] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
 head(flow_dt)
 #>               datetime     stage discharge extrapolated         support
 #>                 <POSc>     <num>     <num>       <lgcl>          <char>

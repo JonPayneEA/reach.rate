@@ -50,7 +50,9 @@ entirely. It is the equation-table representation that the gap-checking
 functions and
 [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
 work with, not a fit in its own right, and it inherits nothing from
-`FlodeRatingBase`.
+`FlodeRatingBase`. `FlodeSegmentedRatingTable` does the same job for a
+segmented rating, whose rows multiply together, so it is a class of its
+own.
 
 Reading properties as a maintainer uses S7’s functional form, which
 works the same on every class:
@@ -101,11 +103,11 @@ When you add something to a class, add it here and to an accessor.
 |----|----|----|
 | per-limb bounds and equation | `FlodeRating`, `FlodeRatingTable` | [`rating_limbs()`](https://jonpayneea.github.io/reach.rate/reference/rating_limbs.md) |
 | per-limb diagnostics and uncertainty | `FlodeRating` | [`rating_diagnostics()`](https://jonpayneea.github.io/reach.rate/reference/rating_diagnostics.md), [`rating_coefficients()`](https://jonpayneea.github.io/reach.rate/reference/rating_coefficients.md) |
-| joint coefficients | `FlodeSegmentedRating` | [`rating_coefficients()`](https://jonpayneea.github.io/reach.rate/reference/rating_coefficients.md) |
+| joint coefficients | `FlodeSegmentedRating`, `FlodeSegmentedRatingTable` | [`rating_coefficients()`](https://jonpayneea.github.io/reach.rate/reference/rating_coefficients.md) |
 | evidence (a `FlodeEvidence`: stable `evidence_id`, source, inclusion, weight) | `FlodeRating`, `FlodeSegmentedRating` | [`rating_evidence()`](https://jonpayneea.github.io/reach.rate/reference/rating_evidence.md), [`rating_support()`](https://jonpayneea.github.io/reach.rate/reference/rating_support.md) |
 | bootstrap draws | `FlodeRating` | [`rating_bootstrap()`](https://jonpayneea.github.io/reach.rate/reference/rating_bootstrap.md) |
-| `fit_origin`, `lifecycle` and previous version | all three | [`rating_history()`](https://jonpayneea.github.io/reach.rate/reference/rating_history.md) |
-| `schema_version` | all three | [`rating_provenance()`](https://jonpayneea.github.io/reach.rate/reference/rating_provenance.md) |
+| `fit_origin`, `lifecycle` and previous version | all four | [`rating_history()`](https://jonpayneea.github.io/reach.rate/reference/rating_history.md) |
+| `schema_version` | all four | [`rating_provenance()`](https://jonpayneea.github.io/reach.rate/reference/rating_provenance.md) |
 | provenance | `FlodeRating`, `FlodeSegmentedRating` | [`rating_provenance()`](https://jonpayneea.github.io/reach.rate/reference/rating_provenance.md) |
 | per-attempt multi-start record | `FlodeRating`, `FlodeSegmentedRating` | summarised in [`rating_diagnostics()`](https://jonpayneea.github.io/reach.rate/reference/rating_diagnostics.md) |
 
@@ -217,8 +219,8 @@ functions per class:
 ``` r
 
 rating_plot(fit) # works on FlodeRating and FlodeSegmentedRating
-apply_rating(fit, stage_dt) # FlodeRating, FlodeSegmentedRating, FlodeRatingTable
-as_rating_table(fit) # converts a fit to FlodeRatingTable
+apply_rating(fit, stage_dt) # the two fits and their two tables
+as_rating_table(fit) # the equations of a fit, without its gaugings
 rating_limbs(fit) # and the other accessors: see below
 ```
 
@@ -233,8 +235,9 @@ The accessors follow one pattern, so a new one should too.
 1.  **A generic with a method per class**, defined in `R/accessors.R`:
     `new_generic("rating_thing", "x")`, then one method for each of
     `FlodeRating`, `FlodeSegmentedRating` and `FlodeRatingTable` where
-    the information exists, and a method for `class_any` that refuses
-    anything that is not a rating.
+    the information exists (those for `FlodeSegmentedRatingTable` are in
+    `R/segmented_rating_table.R`), and a method for `class_any` that
+    refuses anything that is not a rating.
 2.  **Say so where the class has nothing to give.** A class that does
     not hold the information raises an error that names the class, says
     why, and says what to use instead (see `.accessor_not_held()`),

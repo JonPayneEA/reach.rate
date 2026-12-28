@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,7 +137,9 @@ of <code><a href="../reference/rate_optimise.html">rate_optimise()</a></code>) a
 <code>FlodeRatingTable</code> sits apart from that hierarchy entirely.
 It is the equation-table representation that the gap-checking functions
 and <code><a href="../reference/apply_rating.html">apply_rating()</a></code> work with, not a fit in its own right,
-and it inherits nothing from <code>FlodeRatingBase</code>.</p>
+and it inherits nothing from <code>FlodeRatingBase</code>.
+<code>FlodeSegmentedRatingTable</code> does the same job for a segmented
+rating, whose rows multiply together, so it is a class of its own.</p>
 <p>Reading properties as a maintainer uses S7’s functional form, which
 works the same on every class:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -207,7 +209,10 @@ accessor.</p>
 </tr>
 <tr class="odd">
 <td>joint coefficients</td>
-<td><code>FlodeSegmentedRating</code></td>
+<td>
+<code>FlodeSegmentedRating</code>,
+<code>FlodeSegmentedRatingTable</code>
+</td>
 <td><code><a href="../reference/rating_coefficients.html">rating_coefficients()</a></code></td>
 </tr>
 <tr class="even">
@@ -229,12 +234,12 @@ accessor.</p>
 <td>
 <code>fit_origin</code>, <code>lifecycle</code> and previous
 version</td>
-<td>all three</td>
+<td>all four</td>
 <td><code><a href="../reference/rating_history.html">rating_history()</a></code></td>
 </tr>
 <tr class="odd">
 <td><code>schema_version</code></td>
-<td>all three</td>
+<td>all four</td>
 <td><code><a href="../reference/rating_provenance.html">rating_provenance()</a></code></td>
 </tr>
 <tr class="even">
@@ -353,8 +358,8 @@ they are S7 methods registered against shared generics, not separate
 functions per class:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rating_plot.html">rating_plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="co"># works on FlodeRating and FlodeSegmentedRating</span></span>
-<span><span class="fu"><a href="../reference/apply_rating.html">apply_rating</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">stage_dt</span><span class="op">)</span> <span class="co"># FlodeRating, FlodeSegmentedRating, FlodeRatingTable</span></span>
-<span><span class="fu"><a href="../reference/as_rating_table.html">as_rating_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="co"># converts a fit to FlodeRatingTable</span></span>
+<span><span class="fu"><a href="../reference/apply_rating.html">apply_rating</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">stage_dt</span><span class="op">)</span> <span class="co"># the two fits and their two tables</span></span>
+<span><span class="fu"><a href="../reference/as_rating_table.html">as_rating_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="co"># the equations of a fit, without its gaugings</span></span>
 <span><span class="fu"><a href="../reference/rating_limbs.html">rating_limbs</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="co"># and the other accessors: see below</span></span></code></pre></div>
 <p>S7’s method dispatch picks the registered implementation for whatever
 class the object actually is. That is the payoff of the hierarchy: it is
@@ -371,9 +376,10 @@ work.</p>
 <code>R/accessors.R</code>:
 <code>new_generic("rating_thing", "x")</code>, then one method for each
 of <code>FlodeRating</code>, <code>FlodeSegmentedRating</code> and
-<code>FlodeRatingTable</code> where the information exists, and a method
-for <code>class_any</code> that refuses anything that is not a
-rating.</li>
+<code>FlodeRatingTable</code> where the information exists (those for
+<code>FlodeSegmentedRatingTable</code> are in
+<code>R/segmented_rating_table.R</code>), and a method for
+<code>class_any</code> that refuses anything that is not a rating.</li>
 <li>
 <strong>Say so where the class has nothing to give.</strong> A class
 that does not hold the information raises an error that names the class,

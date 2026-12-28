@@ -20,9 +20,10 @@ GUM-style propagated uncertainty.
 
 Fitted ratings are represented as
 [S7](https://rconsortium.github.io/S7/) classes (`FlodeRating`,
-`FlodeSegmentedRating`, `FlodeRatingTable`) that carry their own
-gaugings, fitting bookkeeping, and provenance, so a rating is never
-separated from the data and assumptions that produced it.
+`FlodeSegmentedRating`, `FlodeRatingTable`, `FlodeSegmentedRatingTable`)
+that carry their own gaugings, fitting bookkeeping, and provenance, so a
+rating is never separated from the data and assumptions that produced
+it.
 
 ## Installation
 
