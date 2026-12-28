@@ -40,33 +40,33 @@ test_that("rate_level_readings does not change its input", {
   expect_equal(x, before)
 })
 
-test_that("the method builds the flow object and carries the dates", {
-  Lvl <- S7::new_class("Lvl", properties = list(
-    readings = S7::class_any, from_date = S7::class_any, to_date = S7::class_any))
-  captured <- NULL
-  testthat::local_mocked_bindings(
-    .reach_io_ctor = function(name) {
-      function(readings, from_date, to_date) {
-        captured <<- list(name = name, readings = readings, from = from_date, to = to_date)
-        "flow object"
-      }
-    }
-  )
-  f <- .rate_level_method("FlodeFlow_15min")
-  res <- f(Lvl(readings = level_readings(), from_date = "2026-01-01", to_date = "2026-01-02"),
-           two_limb())
-  expect_equal(res, "flow object")
-  expect_equal(captured$name, "FlodeFlow_15min")
-  expect_equal(captured$from, "2026-01-01")
-  expect_equal(captured$to, "2026-01-02")
-  expect_equal(nrow(captured$readings), 5L)
+test_that("a level series gives the flow series of the same step", {
+  level <- reach.utils::FlodeLevel_15min(level_readings(), from_date = "2026-01-01",
+                                         to_date = "2026-01-02")
+  flow <- rate_level(level, two_limb())
+  expect_true(S7::S7_inherits(flow, reach.utils::FlodeFlow_15min))
+  expect_equal(c(flow@from_date, flow@to_date), c("2026-01-01", "2026-01-02"))
+  expect_equal(flow@readings$level, level_readings()$value)
+  # The first limb: 2.5 * 0.5^1.5.
+  expect_equal(flow@readings$value[1], 2.5 * 0.5^1.5)
+  # The level series is as it was.
+  expect_equal(level@readings$value, level_readings()$value)
+  expect_false("level" %in% names(level@readings))
 })
 
-test_that("rate_level dispatches on reach.io's level classes", {
-  skip_if_not(requireNamespace("reach.io", quietly = TRUE), "reach.io cannot be loaded")
-  lvl <- getExportedValue("reach.io", "FlodeLevel_15min")(level_readings())
-  flow <- rate_level(lvl, two_limb())
-  expect_true(S7::S7_inherits(flow, getExportedValue("reach.io", "FlodeFlow_15min")))
-  expect_equal(flow@period_name, "15min")
-  expect_equal(flow@readings$level, level_readings()$value)
+test_that("a level series read from a file is rated too, at any step", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("time,stage", "2026-01-01 00:00,0.5", "2026-01-01 01:00,1.0"), f)
+  level <- reach.utils::read_hydro_series(f, parameter = "level")
+  flow <- rate_level(level, two_limb())
+  expect_equal(c(flow@parameter, flow@period_name), c("flow", "hourly"))
+  expect_equal(flow@readings$value, 2.5 * c(0.5, 1)^1.5)
+  expect_equal(flow@source$value, "stage")
+})
+
+test_that("anything but level is refused", {
+  flow <- reach.utils::FlodeFlow_15min(level_readings())
+  expect_error(rate_level(flow, two_limb()), "expected a level series; got flow")
+  unknown <- reach.utils::hydro_series(level_readings())
+  expect_error(rate_level(unknown, two_limb()), "parameter = \"level\"")
 })

@@ -96,9 +96,12 @@ review_rating <- function(settings, report = TRUE) {
 
   # The flow (and the rain, for the dry steps) on one step, over the period or the flow's
   # record.
-  raw <- c(list(flow = read_hydro_series(here(s$flow_file))),
-           if (!is.null(s$rain_file)) list(rain = read_hydro_series(here(s$rain_file))))
-  span <- range(raw$flow$time[is.finite(raw$flow$value)])
+  raw <- c(list(flow = read_hydro_series(here(s$flow_file), parameter = "flow")),
+           if (!is.null(s$rain_file)) {
+             list(rain = read_hydro_series(here(s$rain_file), parameter = "rainfall"))
+           })
+  measured <- raw$flow@readings
+  span <- range(measured$dateTime[is.finite(measured$value)])
   from_t <- if (!is.null(s$period_from)) as.POSIXct(s$period_from, tz = "UTC") else span[1]
   to_t <- if (!is.null(s$period_to)) {
     as.POSIXct(s$period_to, tz = "UTC") - 3600 * s$step_hours
@@ -181,8 +184,8 @@ review_rating <- function(settings, report = TRUE) {
     if (!file.exists(stage_path)) {
       stop("Cannot find ", stage_path, ". Set flow_station_wiski to download it.", call. = FALSE)
     }
-    stage_series <- read_hydro_series(stage_path)
-    stage <- stage_series$value[match(as.numeric(time), as.numeric(stage_series$time))]
+    level <- read_hydro_series(stage_path, parameter = "level")@readings
+    stage <- level$value[match(as.numeric(time), as.numeric(level$dateTime))]
 
     # The gaugings, and the rating's top from the highest of them unless top_stage_m is set.
     if (!is.null(gaugings_file)) {
