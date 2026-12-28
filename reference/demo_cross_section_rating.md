@@ -39,8 +39,6 @@ synthetic illustration.
 
 ``` r
 result <- demo_cross_section_rating(plot = FALSE)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_point()`).
 result$cross_section
 #>     distance_m elevation_maod
 #>          <num>          <num>
@@ -61,7 +59,6 @@ result$cross_section
 #> 15:         42           12.1
 #> 16:         45           12.3
 result$rating_curve
-#> Index: <above_bankfull>
 #>     stage_maod discharge_cms above_bankfull
 #>          <num>         <num>         <lgcl>
 #>  1:       8.05    0.08560157          FALSE

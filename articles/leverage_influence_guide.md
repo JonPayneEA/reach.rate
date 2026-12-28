@@ -84,7 +84,7 @@ The top row is exactly the gauging planted above – flagged
 everything else in the table.
 [`plot_rating_leverage()`](https://jonpayneea.github.io/reach.rate/reference/plot_rating_leverage.md)
 shows the same thing across every limb at once, leverage against Cook’s
-distance, flagged points picked out in red:
+distance, flagged points picked out in orange:
 
 ``` r
 
@@ -93,7 +93,7 @@ plot_rating_leverage(fit)
 
 ![Leverage against Cook's distance for every gauging, one facet per
 limb, with influential points highlighted in
-red](leverage_influence_guide_files/figure-html/plot-leverage-1.png)
+orange](leverage_influence_guide_files/figure-html/plot-leverage-1.png)
 
 ## What “leverage” and “Cook’s distance” actually mean
 
@@ -140,13 +140,15 @@ curves_dt <- rbind(
 
 ggplot() +
   geom_line(data = curves_dt, aes(discharge_cms, stage_m, colour = fit), linewidth = 1.1) +
-  geom_point(data = rating_evidence(flagged), aes(discharge_cms, stage_m, shape = influential), size = 2, colour = "grey30") +
+  geom_point(data = rating_evidence(flagged), aes(discharge_cms, stage_m, shape = influential), size = 2) +
+  scale_colour_flood() +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17),
+    labels = c(`FALSE` = "Not influential", `TRUE` = "Influential")) +
   labs(
     title = "One gauging, two fitted curves",
-    x = "Discharge (m^3/s)", y = "Stage (m)", colour = NULL, shape = "Influential"
+    x = "Discharge (m³/s)", y = "Stage (m)"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(plot.title = element_text(face = "bold", size = 13))
+  theme_flood(grid = "xy")
 ```
 
 ![Two fitted rating curves overlaid, one using all gaugings and one with

@@ -273,14 +273,14 @@ heads <- seq(0.03, 0.5, by = 0.01)
 out <- weir_discharge_cipoletti(head_m = heads, crest_length_m = 1, u_cd = 0.05, u_head_m = 0.003)
 
 ggplot(out, aes(head_m, u_c_rel)) +
-  geom_line(colour = water_colour, linewidth = 1.1) +
+  geom_line(colour = flood_colours("simulated"), linewidth = 1.1) +
   scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Relative uncertainty falls as head rises",
     subtitle = "Cipoletti weir, u_cd = 5%, u_head_m = 3 mm (fixed absolute uncertainty)",
     x = "Head (m)", y = "Combined relative uncertainty"
   ) +
-  theme_minimal(base_size = 11)
+  theme_flood()
 ```
 
 ![Relative combined uncertainty against head for a Cipoletti weir,

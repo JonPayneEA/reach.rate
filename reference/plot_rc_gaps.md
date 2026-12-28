@@ -3,10 +3,11 @@
 Produces a ggplot2 figure overlaying the original (dashed) and corrected
 (solid) rating curves. Works for any number of limbs.
 
-The original (Before) curve is drawn as one dashed line per limb,
-coloured by limb ID, so gaps between independently-fitted segments are
-visible. The corrected (After) curve is drawn the same way; junction
-dots bridge the colour seam where adjacent limbs meet post-resolution.
+The corrected (After) curve is drawn as one solid line per limb,
+coloured by limb ID. The original (Before) curve goes over it as a thin
+dashed black line per limb, so gaps between independently-fitted
+segments are visible. Dots mark the junctions where adjacent limbs now
+meet.
 
 Flagged gap junctions are marked with a dotted horizontal line; labels
 are pinned to the right margin and staggered vertically so they never
@@ -87,10 +88,10 @@ limb2_dt <- data.table::data.table(
 )
 rc_raw_dt <- data.table::rbindlist(list(limb1_dt, limb2_dt))
 rc_fixed_dt <- resolve_rc_gaps(rc_raw_dt)
-#> INFO [2026-12-27 09:17:25] Checked 1 junction(s): 1 gap(s) flagged.
-#> INFO [2026-12-27 09:17:25] Junction 1 (limbs 1/2, stage 10): gap 37.66 -> 32.66 | agreed Q = 35.16
+#> INFO [2026-12-28 04:39:12] Checked 1 junction(s): 1 gap(s) flagged.
+#> INFO [2026-12-28 04:39:12] Junction 1 (limbs 1/2, stage 10): gap 37.66 -> 32.66 | agreed Q = 35.16
 p <- plot_rc_gaps(rc_raw_dt, rc_fixed_dt)
-#> INFO [2026-12-27 09:17:25] Checked 1 junction(s): 1 gap(s) flagged.
+#> INFO [2026-12-28 04:39:12] Checked 1 junction(s): 1 gap(s) flagged.
 
 # ggplot2::ggsave("rc_gap_check.png", p, width = 8, height = 6)
 ```

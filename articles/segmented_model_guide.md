@@ -53,16 +53,16 @@ factors_dt <- rbind(
 )
 
 ggplot(factors_dt, aes(stage_m, value)) +
-  geom_line(colour = "#0288d1", linewidth = 1.1) +
+  geom_line(colour = flood_colours("simulated"), linewidth = 1.1) +
   geom_vline(data = data.table(factor = unique(factors_dt$factor), bp = c(co$bp1, co$bp2, co$bp3)),
-    aes(xintercept = bp), linetype = "dashed", colour = "grey40") +
+    aes(xintercept = bp), linetype = "dashed", colour = flood_colours("reference")) +
   facet_wrap(~factor, scales = "free_y", ncol = 1) +
   labs(
     title = "The three factors, plotted separately",
     subtitle = "Dashed line marks each factor's own breakpoint",
     x = "Stage (m)", y = "Factor value"
   ) +
-  theme_minimal(base_size = 11)
+  theme_flood()
 ```
 
 ![Each of the three multiplicative factors plotted separately against
@@ -106,16 +106,17 @@ curve_segmented <- data.table(
 
 ggplot() +
   geom_point(data = data.table(stage_m = stage_seg_m, discharge_cms = discharge_seg_cms),
-    aes(stage_m, discharge_cms), colour = "grey70", size = 0.8) +
+    aes(stage_m, discharge_cms), colour = flood_colours("observed"), size = 0.8) +
   geom_line(data = curve_independent, aes(stage_m, discharge_cms, colour = "Independent limbs"), linewidth = 1) +
   geom_line(data = curve_segmented, aes(stage_m, discharge_cms, colour = "Segmented (joint)"), linewidth = 1) +
-  geom_vline(xintercept = c(1.6, 2.4), linetype = "dotted", colour = "grey50") +
+  geom_vline(xintercept = c(1.6, 2.4), linetype = "dotted", colour = flood_colours("reference")) +
+  scale_colour_flood() +
   coord_cartesian(xlim = c(1.3, 2.7), ylim = c(4, 35)) +
   labs(
     title = "Same data, two architectures, zoomed on both breakpoints",
-    x = "Stage (m)", y = "Discharge (m^3/s)", colour = NULL
+    x = "Stage (m)", y = "Discharge (m³/s)"
   ) +
-  theme_minimal(base_size = 11)
+  theme_flood()
 ```
 
 ![Independent-limb fit shown with a visible discontinuity at each

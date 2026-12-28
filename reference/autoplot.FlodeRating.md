@@ -17,10 +17,10 @@ What is on the plot:
 - the **gaugings**, shaped by `source_type` (a circle for a gauging,
   other shapes for modelled, cross-section, structure and
   operational-rating evidence) so evidence that is not a measurement
-  cannot be mistaken for one; rows excluded from the fit are drawn grey,
-  smaller and fainter, never hidden;
+  cannot be mistaken for one; they are black, and rows excluded from the
+  fit are drawn grey, smaller and fainter, never hidden;
 
-- the **curve**, with the interior breakpoints marked faintly;
+- the **curve**, in blue, with the interior breakpoints marked faintly;
 
 - a **95% band** from the bootstrap draws, if the fit made them (the
   caption and subtitle say so; there is no band to draw otherwise);

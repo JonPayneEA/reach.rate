@@ -125,7 +125,7 @@ rating <- FlodeRatingTable(table = rating_dt)
 set.seed(11)
 stage_m <- c(0.25, 0.28, sort(runif(60, 0.3, 2.3)))
 predicted <- apply_rating(rating, stage_m)$discharge
-#> INFO [2026-12-27 09:17:15] apply_rating(): 2 of 62 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-28 04:39:03] apply_rating(): 2 of 62 stage value(s) fell outside the rating and were extrapolated.
 truth_factor <- ifelse(stage_m >= 1.7, 0.85, 1)
 gaugings <- data.frame(
   stage_m = stage_m,
@@ -175,17 +175,17 @@ plot_dt <- check$gaugings
 plot_dt$limb <- factor(plot_dt$limb)
 ggplot(plot_dt, aes(stage_m, residual_pct, colour = limb, shape = extrapolated)) +
   annotate("rect", xmin = -Inf, xmax = Inf, ymin = -10, ymax = 10,
-           fill = "grey85", alpha = 0.6) +
-  geom_hline(yintercept = 0, colour = "grey40") +
-  geom_vline(xintercept = rating_dt$upper_level[-4], linetype = "22", colour = "grey60") +
+           fill = reach.viz::flood_colours("rule"), alpha = 0.6) +
+  geom_hline(yintercept = 0, colour = reach.viz::flood_colours("reference")) +
+  geom_vline(xintercept = rating_dt$upper_level[-4], linetype = "22",
+             colour = reach.viz::flood_colours("reference")) +
   geom_point(size = 2) +
+  reach.viz::scale_colour_flood(labels = function(l) paste("Limb", l)) +
   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 4),
                      labels = c(`FALSE` = "Inside rating", `TRUE` = "Extrapolated")) +
   labs(x = "Stage (m)", y = "Gauged minus rating (% of rating)",
-       colour = "Limb", shape = NULL,
        title = "Gaugings against an operational rating",
        subtitle = "Grey band: within 10 per cent. Limb 4 has no gaugings. On limb 3 the rating reads high.") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  reach.viz::theme_flood()
 
 ```

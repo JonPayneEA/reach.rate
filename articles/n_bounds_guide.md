@@ -23,9 +23,9 @@ controls actually look like, side by side:
 
 ``` r
 
-bed_colour <- "#8d6e63"
-water_colour <- "#0288d1"
-line_colour <- "#4e342e"
+bed_colour <- flood_colours("pale")
+water_colour <- flood_colours("simulated")
+line_colour <- flood_colours("soft")
 
 # Clip a bed polyline to the part at or below `level`, inserting an exact
 # crossing point at every wall/bank so the wetted polygon closes cleanly
@@ -69,14 +69,8 @@ xs_diagram <- function(bed_dt, water_level, title, n_label, note, baseline_drop 
     geom_hline(yintercept = water_level, colour = water_colour, linetype = "dashed", linewidth = 0.6) +
     labs(title = title, subtitle = bquote(italic(n) ~ "~" ~ .(n_label)), caption = note, x = NULL, y = NULL) +
     coord_cartesian(ylim = c(baseline, max(bed_dt$elevation_m) + 0.3)) +
-    theme_minimal(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      plot.subtitle = element_text(size = 11),
-      plot.caption = element_text(size = 8, colour = "grey40", hjust = 0),
-      axis.text = element_blank(), axis.ticks = element_blank(),
-      panel.grid = element_blank()
-    )
+    theme_flood(grid = "none") +
+    theme(axis.text = element_blank(), axis.ticks.x = element_blank(), axis.line.x = element_blank())
 }
 ```
 
@@ -129,9 +123,9 @@ ggplot(curves_dt, aes(H, Q, colour = n)) +
   geom_line(linewidth = 1.1) +
   scale_x_log10() +
   scale_y_log10() +
-  scale_colour_manual(values = c("n = 1.5" = "#0288d1", "n = 5/3" = "#01579b", "n = 2.5" = "#7b1fa2")) +
-  labs(x = "Head, H - a (m, log scale)", y = "Discharge, Q (m³/s, log scale)", colour = NULL) +
-  theme_minimal(base_size = 12)
+  scale_colour_flood() +
+  labs(x = "Head, H - a (m, log scale)", y = "Discharge, Q (m³/s, log scale)") +
+  theme_flood(grid = "xy")
 ```
 
 ![](n_bounds_guide_files/figure-html/loglog-slope-1.png)
@@ -158,7 +152,7 @@ compound_bed <- data.table(
 baseline <- min(compound_bed$elevation_m) - 0.4
 levels_dt <- data.table(
   label = c("In-bank", "Overbank"), elevation_m = c(1.2, 2.4),
-  colour = c("#0288d1", "#01579b")
+  colour = flood_colours(c("simulated", "band_inner"))
 )
 wet_inbank <- clip_below(compound_bed, levels_dt$elevation_m[1])
 wet_inbank_poly <- rbindlist(list(
@@ -177,15 +171,14 @@ ground_poly <- data.table(
 
 ggplot() +
   geom_polygon(data = ground_poly, aes(distance_m, elevation_m), fill = bed_colour, colour = NA) +
-  geom_polygon(data = wet_overbank_poly, aes(distance_m, elevation_m), fill = levels_dt$colour[2], alpha = 0.45) +
-  geom_polygon(data = wet_inbank_poly, aes(distance_m, elevation_m), fill = levels_dt$colour[1], alpha = 0.75) +
+  geom_polygon(data = wet_overbank_poly, aes(distance_m, elevation_m), fill = levels_dt$colour[2]) +
+  geom_polygon(data = wet_inbank_poly, aes(distance_m, elevation_m), fill = levels_dt$colour[1]) +
   geom_line(data = compound_bed, aes(distance_m, elevation_m), colour = line_colour, linewidth = 1.1) +
-  geom_hline(data = levels_dt, aes(yintercept = elevation_m, colour = label), linetype = "dashed", linewidth = 0.6) +
+  geom_hline(data = levels_dt, aes(yintercept = elevation_m), colour = flood_colours("reference"), linetype = "dashed", linewidth = 0.6) +
   geom_label(
-    data = levels_dt, aes(x = 11, y = elevation_m, label = label, colour = label),
-    hjust = 1, vjust = -0.35, size = 3.2, fontface = "bold", label.size = 0.3, fill = "white"
+    data = levels_dt, aes(x = 11, y = elevation_m, label = label),
+    hjust = 1, vjust = -0.35, size = 3.2, fontface = "bold", label.size = 0, fill = "white"
   ) +
-  scale_colour_manual(values = setNames(levels_dt$colour, levels_dt$label), guide = "none") +
   labs(
     title = "Compound channel + floodplain",
     subtitle = "n changes once the floodplain engages",
@@ -193,14 +186,8 @@ ggplot() +
     x = NULL, y = NULL
   ) +
   coord_cartesian(ylim = c(baseline, 3.1)) +
-  theme_minimal(base_size = 11) +
-  theme(
-    plot.title = element_text(face = "bold", size = 12),
-    plot.subtitle = element_text(size = 11),
-    plot.caption = element_text(size = 8, colour = "grey40", hjust = 0),
-    axis.text = element_blank(), axis.ticks = element_blank(),
-    panel.grid = element_blank()
-  )
+  theme_flood(grid = "none") +
+  theme(axis.text = element_blank(), axis.ticks.x = element_blank(), axis.line.x = element_blank())
 #> Warning: The `label.size` argument of `geom_label()` is deprecated as of ggplot2 3.5.0.
 #> ℹ Please use the `linewidth` argument instead.
 #> This warning is displayed once per session.

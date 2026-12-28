@@ -156,7 +156,7 @@ stage_dt <- data.table::data.table(
 )
 
 flow_dt <- apply_rating(my_fit, stage_dt)
-#> INFO [2026-12-27 09:17:08] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-28 04:38:56] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
 head(flow_dt)
 #>               datetime     stage discharge extrapolated         support
 #>                 <POSc>     <num>     <num>       <lgcl>          <char>
@@ -191,15 +191,16 @@ curve_dt$limb <- factor(curve_dt$limb, levels = limb_names)
 ggplot() +
   geom_line(data = curve_dt, aes(stage, discharge, colour = limb), linewidth = 1.1) +
   geom_point(data = flow_dt, aes(stage, discharge, shape = extrapolated),
-             colour = "grey20", size = 1.6, alpha = 0.6) +
-  geom_vline(xintercept = rating_dt$upper_level[-4], linetype = "22", colour = "grey60") +
+             size = 1.6, alpha = 0.6) +
+  geom_vline(xintercept = rating_dt$upper_level[-4], linetype = "22",
+             colour = reach.viz::flood_colours("reference")) +
+  reach.viz::scale_colour_flood() +
   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 4),
                      labels = c(`FALSE` = "Inside rating", `TRUE` = "Extrapolated")) +
-  labs(x = "Stage (m)", y = "Discharge (cumecs)", colour = "Limb", shape = NULL,
+  labs(x = "Stage (m)", y = "Discharge (cumecs)",
        title = "A four-limb rating applied to a stage record",
        subtitle = "Dashed lines mark the limb boundaries. Crosses were outside the rating.") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  reach.viz::theme_flood()
 
 
 # The same event as a flow hydrograph beneath its stage record
@@ -209,10 +210,10 @@ long_dt <- data.table::melt(flow_dt, id.vars = "datetime",
 long_dt$series <- factor(long_dt$series, c("stage", "discharge"),
                          c("Stage (m)", "Discharge (cumecs)"))
 ggplot(long_dt, aes(datetime, value)) +
-  geom_line(colour = "#00A33B", linewidth = 0.8) +
+  geom_line(colour = reach.viz::flood_colours("simulated"), linewidth = 0.8) +
   facet_grid(series ~ ., scales = "free_y", switch = "y") +
   labs(x = NULL, y = NULL, title = "Stage converted to flow") +
-  theme_minimal() +
+  reach.viz::theme_flood() +
   theme(strip.placement = "outside")
 
 

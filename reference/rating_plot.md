@@ -18,11 +18,11 @@ vertical. Dispatches on the class of `fit`, so the same call works
 whichever model produced the rating:
 
 - [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md):
-  the gauged points with each limb's fitted curve drawn over them, one
-  colour per limb, in base graphics.
+  the gauged points in black over the fitted curve in blue, in base
+  graphics. Dotted lines mark the breakpoints.
 
 - [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md):
-  the gauged points and the single joint curve, with dashed horizontal
+  the gauged points and the single joint curve, with dotted horizontal
   lines where each segment's factor turns on (`bp1` to `bpk`), as a
   ggplot2 figure.
 

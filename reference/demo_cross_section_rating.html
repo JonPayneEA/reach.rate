@@ -28,7 +28,7 @@ from fixed constants, for illustration."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,8 +120,6 @@ rather than this function's fixed synthetic illustration.</p></div>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">demo_cross_section_rating</span><span class="op">(</span>plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 2 rows containing missing values or values outside the scale range</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_point()`).</span>
 <span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">cross_section</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     distance_m elevation_maod</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          &lt;num&gt;          &lt;num&gt;</span>
@@ -142,7 +140,6 @@ rather than this function's fixed synthetic illustration.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15:         42           12.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16:         45           12.3</span>
 <span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">rating_curve</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Index: &lt;above_bankfull&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     stage_maod discharge_cms above_bankfull</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          &lt;num&gt;         &lt;num&gt;         &lt;lgcl&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1:       8.05    0.08560157          FALSE</span>
