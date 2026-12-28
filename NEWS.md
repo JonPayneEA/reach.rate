@@ -1,3 +1,7 @@
+# reach.rate 0.6.1
+
+* The `[` method for evidence is registered as the class rules ask. Results are unchanged.
+
 # reach.rate 0.6.0
 
 * **`rate_level()` takes a level series from a file as well as from `reach.io`, at any step.** The
