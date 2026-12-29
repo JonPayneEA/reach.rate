@@ -1,3 +1,8 @@
+# reach.rate 0.11.0
+
+* `plot_rating_curves()` can draw spot gaugings, and mark levels and flows such as a flood warning, bank
+  full and QMED. `max_stage` stops an open top limb from setting the scale.
+
 # reach.rate 0.10.0
 
 * `compare_rated_flow()` puts a station's level through a rating and sets the flow against the flow

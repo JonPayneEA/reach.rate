@@ -27,9 +27,10 @@ NULL
 # dispatch directly.
 #' @keywords internal
 #' @noRd
-.rating_curve_points <- function(fit, n_points) {
+# With `max_stage`, no limb is drawn past it: an open top limb can run to 999 m.
+.rating_curve_points <- function(fit, n_points, max_stage = Inf) {
   if (S7_inherits(fit, FlodeRating)) {
-    bounds_dt <- fit@limbs[, .(lower_stage_m, upper_stage_m)]
+    bounds_dt <- .clip_limbs(fit@limbs[, .(lower_stage_m, upper_stage_m)], max_stage)
     stage_seq <- sort(unique(unlist(lapply(seq_len(nrow(bounds_dt)), function(i) {
       seq(bounds_dt$lower_stage_m[i], bounds_dt$upper_stage_m[i], length.out = n_points)
     }))))
@@ -37,11 +38,11 @@ NULL
     apply_rating(table, data.table(stage = stage_seq), stage_col = "stage", out_col = "discharge")
   } else if (S7_inherits(fit, FlodeSegmentedRating)) {
     stage_lo <- min(fit@coefficients$bp1, min(fit@gaugings$stage_m))
-    stage_hi <- max(fit@gaugings$stage_m)
+    stage_hi <- min(max(fit@gaugings$stage_m), max_stage)
     stage_seq <- seq(stage_lo, stage_hi, length.out = n_points)
     apply_rating(fit, data.table(stage = stage_seq), stage_col = "stage", out_col = "discharge")
   } else if (S7_inherits(fit, FlodeRatingTable)) {
-    bounds_dt <- fit@table[, .(lower_level, upper_level)]
+    bounds_dt <- .clip_limbs(fit@table[, .(lower_level, upper_level)], max_stage)
     stage_seq <- sort(unique(unlist(lapply(seq_len(nrow(bounds_dt)), function(i) {
       seq(bounds_dt$lower_level[i], bounds_dt$upper_level[i], length.out = n_points)
     }))))
@@ -53,6 +54,16 @@ NULL
       paste(class(fit), collapse = "/"), "."
     )
   }
+}
+
+# The limbs' lower and upper stages, none past `max_stage`.
+.clip_limbs <- function(bounds, max_stage) {
+  bounds <- data.table::copy(bounds)[bounds[[1L]] < max_stage]
+  if (!nrow(bounds)) {
+    stop("plot_rating_curves(): a rating starts above max_stage, ", max_stage, " m.", call. = FALSE)
+  }
+  data.table::set(bounds, j = 2L, value = pmin(bounds[[2L]], max_stage))
+  bounds
 }
 
 #' Overlay multiple fitted ratings' curves for quick comparison
@@ -76,6 +87,14 @@ NULL
 #'   and so on in the order supplied.
 #' @param n_points Integer. Points used to draw each limb/segment of
 #'   each curve. Default `200L`.
+#' @param gaugings Spot gaugings to draw as points: a table with columns
+#'   `stage_m` and `discharge_cms`, as from [read_gaugings()]. `NULL` for
+#'   none.
+#' @param levels,flows Named values to mark with a line across or up the
+#'   chart, such as `levels = c("Flood warning" = 1.2)` and
+#'   `flows = c(QMED = 9)`. `NULL` for none.
+#' @param max_stage Draw no rating above this stage (m). Use it where a top
+#'   limb is open and runs to 999 m.
 #'
 #' @return A `ggplot` object, invisibly. Printed as a side effect.
 #'
@@ -90,13 +109,33 @@ NULL
 #' fit_plain <- rate_optimise(discharge_cms, stage_m, control = c(1.6, 2.5))
 #' fit_constrained <- rate_optimise_constrained(discharge_cms, stage_m, control = c(1.6, 2.5))
 #' plot_rating_curves(Independent = fit_plain, Constrained = fit_constrained)
+#' plot_rating_curves(Rating = fit_plain, levels = c("Flood warning" = 2.8), flows = c(QMED = 20),
+#'                    gaugings = data.frame(stage_m = c(1, 2), discharge_cms = c(5.2, 14.9)))
 #'
 #' @export
-plot_rating_curves <- function(..., n_points = 200L) {
+plot_rating_curves <- function(..., n_points = 200L, gaugings = NULL, levels = NULL,
+                               flows = NULL, max_stage = Inf) {
   fits <- list(...)
   if (length(fits) == 0) stop("plot_rating_curves(): supply at least one fitted rating.")
   if (!is.numeric(n_points) || length(n_points) != 1L || n_points <= 0) {
     stop("n_points must be a single positive integer")
+  }
+
+  has_columns <- is.data.frame(gaugings) &&
+    all(c("stage_m", "discharge_cms") %in% names(gaugings))
+  if (!is.null(gaugings) && !has_columns) {
+    stop("plot_rating_curves(): gaugings must be a table with columns stage_m and discharge_cms.",
+         call. = FALSE)
+  }
+  for (lines in list(levels, flows)) {
+    named <- is.numeric(lines) && all(is.finite(lines)) && !is.null(names(lines))
+    if (!is.null(lines) && !named) {
+      stop("plot_rating_curves(): levels and flows must be named numbers, such as c(QMED = 9).",
+           call. = FALSE)
+    }
+  }
+  if (!is.numeric(max_stage) || length(max_stage) != 1L || is.na(max_stage)) {
+    stop("plot_rating_curves(): max_stage must be one number.", call. = FALSE)
   }
 
   supplied_names <- names(fits)
@@ -110,14 +149,42 @@ plot_rating_curves <- function(..., n_points = 200L) {
   }
 
   curve_list <- lapply(seq_along(fits), function(i) {
-    curve_dt <- .rating_curve_points(fits[[i]], n_points)
+    curve_dt <- .rating_curve_points(fits[[i]], n_points, max_stage)
     curve_dt[, rating := labels[i]]
     curve_dt[, .(stage, discharge, rating)]
   })
   combined_dt <- rbindlist(curve_list)
   combined_dt[, rating := factor(rating, levels = labels)]
 
-  p <- ggplot(combined_dt, aes(x = discharge, y = stage, colour = rating, linetype = rating)) +
+  p <- ggplot(combined_dt, aes(x = discharge, y = stage, colour = rating, linetype = rating))
+  if (!is.null(gaugings)) {
+    points <- as.data.frame(gaugings)[c("stage_m", "discharge_cms")]
+    points <- points[is.finite(points$stage_m) & is.finite(points$discharge_cms), ]
+    if (nrow(points)) {
+      p <- p + ggplot2::geom_point(data = points, aes(x = discharge_cms, y = stage_m),
+                                   colour = .colour("gauging"), shape = 1, size = 2,
+                                   inherit.aes = FALSE)
+    }
+  }
+  # Each line's name sits at the axis it leaves from.
+  if (length(levels)) {
+    marks <- data.frame(value = unname(levels), label = names(levels))
+    p <- p +
+      geom_hline(data = marks, aes(yintercept = value), linetype = "longdash",
+                 colour = .colour("limit"), linewidth = 0.5) +
+      ggplot2::geom_text(data = marks, aes(x = Inf, y = value, label = label), hjust = 1,
+                         vjust = -0.4, size = 3, colour = .colour("soft"), inherit.aes = FALSE)
+  }
+  if (length(flows)) {
+    marks <- data.frame(value = unname(flows), label = names(flows))
+    p <- p +
+      ggplot2::geom_vline(data = marks, aes(xintercept = value), linetype = "dotted",
+                          colour = .colour("limit"), linewidth = 0.6) +
+      ggplot2::geom_text(data = marks, aes(x = value, y = -Inf, label = label), hjust = 0,
+                         vjust = -0.4, angle = 90, size = 3, colour = .colour("soft"),
+                         inherit.aes = FALSE)
+  }
+  p <- p +
     geom_path(linewidth = 1.1) +
     .group_scales(labels) +
     labs(
