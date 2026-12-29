@@ -109,7 +109,7 @@ if (requireNamespace("arrow", quietly = TRUE)) {
   list_ratings(root)
   load_rating("39001", root)
 }
-#> Saved v1 for site 39001 [gold] in /tmp/RtmpD4Pm49/store-19e65168946d/gold/hydrometric/ratings/ratings.parquet
+#> Saved v1 for site 39001 [gold] in /tmp/Rtmp4MuV22/store-19756b7fff16/gold/hydrometric/ratings/ratings.parquet
 #>    version effective_from effective_to lower_level upper_level     C     a
 #>      <int>         <POSc>       <POSc>       <num>       <num> <num> <num>
 #> 1:       1     2020-01-01         <NA>           0           1    10     0

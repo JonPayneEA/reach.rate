@@ -32,7 +32,7 @@ table, works the same way as comparing two of the same class."><script type="mod
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,7 +96,14 @@ table, works the same way as comparing two of the same class.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_rating_curves</span><span class="op">(</span><span class="va">...</span>, n_points <span class="op">=</span> <span class="fl">200L</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_rating_curves</span><span class="op">(</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  n_points <span class="op">=</span> <span class="fl">200L</span>,</span>
+<span>  gaugings <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  levels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  flows <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  max_stage <span class="op">=</span> <span class="cn">Inf</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -113,6 +120,23 @@ and so on in the order supplied.</p></dd>
 <dt id="arg-n-points">n_points<a class="anchor" aria-label="anchor" href="#arg-n-points"></a></dt>
 <dd><p>Integer. Points used to draw each limb/segment of
 each curve. Default <code>200L</code>.</p></dd>
+
+
+<dt id="arg-gaugings">gaugings<a class="anchor" aria-label="anchor" href="#arg-gaugings"></a></dt>
+<dd><p>Spot gaugings to draw as points: a table with columns
+<code>stage_m</code> and <code>discharge_cms</code>, as from <code><a href="read_gaugings.html">read_gaugings()</a></code>. <code>NULL</code> for
+none.</p></dd>
+
+
+<dt id="arg-levels-flows">levels, flows<a class="anchor" aria-label="anchor" href="#arg-levels-flows"></a></dt>
+<dd><p>Named values to mark with a line across or up the
+chart, such as <code>levels = c("Flood warning" = 1.2)</code> and
+<code>flows = c(QMED = 9)</code>. <code>NULL</code> for none.</p></dd>
+
+
+<dt id="arg-max-stage">max_stage<a class="anchor" aria-label="anchor" href="#arg-max-stage"></a></dt>
+<dd><p>Draw no rating above this stage (m). Use it where a top
+limb is open and runs to 999 m.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -135,6 +159,9 @@ and requires a table representation for both sides.</p></div>
 <span class="r-in"><span><span class="va">fit_constrained</span> <span class="op">&lt;-</span> <span class="fu"><a href="rate_optimise_constrained.html">rate_optimise_constrained</a></span><span class="op">(</span><span class="va">discharge_cms</span>, <span class="va">stage_m</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.6</span>, <span class="fl">2.5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_rating_curves</span><span class="op">(</span>Independent <span class="op">=</span> <span class="va">fit_plain</span>, Constrained <span class="op">=</span> <span class="va">fit_constrained</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_rating_curves-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">plot_rating_curves</span><span class="op">(</span>Rating <span class="op">=</span> <span class="va">fit_plain</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Flood warning"</span> <span class="op">=</span> <span class="fl">2.8</span><span class="op">)</span>, flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>QMED <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                   gaugings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>stage_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, discharge_cms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5.2</span>, <span class="fl">14.9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_rating_curves-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

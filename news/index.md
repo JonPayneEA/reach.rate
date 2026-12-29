@@ -1,5 +1,12 @@
 # Changelog
 
+## reach.rate 0.11.0
+
+- [`plot_rating_curves()`](https://jonpayneea.github.io/reach.rate/reference/plot_rating_curves.md)
+  can draw spot gaugings, and mark levels and flows such as a flood
+  warning, bank full and QMED. `max_stage` stops an open top limb from
+  setting the scale.
+
 ## reach.rate 0.10.0
 
 - [`compare_rated_flow()`](https://jonpayneea.github.io/reach.rate/reference/compare_rated_flow.md)

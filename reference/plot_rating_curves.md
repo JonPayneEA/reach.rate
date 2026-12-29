@@ -19,7 +19,14 @@ table, works the same way as comparing two of the same class.
 ## Usage
 
 ``` r
-plot_rating_curves(..., n_points = 200L)
+plot_rating_curves(
+  ...,
+  n_points = 200L,
+  gaugings = NULL,
+  levels = NULL,
+  flows = NULL,
+  max_stage = Inf
+)
 ```
 
 ## Arguments
@@ -40,6 +47,24 @@ plot_rating_curves(..., n_points = 200L)
 
   Integer. Points used to draw each limb/segment of each curve. Default
   `200L`.
+
+- gaugings:
+
+  Spot gaugings to draw as points: a table with columns `stage_m` and
+  `discharge_cms`, as from
+  [`read_gaugings()`](https://jonpayneea.github.io/reach.rate/reference/read_gaugings.md).
+  `NULL` for none.
+
+- levels, flows:
+
+  Named values to mark with a line across or up the chart, such as
+  `levels = c("Flood warning" = 1.2)` and `flows = c(QMED = 9)`. `NULL`
+  for none.
+
+- max_stage:
+
+  Draw no rating above this stage (m). Use it where a top limb is open
+  and runs to 999 m.
 
 ## Value
 
@@ -62,5 +87,8 @@ discharge_cms <- 5 * stage_m^1.6 + rnorm(length(stage_m), sd = 0.05)
 fit_plain <- rate_optimise(discharge_cms, stage_m, control = c(1.6, 2.5))
 fit_constrained <- rate_optimise_constrained(discharge_cms, stage_m, control = c(1.6, 2.5))
 plot_rating_curves(Independent = fit_plain, Constrained = fit_constrained)
+
+plot_rating_curves(Rating = fit_plain, levels = c("Flood warning" = 2.8), flows = c(QMED = 20),
+                   gaugings = data.frame(stage_m = c(1, 2), discharge_cms = c(5.2, 14.9)))
 
 ```
