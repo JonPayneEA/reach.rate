@@ -190,3 +190,17 @@ test_that("arguments are checked", {
   expect_error(import_rating(), "path must be")
   expect_error(import_rating(tempdir(), verify = NA), "verify must be")
 })
+
+# Guard: a rating with a missing coefficient was exported, though apply_rating() refuses it
+test_that("a rating that cannot be applied is not exported, and an earlier export is left alone", {
+  good <- as_rating_table(sample_fit())
+  bad <- good
+  S7::prop(bad, "table", check = FALSE) <- data.table::copy(good@table)[, C := NA_real_]
+  folder <- tmp_dir()
+  expect_error(export_rating(bad, path = folder), "export_rating\\(\\).*will not be exported.*coefficients_finite")
+  expect_false(dir.exists(folder))
+  export_rating(good, path = folder)
+  before <- tools::md5sum(list.files(folder, full.names = TRUE))
+  expect_error(export_rating(bad, path = folder, overwrite = TRUE), "will not be exported")
+  expect_equal(tools::md5sum(list.files(folder, full.names = TRUE)), before)
+})

@@ -1,3 +1,12 @@
+# reach.rate 0.12.0
+
+* `read_gaugings()` takes `stage_unit` and `discharge_unit`, and converts to metres and cumecs. It stops
+  if a heading names another unit. A `Flow (l/s)` column was read as cumecs, a thousand times too big.
+* `read_gaugings()` takes `station_id = NULL` for a file about one station.
+* `export_rating()` and `save_rating()` refuse a rating that `apply_rating()` would refuse, such as one
+  with a missing coefficient. They saved it without a word.
+* `as_flode_evidence()` takes a single gauging. It stopped with an error about `metadata`.
+
 # reach.rate 0.11.0
 
 * `plot_rating_curves()` can draw spot gaugings, and mark levels and flows such as a flood warning, bank

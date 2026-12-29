@@ -237,3 +237,49 @@ test_that("keep_original = FALSE drops the original-text columns", {
 test_that("dec must be a point or a comma", {
   expect_error(rd("01_clean_wiski.csv", dec = ";"), "dec must be")
 })
+
+# Guard: a Flow (l/s) column was read as cumecs, a thousand times too big
+test_that("other units are converted, and only when they are named", {
+  raw <- data.frame(Site = "A", Date = "2020-01-01", `Level (cm)` = "50", `Flow (l/s)` = "1200", check.names = FALSE)
+  get <- function(x, ...) {
+    read_gaugings(x, station_id = "Site", time = NULL, stage = names(x)[3], discharge = names(x)[4], quiet = TRUE, ...)
+  }
+  out <- get(raw, stage_unit = "cm", discharge_unit = "l/s")
+  expect_equal(c(out$stage_m, out$discharge_cms), c(0.5, 1.2))
+  expect_equal(c(out$stage_original, out$discharge_original), c("50", "1200"))
+
+  # 86.4 Ml/d is 86400 m3 in 86400 s. A foot is 0.3048 m, and a cubic foot is that cubed.
+  plain <- stats::setNames(raw, c("Site", "Date", "Level", "Flow"))
+  expect_equal(get(plain, discharge_unit = "Ml/d")$discharge_cms, 1200 / 86.4)
+  feet <- get(plain, stage_unit = "ft", discharge_unit = "ft3/s")
+  expect_equal(c(feet$stage_m, feet$discharge_cms), c(50 * 0.3048, 1200 * 0.3048^3))
+  expect_equal(get(plain)$discharge_cms, 1200)
+  expect_error(get(plain, discharge_unit = "gallons"), "discharge_unit must be one of")
+
+  expect_error(get(raw, stage_unit = "cm", discharge_unit = "Ml/d"), "'Flow \\(l/s\\)'")
+  expect_error(get(raw), "stage_unit = \"cm\"")
+  expect_error(get(raw, stage_unit = "cm"), "discharge_unit = \"l/s\"")
+  expect_message(read_gaugings(plain, station_id = "Site", time = NULL, stage = "Level", discharge = "Flow",
+                               discharge_unit = "l/s"), "discharge from l/s")
+})
+
+test_that("a unit is found in a heading, and nothing else is taken for one", {
+  found <- function(x, what) vapply(x, .heading_unit, "", known = .gauging_units[[what]], USE.NAMES = FALSE)
+  expect_equal(found(c("Flow (l/s)", "Flow l/s", "flow_ls", "Q [Ml/day]", "Flow (cfs)", "Q (m3/s)", "Flow (cumecs)"), "discharge"),
+               c("l/s", "l/s", "l/s", "Ml/d", "ft3/s", "m3/s", "m3/s"))
+  expect_equal(found(c("Stage (mm)", "stage_cm", "Level ft", "Level (m)", "stage_m"), "stage"),
+               c("mm", "cm", "ft", "m", "m"))
+  expect_equal(found(c("Flow", "Flow (mean)", "Flow daily"), "discharge"), rep(NA_character_, 3))
+  expect_equal(found(c("Stage", "Level (mAOD)", "Water level"), "stage"), rep(NA_character_, 3))
+})
+
+# Guard: "attempt to select less than one element in get1index"
+test_that("a file for one station needs no station column", {
+  raw <- data.frame(Date = c("2020-01-01", "2020-02-01"), Stage = c("0.5", "0.8"), Flow = c("1.2", "3"))
+  out <- read_gaugings(raw, station_id = NULL, time = NULL, quiet = TRUE)
+  expect_true(all(is.na(out$station_id)))
+  expect_true(all(is.na(out$read_issue)))
+  expect_false("station_id_original" %in% names(out))
+  expect_equal(as_flode_evidence(out)$discharge_cms, c(1.2, 3))
+  expect_error(read_gaugings(raw, time = NULL, quiet = TRUE), "station_id = NULL")
+})

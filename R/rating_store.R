@@ -153,6 +153,7 @@ save_rating <- function(x, site_id, root, tier = "gold", effective_from = NA, ef
   tier <- match.arg(tier, .rating_tiers)
   .need_arrow("save_rating()")
   versions <- .versions_to_save(x, effective_from, effective_to)
+  for (v in versions) .require_valid_rating(v$table, "save_rating()", action = "saved")
   paths <- .rating_paths(root, tier)
 
   # The register gives the numbers, and none is used twice.

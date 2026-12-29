@@ -49,15 +49,20 @@ NULL
 #'   data.frame.
 #' @param station_id,station_name Character. Columns holding the station
 #'   identifier and name. The name is optional: it is skipped if the file
-#'   has no column called `Station name`, or if `station_name = NULL`.
+#'   has no column called `Station name`, or if `station_name = NULL`. Use
+#'   `station_id = NULL` for a file about one station that does not name it.
 #' @param date,time Character. Columns holding the date and the time of
 #'   day. `time = NULL` if there is none; a missing time is then
 #'   midnight, with no note.
 #' @param datetime Character, or `NULL` (default). The name of a single
 #'   column holding date and time together, such as `2020-03-04 12:30:00`.
 #'   When given, `date` and `time` are not used.
-#' @param stage,discharge Character. Columns holding stage (m) and
-#'   discharge (cumecs).
+#' @param stage,discharge Character. Columns holding stage and discharge.
+#' @param stage_unit,discharge_unit The units those columns are in. Stage is
+#'   `"m"` (default), `"cm"`, `"mm"` or `"ft"`. Discharge is `"m3/s"`
+#'   (default), `"l/s"`, `"Ml/d"` or `"ft3/s"`. Values are converted to metres
+#'   and cubic metres a second. If a heading names a different unit, such as
+#'   `Flow (l/s)`, the function stops and says which to use.
 #' @param date_format A [strptime()] format for the date column (or the
 #'   date-time column), or `NULL` (default) to detect it. A two-digit year is
 #'   read as the latest one that is not in the future, so 55 is 1955. A value
@@ -139,7 +144,7 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
                           date = "Date", time = "Time", stage = "Stage", discharge = "Flow",
                           datetime = NULL, date_format = NULL, tz = "UTC",
                           sep = "auto", dec = ".", sheet = 1L, encoding = "unknown",
-                          keep_original = TRUE, quiet = FALSE) {
+                          keep_original = TRUE, quiet = FALSE, stage_unit = "m", discharge_unit = "m3/s") {
   fn <- "read_gaugings()"
   if (!dec %in% c(".", ",")) stop(fn, ": dec must be \".\" or \",\"", call. = FALSE)
   dt <- .read_text_table(x, fn, sep = sep, encoding = encoding, sheet = sheet)
@@ -151,10 +156,13 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
     time <- NULL
   }
   mapped <- c(station_id, station_name, date, time, datetime, stage, discharge)
-  .require_columns(dt, mapped, fn)
+  .require_columns(dt, mapped, fn, hint = if (!is.null(station_id) && !station_id %in% names(dt))
+    " Use station_id = NULL if the file is about one station.")
+  stage_factor <- .unit_factor(stage_unit, "stage", stage, fn)
+  discharge_factor <- .unit_factor(discharge_unit, "discharge", discharge, fn)
   n <- nrow(dt)
 
-  station <- .clean_text(dt[[station_id]])
+  station <- if (is.null(station_id)) rep(NA_character_, n) else .clean_text(dt[[station_id]])
   name <- if (is.null(station_name)) rep(NA_character_, n) else .clean_text(dt[[station_name]])
   stage_txt <- .clean_text(dt[[stage]])
   flow_txt <- .clean_text(dt[[discharge]])
@@ -211,7 +219,7 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
   year <- as.integer(format(parsed_date, "%Y"))
 
   notes <- .new_notes(n)
-  notes <- .add_note(notes, is.na(station), "station id missing")
+  if (!is.null(station_id)) notes <- .add_note(notes, is.na(station), "station id missing")
   notes <- .add_note(notes, is.na(stage_txt), "stage missing")
   notes <- .add_note(notes, is.na(flow_txt), "discharge missing")
   notes <- .add_note(notes, stage_p$unparsed, "stage not a number")
@@ -226,11 +234,11 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
 
   out <- data.table(
     source_row = seq_len(n), station_id = station, station_name = name,
-    observation_time = observation_time, stage_m = stage_p$value,
-    discharge_cms = flow_p$value, read_issue = notes
+    observation_time = observation_time, stage_m = stage_p$value * stage_factor,
+    discharge_cms = flow_p$value * discharge_factor, read_issue = notes
   )
   if (keep_original) {
-    set(out, j = "station_id_original", value = dt[[station_id]])
+    if (!is.null(station_id)) set(out, j = "station_id_original", value = dt[[station_id]])
     set(out, j = "stage_original", value = dt[[stage]])
     set(out, j = "discharge_original", value = dt[[discharge]])
     if (!is.null(date)) set(out, j = "date_original", value = dt[[date]])
@@ -259,10 +267,13 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
     ), call. = FALSE)
   }
   if (!quiet) {
+    converted <- c(if (stage_unit != "m") paste("stage from", stage_unit),
+                   if (discharge_unit != "m3/s") paste("discharge from", discharge_unit))
     message(sprintf(
-      "read_gaugings(): %s rows, %s stations, date format %s.\n  Rows with a note: %s. Most common: %s.",
+      "read_gaugings(): %s rows, %s stations, date format %s.%s\n  Rows with a note: %s. Most common: %s.",
       format(n, big.mark = ","), format(info$stations, big.mark = ","),
-      date_label, format(info$rows_with_note, big.mark = ","), .summarise_notes(notes)
+      date_label, if (length(converted)) sprintf(" Converted %s.", paste(converted, collapse = " and ")) else "",
+      format(info$rows_with_note, big.mark = ","), .summarise_notes(notes)
     ))
   }
   out[]

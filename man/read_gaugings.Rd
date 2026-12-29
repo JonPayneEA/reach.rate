@@ -20,7 +20,9 @@ read_gaugings(
   sheet = 1L,
   encoding = "unknown",
   keep_original = TRUE,
-  quiet = FALSE
+  quiet = FALSE,
+  stage_unit = "m",
+  discharge_unit = "m3/s"
 )
 }
 \arguments{
@@ -29,14 +31,14 @@ data.frame.}
 
 \item{station_id, station_name}{Character. Columns holding the station
 identifier and name. The name is optional: it is skipped if the file
-has no column called \verb{Station name}, or if \code{station_name = NULL}.}
+has no column called \verb{Station name}, or if \code{station_name = NULL}. Use
+\code{station_id = NULL} for a file about one station that does not name it.}
 
 \item{date, time}{Character. Columns holding the date and the time of
 day. \code{time = NULL} if there is none; a missing time is then
 midnight, with no note.}
 
-\item{stage, discharge}{Character. Columns holding stage (m) and
-discharge (cumecs).}
+\item{stage, discharge}{Character. Columns holding stage and discharge.}
 
 \item{datetime}{Character, or \code{NULL} (default). The name of a single
 column holding date and time together, such as \verb{2020-03-04 12:30:00}.
@@ -73,6 +75,12 @@ mapped column as it was written, in \code{station_id_original},
 they exist, \code{time_original} and \code{datetime_original}.}
 
 \item{quiet}{Logical. \code{TRUE} suppresses the summary message.}
+
+\item{stage_unit, discharge_unit}{The units those columns are in. Stage is
+\code{"m"} (default), \code{"cm"}, \code{"mm"} or \code{"ft"}. Discharge is \code{"m3/s"}
+(default), \code{"l/s"}, \code{"Ml/d"} or \code{"ft3/s"}. Values are converted to metres
+and cubic metres a second. If a heading names a different unit, such as
+\code{Flow (l/s)}, the function stops and says which to use.}
 }
 \value{
 A data.table, one row per row of the input, with these columns

@@ -380,16 +380,16 @@ NULL
 # equations cannot give a meaningful discharge, and a number from them
 # would look like any other. The error says which checks failed and what
 # to do next.
-.require_valid_rating <- function(x, fn, operation = c("forward", "inverse")) {
+.require_valid_rating <- function(x, fn, operation = c("forward", "inverse"), action = "applied") {
   operation <- match.arg(operation)
   res <- .invariant_results(x, "technical")
   failed <- Filter(function(r) identical(r$status, "fail") && operation %in% r$blocks, res)
   if (!length(failed)) return(invisible(TRUE))
   stop(sprintf(
-    paste0("%s: this rating fails %d post-fit check%s and will not be applied.\n%s\n",
+    paste0("%s: this rating fails %d post-fit check%s and will not be %s.\n%s\n",
            "A number computed from a rating that fails these checks would look like any other. ",
            "Read the full list with rating_invariants(x), then correct the rating or refit it."),
-    fn, length(failed), if (length(failed) == 1L) "" else "s",
+    fn, length(failed), if (length(failed) == 1L) "" else "s", action,
     paste(sprintf("  - %s: %s", vapply(failed, `[[`, "", "check_id"), vapply(failed, `[[`, "", "message")), collapse = "\n")
   ), call. = FALSE)
 }

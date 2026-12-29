@@ -269,3 +269,10 @@ test_that("an empty table converts to valid, correctly typed evidence", {
   expect_silent(S7::validate(ev))
   expect_type(ev$exclusion_reason, "character")
 })
+
+# Guard: "Tried to assign NULL to column 'metadata'"
+test_that("one gauging on its own becomes evidence", {
+  ev <- as_flode_evidence(data.frame(stage_m = 0.5, discharge_cms = 1.2))
+  expect_equal(nrow(ev), 1L)
+  expect_equal(ev$metadata, list(NULL))
+})

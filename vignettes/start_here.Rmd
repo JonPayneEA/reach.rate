@@ -68,7 +68,8 @@ gaugings <- read_gaugings(path)
 
 `read_gaugings()` reads every column as text and then turns it into numbers and
 dates one step at a time, so that a problem is noted on its own row and not
-silently dropped or changed. It tells you what it found:
+silently dropped or changed. It expects metres and cumecs: for anything else say so,
+for example `discharge_unit = "l/s"`. It tells you what it found:
 
 ```{r read-summary}
 read_summary(gaugings)

@@ -243,7 +243,8 @@ as_flode_evidence <- function(x) {
   fill("included", !unusable)
   fill("weight", rep(1, n))
   fill("source_row", seq_len(n))
-  fill("metadata", vector("list", n))
+  # Wrapped, or a single NULL would mean "remove the column".
+  fill("metadata", list(vector("list", n)))
   setcolorder(dt, c(names(.evidence_columns), setdiff(names(dt), names(.evidence_columns))))
   note <- if (length(filled)) {
     sprintf(
