@@ -77,3 +77,24 @@ test_that("plot_rating_curves rejects an object that isn't a recognised rating c
     "FlodeRating, FlodeSegmentedRating, or FlodeRatingTable"
   )
 })
+
+test_that("gaugings, levels and flows are drawn, and an open limb is cut at max_stage", {
+  rating <- FlodeRatingTable(table = data.table::data.table(
+    lower_level = c(0, 1), upper_level = c(1, 999), C = 2, a = 0, n = c(1, 2)))
+  pdf(NULL)
+  on.exit(dev.off())
+  p <- plot_rating_curves(Rating = rating, max_stage = 3, levels = c(Warning = 2), flows = c(QMED = 7),
+                          gaugings = data.frame(stage_m = c(0.5, NA), discharge_cms = c(1.1, 4)))
+  expect_equal(range(p$data$stage), c(0, 3))
+  expect_equal(max(p$data$discharge), 18)                    # 2 x 3^2
+  drawn <- lapply(p$layers, function(l) l$data)
+  has <- function(ok) any(vapply(drawn, function(d) is.data.frame(d) && ok(d), logical(1)))
+  expect_true(has(function(d) identical(d$discharge_cms, 1.1)))
+  expect_true(has(function(d) identical(d$label, "Warning") && d$value == 2))
+  expect_true(has(function(d) identical(d$label, "QMED") && d$value == 7))
+  # The limb that starts above max_stage is not drawn; a rating wholly above it is refused.
+  expect_equal(max(plot_rating_curves(rating, max_stage = 0.5)$data$stage), 0.5)
+  expect_error(plot_rating_curves(rating, max_stage = -1), "starts above max_stage")
+  expect_error(plot_rating_curves(rating, levels = 2), "named numbers")
+  expect_error(plot_rating_curves(rating, gaugings = data.frame(h = 1)), "stage_m and discharge_cms")
+})
