@@ -86,6 +86,9 @@ NULL
 #'   checksum. The checksum detects accidental damage and untracked edits. It is
 #'   not a defence against someone who edits the manifest as well.
 #'
+#' A rating that [apply_rating()] would refuse, such as one with a missing
+#' coefficient, is not exported. [rating_invariants()] lists what is wrong.
+#'
 #' Exporting does not change the rating. In particular it never moves the
 #' lifecycle on: a draft is exported as a draft. Approval is a decision for a
 #' person.
@@ -139,6 +142,9 @@ export_rating <- function(rating, assessment = NULL, path, overwrite = FALSE) {
   if (file.exists(path) && !dir.exists(path)) {
     stop(fn, ": '", path, "' is a file, not a folder", call. = FALSE)
   }
+
+  # Before the folder is touched, so that an earlier export survives a refusal.
+  .require_valid_rating(rating, fn, action = "exported")
 
   tables <- .export_tables(rating, assessment)
   ours <- c(unname(.export_record_files[c("rating", if (!is.null(assessment)) "assessment")]),

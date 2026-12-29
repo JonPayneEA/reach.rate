@@ -96,12 +96,13 @@
 }
 
 # Stop with the list of available columns if a requested one is missing.
-.require_columns <- function(dt, columns, fn) {
+.require_columns <- function(dt, columns, fn, hint = "") {
   missing <- setdiff(columns, names(dt))
   if (length(missing)) {
     stop(sprintf(
-      "%s: column(s) not found: %s. The columns are: %s. Name the right ones with the matching argument.",
-      fn, paste(sprintf("'%s'", missing), collapse = ", "), paste(sprintf("'%s'", names(dt)), collapse = ", ")
+      "%s: column(s) not found: %s. The columns are: %s. Name the right ones with the matching argument.%s",
+      fn, paste(sprintf("'%s'", missing), collapse = ", "), paste(sprintf("'%s'", names(dt)), collapse = ", "),
+      if (is.null(hint)) "" else hint
     ), call. = FALSE)
   }
   invisible(TRUE)
@@ -121,6 +122,46 @@
   if (identical(dec, ",")) x <- sub(",", ".", x, fixed = TRUE)
   value <- suppressWarnings(as.numeric(x))
   list(value = value, unparsed = !is.na(x) & is.na(value))
+}
+
+# What one of each unit is in metres, or in cubic metres a second.
+.gauging_units <- list(
+  stage = c("m" = 1, "cm" = 0.01, "mm" = 0.001, "ft" = 0.3048),
+  discharge = c("m3/s" = 1, "l/s" = 0.001, "Ml/d" = 1000 / 86400, "ft3/s" = 0.3048^3)
+)
+
+# Other ways of writing them, in lower case.
+.unit_spellings <- c(
+  "metres" = "m", "feet" = "ft", "m\u00b3/s" = "m3/s", "m^3/s" = "m3/s", "m3s-1" = "m3/s", "m3s" = "m3/s",
+  "cumecs" = "m3/s", "cumec" = "m3/s", "cms" = "m3/s", "litres/s" = "l/s", "ls-1" = "l/s", "ls" = "l/s",
+  "ml/d" = "Ml/d", "ml/day" = "Ml/d", "mld" = "Ml/d", "cfs" = "ft3/s", "cusecs" = "ft3/s"
+)
+
+# The unit a heading names, or NA. It is looked for in brackets, then in the
+# last word, so "Flow (l/s)", "Flow l/s" and "flow_ls" are all l/s.
+.heading_unit <- function(heading, known) {
+  bracketed <- regmatches(heading, gregexpr("(?<=[(\\[])[^)\\]]*(?=[)\\]])", heading, perl = TRUE))[[1L]]
+  words <- strsplit(heading, "[ _]+")[[1L]]
+  written <- tolower(gsub(" ", "", c(bracketed, if (length(words) > 1L) words[length(words)])))
+  other <- written %in% names(.unit_spellings)
+  written[other] <- .unit_spellings[written[other]]
+  written[written %in% names(known)][1L]
+}
+
+# How much to multiply a column by. Stops if the heading names another unit:
+# a flow in l/s read as cumecs is a thousand times too big and looks like any other.
+.unit_factor <- function(unit, what, heading, fn) {
+  known <- .gauging_units[[what]]
+  if (!is.character(unit) || length(unit) != 1L || !unit %in% names(known)) {
+    stop(sprintf("%s: %s_unit must be one of: %s", fn, what, paste(names(known), collapse = ", ")), call. = FALSE)
+  }
+  found <- .heading_unit(heading, known)
+  if (!is.na(found) && found != unit) {
+    stop(sprintf(
+      "%s: the column '%s' looks to be in %s, not %s. Use %s_unit = \"%s\", or correct the heading if it is wrong.",
+      fn, heading, found, unit, what, found), call. = FALSE)
+  }
+  known[[unit]]
 }
 
 # Per-row note of what went wrong, built up as semicolon-separated phrases.

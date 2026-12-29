@@ -47,6 +47,9 @@ checksum. The checksum detects accidental damage and untracked edits. It is
 not a defence against someone who edits the manifest as well.
 }
 
+A rating that \code{\link[=apply_rating]{apply_rating()}} would refuse, such as one with a missing
+coefficient, is not exported. \code{\link[=rating_invariants]{rating_invariants()}} lists what is wrong.
+
 Exporting does not change the rating. In particular it never moves the
 lifecycle on: a draft is exported as a draft. Approval is a decision for a
 person.

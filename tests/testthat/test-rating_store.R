@@ -128,3 +128,14 @@ test_that("level readings are rated with the version in force", {
   expect_identical(out$rating_version, c("1", "2"))
   expect_identical(out$doubtful, c(FALSE, TRUE))
 })
+
+# Guard: a rating with a missing coefficient went into the store, though apply_rating() refuses it
+test_that("a rating that cannot be applied is not stored", {
+  skip_if_not_installed("arrow")
+  bad <- FlodeRatingTable(table = data.table::data.table(lower_level = 0, upper_level = 2, C = 3, a = 0, n = 1.6))
+  S7::prop(bad, "table", check = FALSE) <- data.table::copy(bad@table)[, C := NA_real_]
+  root <- tempfile()
+  dir.create(root)
+  expect_error(save_rating(bad, "A", root), "save_rating\\(\\).*will not be saved.*coefficients_finite")
+  expect_length(list.files(root, recursive = TRUE), 0)
+})
