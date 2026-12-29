@@ -155,7 +155,16 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
     stop(fn, ": stage must be finite numbers, in metres", call. = FALSE)
   }
   stage <- sort(unique(stage))
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) {
+    # The caller's random numbers go on as they would have without this call.
+    before <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+    on.exit(if (is.null(before)) {
+      suppressWarnings(rm(".Random.seed", envir = globalenv()))
+    } else {
+      assign(".Random.seed", before, envir = globalenv())
+    }, add = TRUE)
+    set.seed(seed)
+  }
   st <- .sens_settings(rating)
   control <- if (st$segmented) {
     st$control

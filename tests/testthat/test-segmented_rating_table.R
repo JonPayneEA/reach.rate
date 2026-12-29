@@ -16,7 +16,7 @@ test_that("flow comes from the joint equation", {
   out <- apply_rating(x, c(-1, 0, 0.5, 1, 2, NA))
   expect_equal(out$discharge, c(0, 0, 0.75, 3, 24, NA))
   out <- apply_rating(x, c(0.2, 1, 4))
-  expect_equal(out$extrapolated, c(FALSE, FALSE, TRUE))
+  expect_equal(out$extrapolated, c(TRUE, FALSE, TRUE))  # gauged from 0.3 m to 3.5 m
   expect_equal(out$support, c("extrapolation", "model_supported", "extrapolation"))
 })
 

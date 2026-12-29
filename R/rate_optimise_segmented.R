@@ -522,7 +522,7 @@ method(apply_rating, FlodeSegmentedRating) <- function(fit, stage_dt, stage_col 
   q <- .segmented_predict_cms(coefs, k, H)
 
   set(out_dt, j = out_col, value = q)
-  set(out_dt, j = "extrapolated", value = H > max(gaugings_dt$stage_m))
+  set(out_dt, j = "extrapolated", value = H < min(gaugings_dt$stage_m) | H > max(gaugings_dt$stage_m))
   set(out_dt, j = "support", value = .support_class(fit, H))
   out_dt[]
 }

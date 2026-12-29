@@ -11,7 +11,8 @@ suggest_breakpoints(
   min_obs_per_side = 5L,
   min_improvement = 0.02,
   min_gap = NULL,
-  max_candidates = 200L
+  max_candidates = 200L,
+  objective = c("relative", "absolute")
 )
 }
 \arguments{
@@ -31,13 +32,19 @@ selected breakpoints. Default \code{NULL} (5\% of the stage range).}
 
 \item{max_candidates}{Integer. Candidates evaluated per round, capped
 and thinned if exceeded. Default \code{200L}.}
+
+\item{objective}{Character. The error the fits are scored on, as in
+\code{\link[=rate_optimise]{rate_optimise()}}: \code{"relative"} (default) for percentage error, or
+\code{"absolute"} for m3/s. Use the one you will fit the rating with.
+\code{\link[=fit_rating]{fit_rating()}} does this for you. \code{"relative"} needs every discharge
+above zero.}
 }
 \value{
 A \code{data.table}, one row per candidate evaluated across every
 round. For each candidate:
 \itemize{
 \item \code{candidate_stage}, and the \code{round} it was considered in;
-\item \code{score}, the improvement in AIC over the simpler model (positive is
+\item \code{score}, the improvement in BIC over the simpler model (positive is
 better), and \code{improvement}, the fraction by which the residual sum of
 squares falls;
 \item the evidence on each side: \code{n_obs_lower} and \code{n_obs_upper} (how many
@@ -71,11 +78,20 @@ came from when you adopt it (see the \code{breakpoint_origin} argument of
 \code{\link[=fit_rating]{fit_rating()}}).
 
 For each candidate stage the function fits a two-limb rating there with
-\code{\link[=rate_optimise]{rate_optimise()}} and compares its AIC against the current best model
+\code{\link[=rate_optimise]{rate_optimise()}} and compares its BIC against the current best model
 (penalising the extra parameters, unlike raw RSS). A candidate must also
 clear \code{min_improvement}, a minimum relative RSS reduction, to be put
 forward. Multiple breakpoints are found iteratively and greedily,
 respecting \code{min_gap}.
+
+The score is on percentage error by default, because gauging error grows
+with flow. Scored in m3/s, the few highest gaugings decide where the break
+goes: a real break low in the range is missed, and a single control can be
+given one near the top.
+
+BIC charges more for each parameter than AIC does. The search tries every
+stage as a break, and one of them will always fit the scatter a little
+better, so a lenient charge splits ratings that have a single control.
 }
 \examples{
 # Gaugings whose rating changes character above about 2.4 m

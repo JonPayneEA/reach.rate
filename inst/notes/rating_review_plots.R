@@ -16,9 +16,9 @@
 # Left: the candidate rating fitted to the gaugings (blue line), its 95% band (shaded; what it
 # covers is under the title: the gaugings' sampling, and the shared gauging error when
 # gauging_uncertainty is given; never stage error or the choice of limbs), the rating in force
-# (dashed orange, where given), and the gaugings (black points), stage against flow on a log
-# scale, so the low flows where most gaugings sit are not crushed into a corner. Above the highest gauging
-# (dashed) the band is extrapolated and widens. Right: each gauging's flow against the
+# (dashed orange, where given), and the gaugings (black points), stage against flow
+# on plain axes, so the curve climbs steeply and then flattens. Judge the low flows on the right,
+# in per cent. Above the highest gauging (dashed) the band is extrapolated and widens. Right: each gauging's flow against the
 # candidate's (blue) and the rating in force's (orange), per cent, by date.
 # Good: the rating in force inside the band wherever the gaugings are; the gaugings scattered
 #   evenly about zero on the right, with no drift through the years.

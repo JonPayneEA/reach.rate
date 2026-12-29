@@ -27,9 +27,8 @@ this includes \code{gauging_datetime}, which needs no special handling
 here since it's simply stored on \verb{@gaugings}, not used by either
 function's fitting itself. It also includes \code{objective}, which
 applies to the initial fit (and so to \code{anchor_limb}, which is never
-refit) -- the constrained refit this function performs for every
-other limb uses its own reparameterised, absolute-residual-only
-formula regardless of \code{objective}.
+refit) and to the constrained refit of every other limb: with
+\code{"relative"}, the refit minimises error in log discharge too.
 \code{n_boot} is accepted but the resulting bootstrap draws describe the
 \emph{unconstrained} fit and are dropped with a warning rather than
 presented alongside updated point estimates; \code{fit_starts} is

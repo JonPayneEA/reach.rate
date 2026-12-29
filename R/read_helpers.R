@@ -134,13 +134,39 @@
 }
 
 # Date formats tried, in order of preference, for a date column and for a
-# column that holds a date and a time together.
-.date_formats <- c("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%m/%d/%Y", "%d/%m/%y", "%d.%m.%Y")
+# column that holds a date and a time together. .parse_datetime() holds each
+# to the year and the clock it is for, so their order does not decide those.
+.date_formats <- c("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%m/%d/%Y", "%d/%m/%y", "%d.%m.%Y",
+                   "%d-%m-%y", "%d.%m.%y", "%m/%d/%y")
 .datetime_formats <- c(
   "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M:%S",
-  "%d/%m/%Y %H:%M", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M",
-  "%d/%m/%Y %I:%M:%S %p", "%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y"
+  "%d/%m/%Y %H:%M", "%d/%m/%Y %I:%M:%S %p", "%d/%m/%Y %I:%M %p", "%m/%d/%Y %I:%M:%S %p",
+  "%m/%d/%Y %I:%M %p", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%Y-%m-%d %I:%M:%S %p",
+  "%Y-%m-%d %I:%M %p", "%d/%m/%y %H:%M:%S", "%d/%m/%y %H:%M", "%d/%m/%y %I:%M:%S %p",
+  "%d/%m/%y %I:%M %p", "%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d/%m/%y"
 )
+
+# strptime() reads "04/03/95" with %Y as the year 95, "04/03/1995" with %y as
+# 2019, and "02:30 PM" with %H:%M as half past two in the morning, all without
+# complaint. Here a value that does not suit the format is NA instead. A
+# two-digit year is the latest one that is not in the future, so 55 is 1955.
+.parse_datetime <- function(x, format) {
+  lt <- strptime(x, format, tz = "UTC")
+  four <- grepl("(^|[^0-9])[0-9]{4}[-/.]|[-/.][0-9]{4}([^0-9]|$)", x)
+  wrong <- rep(FALSE, length(x))
+  if (grepl("%Y", format, fixed = TRUE)) wrong <- wrong | !grepl("[0-9]{4}", x)
+  if (grepl("%y", format, fixed = TRUE)) wrong <- wrong | four
+  if (grepl("%[HT]", format)) wrong <- wrong | .has_am_pm(x)
+  lt[wrong] <- NA
+  if (grepl("%y", format, fixed = TRUE)) {
+    future <- !is.na(lt) & as.Date(lt) > Sys.Date() + 1
+    lt$year[future] <- lt$year[future] - 100L
+  }
+  lt
+}
+
+# Does the value end in am or pm, in any case, with or without full stops?
+.has_am_pm <- function(x) grepl("[0-9] *[ap][.]?m[.]?$", trimws(x), ignore.case = TRUE)
 
 # Choose the format that parses the most values (at most 5000 sampled).
 # Ties go to the earlier format in the list, which puts day-first before
@@ -153,16 +179,16 @@
   x <- x[!is.na(x)]
   if (!length(x)) return(list(format = candidates[1L], rate = NA_real_, ambiguous = FALSE))
   if (length(x) > 5000L) x <- x[round(seq(1, length(x), length.out = 5000L))]
-  rate <- vapply(candidates, function(f) mean(!is.na(strptime(x, f, tz = "UTC"))), numeric(1))
+  rate <- vapply(candidates, function(f) mean(!is.na(.parse_datetime(x, f))), numeric(1))
   best <- which.max(rate)
   format <- candidates[best]
 
   ambiguous <- FALSE
   if (rate[best] == 1 && grepl("^%[dm]/%[dm]", format)) {
     swapped <- if (grepl("^%d/%m", format)) sub("^%d/%m", "%m/%d", format) else sub("^%m/%d", "%d/%m", format)
-    parsed_swapped <- strptime(x, swapped, tz = "UTC")
+    parsed_swapped <- .parse_datetime(x, swapped)
     if (all(!is.na(parsed_swapped))) {
-      ambiguous <- any(as.numeric(strptime(x, format, tz = "UTC")) != as.numeric(parsed_swapped))
+      ambiguous <- any(as.numeric(.parse_datetime(x, format)) != as.numeric(parsed_swapped))
     }
   }
   list(format = format, rate = rate[best], ambiguous = ambiguous)
@@ -172,7 +198,13 @@
 .parse_clock <- function(x) {
   out <- rep(NA_real_, length(x))
   todo <- !is.na(x)
-  for (f in c("%H:%M:%S", "%H:%M", "%I:%M:%S %p", "%I:%M %p")) {
+  # "2:30 p.m." is not a format strptime() knows, so the stops come out first.
+  # The 12-hour forms go first, because %H:%M reads "02:30 PM" as 02:30. One
+  # they refuse is left missing, unless its hour is on the 24-hour clock.
+  x <- sub("([ap])[.]?m[.]?$", "\\1m", x, ignore.case = TRUE)
+  twelve <- .has_am_pm(x) & !grepl("^ *(1[3-9]|2[0-3]):", x)
+  for (f in c("%I:%M:%S %p", "%I:%M %p", "%H:%M:%S", "%H:%M")) {
+    if (f == "%H:%M:%S") todo <- todo & !twelve
     lt <- strptime(x[todo], f, tz = "UTC")
     ok <- !is.na(lt)
     idx <- which(todo)[ok]

@@ -142,11 +142,11 @@ Adding a limb always improves the fit. Three extra parameters will always reduce
 
 ## The method
 
-`suggest_breakpoints()` scores each candidate stage by actually fitting a two-limb rating there with `rate_optimise()` and comparing it against the current best model using the Akaike Information Criterion (Akaike 1974):
+`suggest_breakpoints()` scores each candidate stage by actually fitting a two-limb rating there with `rate_optimise()` and comparing it against the current best model using the Bayesian Information Criterion (Schwarz 1978):
 
-$$\mathrm{AIC} = n \ln\!\left(\frac{\mathrm{RSS}}{n}\right) + 2k$$
+$$\mathrm{BIC} = n \ln\!\left(\frac{\mathrm{RSS}}{n}\right) + k \ln n$$
 
-where $n$ is the number of gaugings and $k$ the number of fitted parameters (three per limb). The first term rewards fit; the second charges for it. A candidate breakpoint is only eligible if the two-limb model's AIC beats the one-limb model's and the relative RSS reduction clears `min_improvement` (default 2%), which screens out breakpoints that are statistically cheap but practically negligible.
+where $n$ is the number of gaugings and $k$ the number of fitted parameters: three per limb, and one for each breakpoint. RSS is in log discharge by default, so every gauging counts by its percentage error. Scored in m³/s, the few highest gaugings would decide where the break goes; use `objective = "absolute"` only if you will fit the rating that way. The first term rewards fit; the second charges for it. A candidate breakpoint is only eligible if the two-limb model's BIC beats the one-limb model's and the relative RSS reduction clears `min_improvement` (default 2%), which screens out breakpoints that are statistically cheap but practically negligible.
 
 Multiple breakpoints are found greedily: the best candidate from round one is fixed, and round two searches for a further breakpoint against that improved baseline, at least `min_gap` away from any breakpoint already chosen. The search stops as soon as a round finds nothing that clears the bar, so asking for `max_breaks = 3` will not manufacture a third breakpoint. The full candidate table is returned, one row per candidate per round, with scores, RSS improvements, observation counts each side, a status, and a `selected` flag marking the candidate each round adopted. One caution when reading the table: scores are only comparable within a round, since each round is scored against a different baseline.
 
@@ -499,8 +499,6 @@ Every function used above also has its own roxygen documentation with a fuller d
 
 # References
 
-Akaike, H. (1974). A new look at the statistical model identification. *IEEE Transactions on Automatic Control*, 19(6), 716-723.
-
 Efron, B. (1979). Bootstrap methods: another look at the jackknife. *The Annals of Statistics*, 7(1), 1-26.
 
 Herschy, R. W. (2009). *Streamflow Measurement* (3rd ed.). Routledge.
@@ -518,3 +516,5 @@ Marquardt, D. W. (1963). An algorithm for least-squares estimation of nonlinear 
 National Environmental Monitoring Standards (2016). *NEMS Rating Curves* (v2.0.2). New Zealand.
 
 Rantz, S. E., et al. (1982). *Measurement and Computation of Streamflow* (Water Supply Paper 2175). U.S. Geological Survey.
+
+Schwarz, G. (1978). Estimating the dimension of a model. *The Annals of Statistics*, 6(2), 461-464.

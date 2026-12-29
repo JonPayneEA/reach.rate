@@ -100,7 +100,7 @@ so each time the rating is printed. They are candidates for a person
 to review. Breakpoints you give in \code{controls} are recorded with the
 origin you state in \code{breakpoint_origin} (\code{"user_judgement"} if you do
 not), so a reviewer can tell a surveyed change of control from a
-better AIC. See \code{\link[=breakpoint_origins]{breakpoint_origins()}}.
+better BIC. See \code{\link[=breakpoint_origins]{breakpoint_origins()}}.
 \item \strong{The relative objective.} Gauging error is typically proportional to
 the reading, so the fit minimises error in log discharge. Use
 \code{objective = "absolute"} for \code{\link[=rate_optimise]{rate_optimise()}}'s own default. See

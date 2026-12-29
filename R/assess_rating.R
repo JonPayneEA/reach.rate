@@ -48,11 +48,9 @@ NULL
 
 # Leverage and Cook's distance for each gauging of an independent fit, on the
 # scale the fit minimised: log discharge for the relative objective,
-# discharge for the absolute one, with any age weights applied. (The
-# diagnostic flag_influential_gaugings() works on absolute residuals, which
-# grow with flow, so it always flags the highest gauging of a relative-error
-# fit.) A limb with no more gaugings than parameters has no influence to
-# compute. Returns NULL if it cannot be computed.
+# discharge for the absolute one, with any age weights applied.
+# flag_influential_gaugings() uses it too. A limb with no more gaugings than
+# parameters has no influence to compute.
 .fit_scale_influence <- function(x, frame) {
   objective <- if (is.null(x@provenance$objective)) "absolute" else x@provenance$objective
   g <- as.data.table(x@gaugings)
@@ -64,7 +62,9 @@ NULL
     C <- x@limbs$C[li]; a <- x@limbs$a[li]; n <- x@limbs$n[li]
     rows <- which(frame$limb == lb)
     d <- frame$stage_m[rows] - a
-    keep <- d > 0 & frame$observed[rows] > 0 & frame$fitted[rows] > 0
+    keep <- d > 0
+    if (objective == "relative") keep <- keep & frame$observed[rows] > 0 & frame$fitted[rows] > 0
+    keep <- keep %in% TRUE
     rows <- rows[keep]; d <- d[keep]
     p <- 3L
     if (length(rows) <= p) next

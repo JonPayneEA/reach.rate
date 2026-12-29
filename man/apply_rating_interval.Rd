@@ -23,7 +23,7 @@ apply_rating_interval(
 
 \item{stage_col}{Character. Default \code{"stage"}.}
 
-\item{conf_level}{Numeric in (0, 1). Width of the prediction interval.
+\item{conf_level}{Numeric in (0, 1). Width of the interval.
 Default \code{0.95}.}
 }
 \value{
@@ -34,7 +34,7 @@ Default \code{0.95}.}
 \description{
 Like \code{\link[=apply_rating]{apply_rating()}}, but propagates per-limb bootstrap coefficient
 draws (from \code{rate_optimise(..., n_boot = )}, bridged through
-\code{rating_bootstrap()}) to a discharge \emph{prediction interval} at each
+\code{rating_bootstrap()}) to an interval on the rated discharge at each
 stage, rather than a single point value. For each stage row, discharge
 is computed once per bootstrap draw using that draw's limb assignment
 and \code{C}/\code{a}/\code{n}, and the draws are summarised into a mean, median, and
@@ -44,7 +44,9 @@ geometric standard error -- the same summary Hodson et al. (2024)'s
 posterior; treat the interval as indicative of gauging-driven
 coefficient uncertainty, not a complete uncertainty budget (it doesn't
 include stage measurement error, or uncertainty in the equation form
-itself).
+itself). It is an interval on the curve, not a prediction interval: single
+gaugings scatter more widely, and more than 5\% of them should fall outside
+a 95\% interval.
 
 Limb bounds are assumed fixed across draws (only \code{C}/\code{a}/\code{n} vary),
 which matches how \code{rate_optimise(..., n_boot = )} bootstraps: it

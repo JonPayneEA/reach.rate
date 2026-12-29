@@ -52,6 +52,13 @@ where \eqn{H} is head over the crest, \eqn{B} is crest width, and
 this formula to \eqn{P < 1}\,m; \code{weir_height_m >= 1} is accepted but
 warns, since the coefficient is unvalidated outside that range.
 
+\strong{Check against your copy of ISO 1438 before relying on low heads.} The
+Rehbock equation is often given with 0.0012 m added to the head,
+\eqn{H_e = H + 0.0012}, and this function uses the measured head alone.
+The correction would raise the discharge by about 6\\% at 0.03 m of head,
+2\\% at 0.1 m and under 1\\% above 0.2 m. The limit on \eqn{P} has not been
+checked against the standard either.
+
 Uncertainty is propagated by GUM (JCGM 100:2008) quadrature combination
 of \code{u_cd} (the discharge coefficient's own relative standard
 uncertainty) and \code{u_head_m} (the head measurement's absolute standard
