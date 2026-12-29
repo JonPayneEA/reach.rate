@@ -40,13 +40,14 @@ As \code{\link[=weir_discharge_rectangular]{weir_discharge_rectangular()}}.
 The general free-flow discharge equation for a standard Parshall
 flume with throat width between 1 and 8 feet (0.3048-2.4384 m):
 
-\deqn{Q = 2.340 \, W^{1.026} \, H_a^{1.522}}
+\deqn{Q_{cfs} = 4 \, W_{ft} \, H_{a,ft}^{1.522 \, W_{ft}^{0.026}}}
 
-(SI form; \eqn{W} is throat width, \eqn{H_a} is the upstream head
-gauged at the standard measuring station. Derived here from the
-equation's published US customary form,
-\eqn{Q_{cfs} = 4 \, W_{ft}^{1.026} H_{a,ft}^{1.522}}, by direct unit
-conversion.) \code{throat_width_m} outside 0.3048-2.4384 m warns, since
+where \eqn{W} is throat width and \eqn{H_a} is the upstream head gauged at
+the standard measuring station. The power on head grows with the throat
+width, from 1.522 at 1 ft to 1.606 at 8 ft, so the equation is worked out
+in feet, as published, and the discharge converted to m3/s. (For a 1 ft
+throat the USBR also gives \eqn{3.95 H_a^{1.55}}, which is within about 5\\%
+of this from 0.06 m of head up.) \code{throat_width_m} outside 0.3048-2.4384 m warns, since
 this general approximation is only confirmed within that range --
 smaller and larger standard sizes have their own individually
 tabulated \code{C}/\code{n} coefficients (USBR \emph{Water Measurement Manual}, ch.
@@ -60,7 +61,7 @@ uncorrected free-flow equation to submerged conditions -- submerged-flow
 correction is not implemented.
 
 Uncertainty follows the same GUM quadrature as the other structures
-(head exponent \code{1.522}). A 2021 Monte Carlo study (Ferreira et al.)
+(with that power on head). A 2021 Monte Carlo study (Ferreira et al.)
 found roughly \eqn{\pm 2\%} for well-built laboratory flumes, rising to
 \eqn{\pm 3\text{-}5\%} for realistic field installations -- context for
 \code{u_cd}'s scale, not a default; both \code{u_cd} and \code{u_head_m} are required.

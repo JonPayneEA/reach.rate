@@ -565,8 +565,8 @@ rating_plot <- new_generic("rating_plot", "fit")
 #'
 #' **[FlodeSegmentedRating] method.** Discharge comes from the joint
 #' segmented formula. Stage at or below the zero-flow stage `bp1` gives zero
-#' discharge, which falls out of the formula itself. Only stage above the
-#' highest gauged stage is flagged `extrapolated = TRUE`. A
+#' discharge, which falls out of the formula itself. Stage below the
+#' lowest gauging or above the highest is flagged `extrapolated = TRUE`. A
 #' [FlodeSegmentedRatingTable] gives the same discharge as the fit it came
 #' from.
 #'

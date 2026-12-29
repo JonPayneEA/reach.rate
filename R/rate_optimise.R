@@ -145,6 +145,13 @@ NULL
   if (is.null(gauging_datetime)) {
     stop(fn_name, "(): age_halflife requires gauging_datetime to also be supplied")
   }
+  n_undated <- sum(is.na(gauging_datetime))
+  if (n_undated > 0L) {
+    stop(sprintf(paste0("%s(): age_halflife needs a date for every gauging, and gauging_datetime is missing ",
+                        "for %d. Date %s, or leave %s out."),
+                 fn_name, n_undated, if (n_undated == 1L) "it" else "them",
+                 if (n_undated == 1L) "it" else "them"), call. = FALSE)
+  }
   if (!is.numeric(age_halflife) || length(age_halflife) != 1L || !is.finite(age_halflife) || age_halflife <= 0) {
     stop(fn_name, "(): age_halflife must be a single positive number of days")
   }
@@ -1039,9 +1046,8 @@ rate_optimise <- function(discharge_cms, stage_m, gauging_datetime = NULL, contr
 #'   here since it's simply stored on `@gaugings`, not used by either
 #'   function's fitting itself. It also includes `objective`, which
 #'   applies to the initial fit (and so to `anchor_limb`, which is never
-#'   refit) -- the constrained refit this function performs for every
-#'   other limb uses its own reparameterised, absolute-residual-only
-#'   formula regardless of `objective`.
+#'   refit) and to the constrained refit of every other limb: with
+#'   `"relative"`, the refit minimises error in log discharge too.
 #'   `n_boot` is accepted but the resulting bootstrap draws describe the
 #'   *unconstrained* fit and are dropped with a warning rather than
 #'   presented alongside updated point estimates; `fit_starts` is
@@ -1116,6 +1122,11 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
 
   bootstrap_out <- fit@bootstrap
   fit_starts_out <- fit@fit_starts
+  refit_formula <- if (identical(fit@provenance$objective, "relative")) {
+    log(discharge_cms) ~ log(target_q) + n * log((stage_m - a) / (brk - a))
+  } else {
+    discharge_cms ~ target_q * ((stage_m - a) / (brk - a))^n
+  }
 
   if (!is.null(fit@bootstrap) || "C_se" %in% names(limbs_dt)) {
     warning(
@@ -1124,7 +1135,12 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
       "rather than presented alongside updated point estimates."
     )
     bootstrap_out <- NULL
-    limbs_dt[, c("C_se", "a_se", "n_se") := NULL]
+    # Every column the draws gave, so that none is left beside coefficients
+    # it does not describe.
+    from_draws <- c("C_se", "a_se", "n_se",
+                    paste0(rep(c("C", "a", "n"), each = 3L), c("_q025", "_q50", "_q975")),
+                    "n_boot_requested", "n_boot_success", "n_boot_failed", "boot_success_fraction")
+    limbs_dt[, (intersect(from_draws, names(limbs_dt))) := NULL]
   }
   if (!is.null(fit_starts_out)) fit_starts_out <- NULL
 
@@ -1161,9 +1177,12 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
     start_a_clipped <- min(start_a, a_upper - 0.01)
     start_n_clipped <- min(max(start_n, n_lower), if (is.finite(n_upper)) n_upper else start_n)
 
+    # nls looks up what is not a column (target_q and brk) from the formula's
+    # environment.
+    environment(refit_formula) <- environment()
     model <- tryCatch(
       suppressWarnings(nlsLM(
-        formula = discharge_cms ~ target_q * ((stage_m - a) / (brk - a))^n,
+        formula = refit_formula,
         data = limb_dt,
         start = list(a = start_a_clipped, n = start_n_clipped),
         lower = fit_lower,
@@ -1205,7 +1224,8 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
       return(NULL)
     }
 
-    resid_vals <- residuals(model)
+    # In m3/s whatever the objective, as rate_optimise() reports them.
+    resid_vals <- limb_dt$discharge_cms - C_new * (limb_dt$stage_m - a_new)^n_new
     ss_res <- sum(resid_vals^2)
     ss_tot <- sum((limb_dt$discharge_cms - mean(limb_dt$discharge_cms))^2)
     limb_width <- max(limb_dt$stage_m) - min(limb_dt$stage_m)
@@ -1232,6 +1252,11 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
       rmse_cms = sqrt(mean(resid_vals^2)),
       rmse_pct = 100 * sqrt(mean((resid_vals / pmax(abs(limb_dt$discharge_cms), 1e-6))^2)),
       r_squared = if (ss_tot > 1e-12) 1 - ss_res / ss_tot else NA_real_,
+      mean_error_cms = mean(resid_vals),
+      median_abs_error_cms = median(abs(resid_vals)),
+      max_abs_error_cms = max(abs(resid_vals)),
+      # Two parameters are free: the junction sets C.
+      residual_df = nrow(limb_dt) - 2L,
       near_bound = (n_new - fit_lower[["n"]]) < 0.01 ||
         (is.finite(fit_upper[["n"]]) && (fit_upper[["n"]] - n_new) < 0.01) ||
         (fit_upper[["a"]] - a_new) < 0.01 * max(limb_width, 1e-6),
@@ -1246,6 +1271,9 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
     set(limbs_dt, i = i, j = "n", value = result$n)
     set(limbs_dt, i = i, j = "rmse_cms", value = result$rmse_cms)
     set(limbs_dt, i = i, j = "r_squared", value = result$r_squared)
+    for (col in c("mean_error_cms", "median_abs_error_cms", "max_abs_error_cms", "residual_df")) {
+      set(limbs_dt, i = i, j = col, value = result[[col]])
+    }
     set(limbs_dt, i = i, j = "aligned", value = TRUE)
     if ("n_starts_attempted" %in% names(limbs_dt)) {
       set(limbs_dt, i = i, j = "n_starts_attempted", value = NA_integer_)
@@ -1504,55 +1532,26 @@ flag_extrapolated_limbs <- function(fit, tol_frac = 0.05,
   )
 }
 
-# Per-gauging leverage and Cook's distance, computed analytically from
-# each limb's own fitted C/a/n and its gaugings -- no dependence on the
-# original nlsLM fit object (already discarded by the time @limbs/
-# @gaugings exist), the same choice plot_rating_residuals() makes for
-# fitted_cms/residual_cms. The nonlinear model's Jacobian w.r.t. (C, a,
-# n), evaluated at each gauging, plays the role of a design matrix in
-# the classical (linear) leverage/Cook's-distance formulas (St. Laurent
-# & Cook 1992; the same local-linearisation idea rate_optimise()'s own
-# vcov()-based asymptotic SEs already rely on). A gauging with H <= a
-# (zero or negative depth) has an undefined n-partial (log(H - a)) and
-# is excluded, matching how apply_rating_inverse() treats that case as
-# not meaningfully part of the fitted curve.
+# Per-gauging leverage and Cook's distance, from each limb's fitted C/a/n and
+# its gaugings, so the nlsLM object is not needed. .fit_scale_influence()
+# (assess_rating.R) does the sum, on the scale the fit minimised, so this and
+# assess_rating() agree. A gauging with H <= a has no defined log(H - a) and
+# is left out, as apply_rating_inverse() treats it.
 .rating_leverage_dt <- function(fit) {
   gaugings_dt <- copy(fit@gaugings)
   limbs_dt <- fit@limbs
 
   gaugings_dt[limbs_dt, on = "limb", `:=`(
-    fitted_cms = i.C * (stage_m - i.a)^i.n,
-    .C = i.C, .a = i.a, .n = i.n
+    fitted_cms = i.C * (stage_m - i.a)^i.n
   )]
   gaugings_dt[, residual_cms := discharge_cms - fitted_cms]
-  gaugings_dt[, depth := stage_m - .a]
 
-  gaugings_dt[, `:=`(leverage = NA_real_, cooks_distance = NA_real_)]
+  influence <- .fit_scale_influence(fit, data.table(
+    evidence_id = gaugings_dt$evidence_id, stage_m = gaugings_dt$stage_m, limb = gaugings_dt$limb,
+    observed = gaugings_dt$discharge_cms, fitted = gaugings_dt$fitted_cms
+  ))
+  gaugings_dt[, `:=`(leverage = influence$leverage, cooks_distance = influence$cooks_distance)]
 
-  for (lb in limbs_dt$limb) {
-    idx <- which(gaugings_dt$limb == lb & gaugings_dt$depth > 0)
-    p <- 3L
-    if (length(idx) <= p) next
-
-    C_i <- gaugings_dt$.C[idx[1]]; a_i <- gaugings_dt$.a[idx[1]]; n_i <- gaugings_dt$.n[idx[1]]
-    depth_i <- gaugings_dt$depth[idx]
-    J <- cbind(
-      dC = depth_i^n_i,
-      da = -C_i * n_i * depth_i^(n_i - 1),
-      dn = C_i * depth_i^n_i * log(depth_i)
-    )
-    JtJ_inv <- tryCatch(solve(t(J) %*% J), error = function(e) NULL)
-    if (is.null(JtJ_inv)) next
-
-    hat <- rowSums((J %*% JtJ_inv) * J)
-    resid_i <- gaugings_dt$residual_cms[idx]
-    s2 <- sum(resid_i^2) / (length(idx) - p)
-    cooks_d <- if (s2 > 0) (hat / (p * (1 - hat)^2)) * (resid_i^2 / s2) else rep(0, length(idx))
-
-    gaugings_dt[idx, `:=`(leverage = hat, cooks_distance = cooks_d)]
-  }
-
-  gaugings_dt[, c(".C", ".a", ".n", "depth") := NULL]
   gaugings_dt[]
 }
 
@@ -1576,6 +1575,11 @@ flag_extrapolated_limbs <- function(fit, tol_frac = 0.05,
 #' quality; Cook's distance combines that with its residual to estimate
 #' how much `C`/`a`/`n` would shift if that one gauging were dropped and
 #' the limb refit -- without actually doing the refit.
+#'
+#' Both are measured on the scale the fit used. A fit with
+#' `objective = "relative"` is judged on percentage error, and age weights
+#' count where the fit had them, so the gaugings flagged are the ones that
+#' moved that fit. `residual_cms` is still in m3/s.
 #'
 #' A limb with `n_obs <= 3` (fewer gaugings than free parameters) has no
 #' defined leverage -- both columns are `NA` for its gaugings.
@@ -1719,11 +1723,20 @@ plot_rating_leverage <- function(fit, cooks_mult = 4, leverage_mult = 2) {
 #' [fit_rating()]).
 #'
 #' For each candidate stage the function fits a two-limb rating there with
-#' [rate_optimise()] and compares its AIC against the current best model
+#' [rate_optimise()] and compares its BIC against the current best model
 #' (penalising the extra parameters, unlike raw RSS). A candidate must also
 #' clear `min_improvement`, a minimum relative RSS reduction, to be put
 #' forward. Multiple breakpoints are found iteratively and greedily,
 #' respecting `min_gap`.
+#'
+#' The score is on percentage error by default, because gauging error grows
+#' with flow. Scored in m3/s, the few highest gaugings decide where the break
+#' goes: a real break low in the range is missed, and a single control can be
+#' given one near the top.
+#'
+#' BIC charges more for each parameter than AIC does. The search tries every
+#' stage as a break, and one of them will always fit the scatter a little
+#' better, so a lenient charge splits ratings that have a single control.
 #'
 #' @param discharge_cms,stage_m Numeric vectors, as in [rate_optimise()].
 #' @param max_breaks Integer. Maximum breakpoints to search for.
@@ -1736,12 +1749,17 @@ plot_rating_leverage <- function(fit, cooks_mult = 4, leverage_mult = 2) {
 #'   selected breakpoints. Default `NULL` (5% of the stage range).
 #' @param max_candidates Integer. Candidates evaluated per round, capped
 #'   and thinned if exceeded. Default `200L`.
+#' @param objective Character. The error the fits are scored on, as in
+#'   [rate_optimise()]: `"relative"` (default) for percentage error, or
+#'   `"absolute"` for m3/s. Use the one you will fit the rating with.
+#'   [fit_rating()] does this for you. `"relative"` needs every discharge
+#'   above zero.
 #'
 #' @return A `data.table`, one row per candidate evaluated across every
 #'   round. For each candidate:
 #'
 #'   * `candidate_stage`, and the `round` it was considered in;
-#'   * `score`, the improvement in AIC over the simpler model (positive is
+#'   * `score`, the improvement in BIC over the simpler model (positive is
 #'     better), and `improvement`, the fraction by which the residual sum of
 #'     squares falls;
 #'   * the evidence on each side: `n_obs_lower` and `n_obs_upper` (how many
@@ -1791,7 +1809,9 @@ plot_rating_leverage <- function(fit, cooks_mult = 4, leverage_mult = 2) {
 #' @export
 suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
                                  min_obs_per_side = 5L, min_improvement = 0.02,
-                                 min_gap = NULL, max_candidates = 200L) {
+                                 min_gap = NULL, max_candidates = 200L,
+                                 objective = c("relative", "absolute")) {
+  objective <- match.arg(objective)
   if (!is.numeric(discharge_cms)) stop("discharge_cms must be numeric")
   if (!is.numeric(stage_m)) stop("stage_m must be numeric")
   if (length(discharge_cms) != length(stage_m)) {
@@ -1799,6 +1819,10 @@ suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
   }
   if (any(!is.finite(discharge_cms))) stop("discharge_cms must not contain NA, NaN, or infinite values")
   if (any(!is.finite(stage_m))) stop("stage_m must not contain NA, NaN, or infinite values")
+  if (objective == "relative" && any(discharge_cms <= 0)) {
+    stop("suggest_breakpoints(): objective = \"relative\" needs every discharge above zero. Leave the zero ",
+         "flows out, or use objective = \"absolute\".")
+  }
   if (max_breaks < 1) stop("max_breaks must be at least 1")
   if (min_obs_per_side < 3) stop("min_obs_per_side must be at least 3 (rate_optimise()'s own minimum)")
   if (!is.numeric(min_improvement) || min_improvement < 0) stop("min_improvement must be a non-negative number")
@@ -1825,10 +1849,11 @@ suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
   # start did not converge is muffled here, because it would repeat for
   # many candidates; the score is an approximation either way.
   last_failure <- NA_character_
-  .fit_rss_aic <- function(control) {
+  .fit_rss_bic <- function(control) {
     fit <- tryCatch(
       withCallingHandlers(
-        rate_optimise(discharge_sorted, stage_sorted, control = control, multi_start = FALSE),
+        rate_optimise(discharge_sorted, stage_sorted, control = control, multi_start = FALSE,
+                      objective = objective),
         warning = function(w) {
           if (grepl("did not converge from its single start", conditionMessage(w), fixed = TRUE)) {
             invokeRestart("muffleWarning")
@@ -1841,12 +1866,16 @@ suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
       }
     )
     if (is.null(fit)) return(NULL)
-    rss <- sum(fit@limbs$rmse_cms^2 * fit@limbs$n_obs)
-    k <- 3L * nrow(fit@limbs)
-    list(fit = fit, rss = rss, aic = n_total * log(rss / n_total) + 2 * k)
+    # The residuals the fit minimised: in log discharge when relative.
+    rss <- sum(fit@limbs$objective_value)
+    # Three parameters a limb, and the breakpoints. BIC and not AIC, because
+    # every stage is tried as a break: with a charge of 2 a parameter the
+    # best of so many tries wins by chance about half the time.
+    k <- 4L * nrow(fit@limbs) - 1L
+    list(fit = fit, rss = rss, bic = n_total * log(rss / n_total) + log(n_total) * k)
   }
 
-  baseline <- .fit_rss_aic(NULL)
+  baseline <- .fit_rss_bic(NULL)
   if (is.null(baseline)) {
     warning("suggest_breakpoints(): the baseline single-limb fit failed; cannot score candidates.")
     return(empty_result())
@@ -1872,7 +1901,7 @@ suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
     for (i in seq_along(candidates)) {
       bp <- candidates[i]
       trial_control <- sort(c(selected_breaks, bp))
-      result <- .fit_rss_aic(trial_control)
+      result <- .fit_rss_bic(trial_control)
 
       if (is.null(result)) {
         round_results[[i]] <- data.table(
@@ -1912,7 +1941,7 @@ suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
 
       round_results[[i]] <- data.table(
         candidate_stage = bp,
-        score = current_best$aic - result$aic,
+        score = current_best$bic - result$bic,
         improvement = (current_best$rss - result$rss) / current_best$rss,
         n_obs_lower = n_obs_lower, n_obs_upper = n_obs_upper, fit_status = "ok",
         lower_min_m = lo_rng[1L], lower_max_m = lo_rng[2L], upper_min_m = up_rng[1L], upper_max_m = up_rng[2L],
@@ -1938,7 +1967,7 @@ suggest_breakpoints <- function(discharge_cms, stage_m, max_breaks = 2L,
     round_dt[candidate_stage == adopted_stage, selected := TRUE]
     all_round_results[[round_i]] <- round_dt
     selected_breaks <- sort(c(selected_breaks, adopted_stage))
-    current_best <- .fit_rss_aic(selected_breaks)
+    current_best <- .fit_rss_bic(selected_breaks)
   }
 
   all_candidates_dt <- rbindlist(all_round_results[!vapply(all_round_results, is.null, logical(1))])

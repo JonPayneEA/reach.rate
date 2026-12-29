@@ -15,8 +15,9 @@ weir_discharge_cipoletti(
 \arguments{
 \item{head_m}{Numeric vector. Head over the weir crest, m. Must be positive.}
 
-\item{crest_length_m}{Single positive number. Crest length, m (the
-longer, downstream edge of the trapezoidal notch).}
+\item{crest_length_m}{Single positive number. Crest length, m the
+horizontal bottom edge of the notch, which is its shortest width. Not
+the width at the water surface.}
 
 \item{u_cd}{Single non-negative number. Relative standard uncertainty
 in the discharge coefficient (e.g. \code{0.02} for 2\%). See Description.}

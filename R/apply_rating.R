@@ -4,7 +4,7 @@
 #               multi-limb rating equation table, flagging any stage
 #               values that fall outside every limb's gauged bounds.
 #               apply_rating_interval() propagates bootstrap coefficient
-#               uncertainty through to a discharge prediction interval.
+#               uncertainty through to an interval on the rated discharge.
 #               apply_rating_versioned() selects the correct rating
 #               version per timestamp for a rating that has shifted over
 #               time.
@@ -50,7 +50,7 @@
 #               expand_rating_table()'s input in the gap_check module).
 # Outputs:      stage_dt with a discharge column and an `extrapolated`
 #               logical column added (apply_rating()); a discharge
-#               prediction interval (apply_rating_interval()); or a
+#               interval on the rated discharge (apply_rating_interval()); or a
 #               discharge column plus which rating version was applied
 #               per row (apply_rating_versioned())
 # Dependencies: data.table, logger, S7
@@ -171,7 +171,7 @@ method(apply_rating, FlodeRating) <- function(fit, stage_dt, stage_col = "stage"
 #' @description
 #' Like [apply_rating()], but propagates per-limb bootstrap coefficient
 #' draws (from `rate_optimise(..., n_boot = )`, bridged through
-#' `rating_bootstrap()`) to a discharge *prediction interval* at each
+#' `rating_bootstrap()`) to an interval on the rated discharge at each
 #' stage, rather than a single point value. For each stage row, discharge
 #' is computed once per bootstrap draw using that draw's limb assignment
 #' and `C`/`a`/`n`, and the draws are summarised into a mean, median, and
@@ -181,7 +181,9 @@ method(apply_rating, FlodeRating) <- function(fit, stage_dt, stage_col = "stage"
 #' posterior; treat the interval as indicative of gauging-driven
 #' coefficient uncertainty, not a complete uncertainty budget (it doesn't
 #' include stage measurement error, or uncertainty in the equation form
-#' itself).
+#' itself). It is an interval on the curve, not a prediction interval: single
+#' gaugings scatter more widely, and more than 5% of them should fall outside
+#' a 95% interval.
 #'
 #' Limb bounds are assumed fixed across draws (only `C`/`a`/`n` vary),
 #' which matches how `rate_optimise(..., n_boot = )` bootstraps: it
@@ -196,7 +198,7 @@ method(apply_rating, FlodeRating) <- function(fit, stage_dt, stage_col = "stage"
 #'   `upper_stage_m` are accepted in place of `lower_level` and
 #'   `upper_level`.
 #' @param stage_col Character. Default `"stage"`.
-#' @param conf_level Numeric in (0, 1). Width of the prediction interval.
+#' @param conf_level Numeric in (0, 1). Width of the interval.
 #'   Default `0.95`.
 #'
 #' @return `stage_dt` as a data.table with columns added: `discharge_mean`,
@@ -253,7 +255,8 @@ apply_rating_interval <- function(stage_dt, rating_boot_dt, stage_col = "stage",
   extrapolated <- limb_idx_raw == 0L | limb_idx_raw == (n_limbs + 1L)
   limb_idx <- pmin(pmax(limb_idx_raw, 1L), n_limbs)
   out_dt[, .limb := bounds_dt$limb[limb_idx]]
-  out_dt[, extrapolated := extrapolated]
+  # set(), because inside [ ] a column already called extrapolated would win.
+  set(out_dt, j = "extrapolated", value = extrapolated)
 
   joined_dt <- merge(
     out_dt[, .(.row_id, .limb, .stage_value = get(stage_col))],

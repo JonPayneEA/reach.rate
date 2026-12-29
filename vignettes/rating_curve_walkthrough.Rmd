@@ -108,9 +108,9 @@ rating_plot(fit_single)
 
 Guessing breakpoints by eye is one option; `suggest_breakpoints()` is a
 less subjective one. It fits a two-limb model at every candidate stage,
-scores each by AIC against the current best (so it charges for the extra
+scores each by BIC against the current best (so it charges for the extra
 parameters, not just rewards a lower RSS), and greedily keeps whichever
-clears both the AIC test and a minimum RSS improvement.
+clears both the BIC test and a minimum RSS improvement.
 
 ```{r suggest-breaks}
 candidates_dt <- suggest_breakpoints(discharge_cms, stage_m, max_breaks = 2L)

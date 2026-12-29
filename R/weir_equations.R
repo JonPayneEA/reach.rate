@@ -87,6 +87,13 @@
 #' this formula to \eqn{P < 1}\,m; `weir_height_m >= 1` is accepted but
 #' warns, since the coefficient is unvalidated outside that range.
 #'
+#' **Check against your copy of ISO 1438 before relying on low heads.** The
+#' Rehbock equation is often given with 0.0012 m added to the head,
+#' \eqn{H_e = H + 0.0012}, and this function uses the measured head alone.
+#' The correction would raise the discharge by about 6\% at 0.03 m of head,
+#' 2\% at 0.1 m and under 1\% above 0.2 m. The limit on \eqn{P} has not been
+#' checked against the standard either.
+#'
 #' Uncertainty is propagated by GUM (JCGM 100:2008) quadrature combination
 #' of `u_cd` (the discharge coefficient's own relative standard
 #' uncertainty) and `u_head_m` (the head measurement's absolute standard
@@ -268,8 +275,9 @@ weir_discharge_vnotch <- function(head_m, notch_angle_deg, u_cd, u_head_m, cover
 #' components).
 #'
 #' @inheritParams weir_discharge_rectangular
-#' @param crest_length_m Single positive number. Crest length, m (the
-#'   longer, downstream edge of the trapezoidal notch).
+#' @param crest_length_m Single positive number. Crest length, m the
+#'   horizontal bottom edge of the notch, which is its shortest width. Not
+#'   the width at the water surface.
 #'
 #' @return As [weir_discharge_rectangular()].
 #'
@@ -308,13 +316,14 @@ weir_discharge_cipoletti <- function(head_m, crest_length_m, u_cd, u_head_m, cov
 #' The general free-flow discharge equation for a standard Parshall
 #' flume with throat width between 1 and 8 feet (0.3048-2.4384 m):
 #'
-#' \deqn{Q = 2.340 \, W^{1.026} \, H_a^{1.522}}
+#' \deqn{Q_{cfs} = 4 \, W_{ft} \, H_{a,ft}^{1.522 \, W_{ft}^{0.026}}}
 #'
-#' (SI form; \eqn{W} is throat width, \eqn{H_a} is the upstream head
-#' gauged at the standard measuring station. Derived here from the
-#' equation's published US customary form,
-#' \eqn{Q_{cfs} = 4 \, W_{ft}^{1.026} H_{a,ft}^{1.522}}, by direct unit
-#' conversion.) `throat_width_m` outside 0.3048-2.4384 m warns, since
+#' where \eqn{W} is throat width and \eqn{H_a} is the upstream head gauged at
+#' the standard measuring station. The power on head grows with the throat
+#' width, from 1.522 at 1 ft to 1.606 at 8 ft, so the equation is worked out
+#' in feet, as published, and the discharge converted to m3/s. (For a 1 ft
+#' throat the USBR also gives \eqn{3.95 H_a^{1.55}}, which is within about 5\%
+#' of this from 0.06 m of head up.) `throat_width_m` outside 0.3048-2.4384 m warns, since
 #' this general approximation is only confirmed within that range --
 #' smaller and larger standard sizes have their own individually
 #' tabulated `C`/`n` coefficients (USBR *Water Measurement Manual*, ch.
@@ -328,7 +337,7 @@ weir_discharge_cipoletti <- function(head_m, crest_length_m, u_cd, u_head_m, cov
 #' correction is not implemented.
 #'
 #' Uncertainty follows the same GUM quadrature as the other structures
-#' (head exponent `1.522`). A 2021 Monte Carlo study (Ferreira et al.)
+#' (with that power on head). A 2021 Monte Carlo study (Ferreira et al.)
 #' found roughly \eqn{\pm 2\%} for well-built laboratory flumes, rising to
 #' \eqn{\pm 3\text{-}5\%} for realistic field installations -- context for
 #' `u_cd`'s scale, not a default; both `u_cd` and `u_head_m` are required.
@@ -389,7 +398,9 @@ flume_discharge_parshall <- function(head_m, throat_width_m, u_cd, u_head_m,
     }
   }
 
-  discharge <- 2.340 * throat_width_m^1.026 * head_m^1.522
-  u_c_rel <- .gum_combine(u_cd, 1.522, u_head_m, head_m)
+  throat_ft <- throat_width_m / 0.3048
+  head_power <- 1.522 * throat_ft^0.026
+  discharge <- 4 * throat_ft * (head_m / 0.3048)^head_power * 0.3048^3
+  u_c_rel <- .gum_combine(u_cd, head_power, u_head_m, head_m)
   .gum_output(head_m, discharge, u_c_rel, coverage_k)
 }

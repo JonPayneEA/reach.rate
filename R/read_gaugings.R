@@ -59,7 +59,10 @@ NULL
 #' @param stage,discharge Character. Columns holding stage (m) and
 #'   discharge (cumecs).
 #' @param date_format A [strptime()] format for the date column (or the
-#'   date-time column), or `NULL` (default) to detect it.
+#'   date-time column), or `NULL` (default) to detect it. A two-digit year is
+#'   read as the latest one that is not in the future, so 55 is 1955. A value
+#'   that does not suit the format, such as a two-digit year under `%Y` or a
+#'   PM time under `%H`, is noted as not read.
 #' @param tz Time zone label for `observation_time`. Default `"UTC"`. The
 #'   clock time in the file is used as it stands: 12:00 in the file is
 #'   12:00 in `tz`, with no daylight-saving adjustment, so it is only as
@@ -176,7 +179,7 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
         detected <- .detect_format(present_txt, .datetime_formats)
         date_format <- detected$format
       }
-      lt <- strptime(present_txt, date_format, tz = "UTC")
+      lt <- .parse_datetime(present_txt, date_format)
       parsed_date <- as.Date(lt)
       clock <- lt$hour * 3600 + lt$min * 60 + lt$sec
       date_label <- date_format
@@ -192,7 +195,7 @@ read_gaugings <- function(x, station_id = "Station number", station_name = "Stat
         detected <- .detect_format(date_txt, .date_formats)
         date_format <- detected$format
       }
-      parsed_date <- as.Date(strptime(date_txt, date_format, tz = "UTC"))
+      parsed_date <- as.Date(.parse_datetime(date_txt, date_format))
       date_label <- date_format
     }
     clock <- .parse_clock(time_txt)

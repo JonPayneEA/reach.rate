@@ -84,8 +84,8 @@ limb there instead.
 
 \strong{\link{FlodeSegmentedRating} method.} Discharge comes from the joint
 segmented formula. Stage at or below the zero-flow stage \code{bp1} gives zero
-discharge, which falls out of the formula itself. Only stage above the
-highest gauged stage is flagged \code{extrapolated = TRUE}. A
+discharge, which falls out of the formula itself. Stage below the
+lowest gauging or above the highest is flagged \code{extrapolated = TRUE}. A
 \link{FlodeSegmentedRatingTable} gives the same discharge as the fit it came
 from.
 }

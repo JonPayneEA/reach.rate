@@ -53,7 +53,7 @@ test_that("weir_discharge_cipoletti matches its USBR US-customary form after uni
 test_that("flume_discharge_parshall matches its general US-customary form after unit conversion", {
   H_m <- 0.3; W_m <- 0.3048
   H_ft <- H_m / 0.3048; W_ft <- W_m / 0.3048
-  q_cfs <- 4 * W_ft^1.026 * H_ft^1.522
+  q_cfs <- 4 * W_ft * H_ft^(1.522 * W_ft^0.026)
   q_expected_cms <- q_cfs * 0.0283168
 
   out <- flume_discharge_parshall(head_m = H_m, throat_width_m = W_m, u_cd = 0.03, u_head_m = 0.005)

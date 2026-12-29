@@ -150,7 +150,7 @@ read_operational_ratings <- function(x, rating_id = "ID", station_id = "FFFSLocI
   parse_dates <- function(txt, fmt) {
     if (all(is.na(txt))) return(list(value = as.POSIXct(rep(NA_real_, length(txt)), origin = "1970-01-01", tz = "UTC"), format = NA_character_, failed = rep(FALSE, length(txt)), ambiguous = FALSE))
     detected <- if (is.null(fmt)) .detect_format(txt, .datetime_formats) else list(format = fmt, ambiguous = FALSE)
-    value <- as.POSIXct(strptime(txt, detected$format, tz = "UTC"))
+    value <- as.POSIXct(.parse_datetime(txt, detected$format))
     list(value = value, format = detected$format, failed = !is.na(txt) & is.na(value), ambiguous = isTRUE(detected$ambiguous))
   }
   start_p <- parse_dates(text_col("start_date"), date_format)

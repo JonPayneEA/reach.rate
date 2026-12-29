@@ -1,3 +1,40 @@
+# reach.rate 0.8.0
+
+Fixes from a review of the whole package. Three of them change ratings or flows you may already have.
+
+**Worth running again**
+
+* **`suggest_breakpoints()`, and so `fit_rating(limbs = "suggest")`, now scores breaks on percentage
+  error.** It scored them in m3/s, so the few highest gaugings decided. On made-up ratings with 8%
+  scatter it missed a real break at 0.9 m every time, and split ratings that had a single control. It
+  also charges more for each extra limb (BIC, not AIC) and counts the breakpoint itself. `objective`
+  chooses the scale; `fit_rating()` passes on its own.
+* **`flume_discharge_parshall()` had the wrong power on head for throats wider than 1 ft.** The power
+  grows with the throat width. Flows were too high: by 4% to 14% at 4 ft, and 6% to 21% at 8 ft, most
+  at low heads. A 1 ft flume is unchanged.
+* **`rate_optimise_constrained(objective = "relative")` now refits every limb on percentage error.**
+  Only the anchor limb was.
+
+**Other fixes**
+
+* `flag_influential_gaugings()` and `plot_rating_leverage()` measure influence on the scale the rating
+  was fitted on, with its age weights. On a percentage-error fit they used to pick out the highest
+  gaugings whatever their effect.
+* A limb refitted by `rate_optimise_constrained()` no longer keeps error figures or bootstrap
+  quantiles from before the refit.
+* `read_gaugings()` and `read_operational_ratings()` read afternoon times written with PM, and
+  two-digit years, as written. A two-digit year is the latest one that is not in the future. A value
+  that does not suit the column's format is noted as not read.
+* A segmented rating is flagged `extrapolated` below the lowest gauging as well as above the highest.
+* `rating_uncertainty(seed = )` leaves your own random numbers as they were.
+* `apply_rating_interval()` works out `extrapolated` even if the table already had that column. Its help
+  now says it is an interval on the curve, and not on a single gauging.
+* Age weighting says so when a gauging has no date.
+* The help for `weir_discharge_cipoletti()` names the right edge for `crest_length_m`: the bottom one,
+  which is the shortest.
+* The help for `weir_discharge_rectangular()` says that a small head correction, 0.0012 m, is left out
+  and should be checked against ISO 1438. The equation has not changed.
+
 # reach.rate 0.7.0
 
 * **`apply_rating_inverse()` takes a segmented rating**, so you can go from flow back to level. An

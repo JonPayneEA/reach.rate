@@ -256,7 +256,7 @@ method(apply_rating, FlodeSegmentedRatingTable) <- function(fit, stage_dt, stage
   out_dt <- copy(as.data.table(stage_dt))
   stage <- out_dt[[stage_col]]
   set(out_dt, j = out_col, value = .segmented_flow(.segmented_parts(fit), stage))
-  set(out_dt, j = "extrapolated", value = stage > fit@gauged_upper_m)
+  set(out_dt, j = "extrapolated", value = stage < fit@gauged_lower_m | stage > fit@gauged_upper_m)
   set(out_dt, j = "support", value = .support_class(fit, stage))
   out_dt[]
 }
@@ -286,7 +286,8 @@ method(apply_rating, FlodeSegmentedRatingTable) <- function(fit, stage_dt, stage
     ))
   }
 
-  extrapolated <- discharge > .segmented_flow(parts, parts$upper)
+  extrapolated <- discharge < .segmented_flow(parts, parts$lower) |
+    discharge > .segmented_flow(parts, parts$upper)
   extrapolated[is.na(discharge) | non_positive] <- NA
   set(out_dt, j = out_col, value = stage)
   set(out_dt, j = "extrapolated", value = extrapolated)

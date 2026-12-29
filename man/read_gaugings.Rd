@@ -43,7 +43,10 @@ column holding date and time together, such as \verb{2020-03-04 12:30:00}.
 When given, \code{date} and \code{time} are not used.}
 
 \item{date_format}{A \code{\link[=strptime]{strptime()}} format for the date column (or the
-date-time column), or \code{NULL} (default) to detect it.}
+date-time column), or \code{NULL} (default) to detect it. A two-digit year is
+read as the latest one that is not in the future, so 55 is 1955. A value
+that does not suit the format, such as a two-digit year under \verb{\%Y} or a
+PM time under \verb{\%H}, is noted as not read.}
 
 \item{tz}{Time zone label for \code{observation_time}. Default \code{"UTC"}. The
 clock time in the file is used as it stands: 12:00 in the file is

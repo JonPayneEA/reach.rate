@@ -44,7 +44,7 @@ NULL
 
 # Where an adopted breakpoint came from. A breakpoint is a modelling decision,
 # and what it rests on differs a great deal: a surveyed change of control is
-# not the same kind of reason as a better AIC.
+# not the same kind of reason as a better BIC.
 .breakpoint_origins <- c("field_evidence", "cross_section", "structure_geometry", "user_judgement",
                          "statistical_candidate", "existing_rating", "other")
 
@@ -99,7 +99,7 @@ breakpoint_origins <- function() .breakpoint_origins
 #'   to review. Breakpoints you give in `controls` are recorded with the
 #'   origin you state in `breakpoint_origin` (`"user_judgement"` if you do
 #'   not), so a reviewer can tell a surveyed change of control from a
-#'   better AIC. See [breakpoint_origins()].
+#'   better BIC. See [breakpoint_origins()].
 #' * **The relative objective.** Gauging error is typically proportional to
 #'   the reading, so the fit minimises error in log discharge. Use
 #'   `objective = "absolute"` for [rate_optimise()]'s own default. See
@@ -251,7 +251,7 @@ fit_rating <- function(evidence, controls = NULL, breakpoint_origin = "user_judg
                    fn, min(h), max(h)), call. = FALSE)
     }
   } else if (limbs == "suggest") {
-    candidates <- suggest_breakpoints(q, h)
+    candidates <- suggest_breakpoints(q, h, objective = objective)
     stages <- sort(candidates[preferred == TRUE]$candidate_stage)
     source <- if (length(stages)) "statistical_candidate" else "none"
     origin <- rep("statistical_candidate", length(stages))
