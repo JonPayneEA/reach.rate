@@ -263,7 +263,7 @@ review_rating <- function(settings, report = TRUE) {
   say("  rating: %s", follow_up$verdict)
 
   # The candidate rating: fitted from the gaugings at the breakpoints of the rating in force (as
-  # many as the gaugings span), so the two compare limb by limb; assessed, exported and written
+  # many as the gaugings span), so the two compare limb by limb, and made to join there; assessed, exported and written
   # up for review in candidate_rating/; and, with stage, the flow it gives, for the rain module
   # to work the balance out again on. It is evidence for the team who own the rating, not a
   # replacement.
@@ -312,6 +312,7 @@ review_rating <- function(settings, report = TRUE) {
         fit_rating(gaugings,
                    controls = if (length(breaks)) breaks,
                    breakpoint_origin = "existing_rating",
+                   model = "joined",
                    n_boot = 0L,
                    seed = 1,
                    quiet = TRUE),

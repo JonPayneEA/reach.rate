@@ -9,7 +9,7 @@ fit_rating(
   controls = NULL,
   breakpoint_origin = "user_judgement",
   limbs = c("one", "suggest"),
-  model = c("independent", "segmented"),
+  model = c("independent", "joined", "segmented"),
   objective = c("relative", "absolute"),
   age_halflife = NULL,
   age_min_weight = 0.1,
@@ -43,7 +43,11 @@ breakpoints with \code{\link[=suggest_breakpoints]{suggest_breakpoints()}} and u
 marked as advisory. Not allowed together with \code{controls}.}
 
 \item{model}{\code{"independent"} (default) fits each limb separately with
-\code{\link[=rate_optimise]{rate_optimise()}}. \code{"segmented"} fits one joint equation with
+\code{\link[=rate_optimise]{rate_optimise()}}, so neighbouring limbs may leave a small step where they
+meet. \code{"joined"} makes them meet: the limb with the most gaugings is
+fitted first and the others are fitted to join it, with
+\code{\link[=rate_optimise_constrained]{rate_optimise_constrained()}}, and no exponent may fall below 1, so that
+flow never rises more slowly as the river gets higher. \code{"segmented"} fits one joint equation with
 \code{\link[=rate_optimise_segmented]{rate_optimise_segmented()}}.}
 
 \item{objective}{\code{"relative"} (default) or \code{"absolute"}.}
@@ -60,7 +64,8 @@ discharges (\code{protect_quantile}) keep their full weight however old they
 are. Needs \code{age_halflife}. The threshold is recorded in the provenance.}
 
 \item{n_boot}{Number of bootstrap refits per limb for coefficient
-uncertainty. Default 0. Only for \code{model = "independent"}.}
+uncertainty. Default 0. Only for \code{model = "independent"}: for a joined
+fit, use \code{\link[=rating_uncertainty]{rating_uncertainty()}}.}
 
 \item{seed}{Integer or \code{NULL}. Used for the bootstrap, and recorded so a
 fit can be repeated.}

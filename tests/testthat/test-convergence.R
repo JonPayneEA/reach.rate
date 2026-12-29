@@ -227,7 +227,10 @@ test_that("an amended limb clears the columns that described the fit it came fro
   expect_true(all(is.na(aligned@limbs$bound_hits)))
   expect_true(all(is.na(aligned@limbs$condition_number)))
   constrained <- suppressWarnings(rate_optimise_constrained(d$q, d$h, control = 1.5))
-  expect_true(all(is.na(constrained@limbs$converged[constrained@limbs$aligned %in% TRUE])))
+  # A refit records its own convergence and bounds, and nothing else of the first fit's.
+  again <- constrained@limbs[constrained@limbs$aligned %in% TRUE]
+  expect_true(all(again$converged & again$bound_hits == ""))
+  expect_true(all(is.na(again$condition_number)))
 })
 
 # ---- the optimiser's control ----------------------------------------------------------

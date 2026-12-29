@@ -146,7 +146,10 @@ test_that("bounds_respected fails when a fitted exponent is outside its bounds, 
   limbs <- data.table::copy(bad@limbs); limbs[, n := 3]
   bad@limbs <- limbs
   expect_equal(status(bad, "bounds_respected"), "fail")
-  amended <- suppressWarnings(rate_optimise_constrained(d$q, d$h, control = 1.5))
+  # Limbs fitted to join are still as fitted; limbs moved afterwards are not.
+  joined <- rate_optimise_constrained(d$q, d$h, control = 1.5)
+  expect_equal(status(joined, "bounds_respected"), "pass")
+  amended <- align_limb_equations(rate_optimise(d$q, d$h, control = 1.5))
   expect_equal(status(amended, "bounds_respected"), "not_assessed")
   expect_equal(status(tbl(), "bounds_respected"), NA_character_[0])  # tables have no such check
 })

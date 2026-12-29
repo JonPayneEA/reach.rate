@@ -62,7 +62,8 @@ theoretical range implied by known channel-control hydraulics
 (roughly 1.5 for a rectangular control, 2.5 for triangular/V-notch).
 The top of a rating is usually the least-gauged part of the record,
 so this lets known geometry keep the fit realistic there without
-more data. Set \code{lower == upper} to fix \code{n} outright. \code{NULL}
+more data. Set \code{lower == upper} to fix \code{n} outright, or \code{upper} to
+\code{Inf} for a lower bound alone. \code{NULL}
 (default) keeps today's effectively unconstrained \code{n > 0}. Not a
 default constraint -- most callers don't know their channel-control
 type, and an unconstrained fit remains the default behaviour.}

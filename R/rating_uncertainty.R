@@ -36,11 +36,11 @@ NULL
                                 protect_above = st$protect_above, protect_quantile = st$protect_quantile,
                                 protect_width = st$protect_width)
       } else {
-        rate_optimise(g$discharge_cms, g$stage_m, gauging_datetime = obs, control = control,
-                      multi_start = st$multi_start, n_bounds = st$n_bounds, objective = objective,
-                      age_halflife = st$age_halflife, age_min_weight = st$age_min_weight,
-                      reference_datetime = st$reference, protect_above = st$protect_above,
-                      protect_quantile = st$protect_quantile, protect_width = st$protect_width)
+        .refit_limbs(g$discharge_cms, g$stage_m, st, control, gauging_datetime = obs,
+                     multi_start = st$multi_start, n_bounds = st$n_bounds, objective = objective,
+                     age_halflife = st$age_halflife, age_min_weight = st$age_min_weight,
+                     reference_datetime = st$reference, protect_above = st$protect_above,
+                     protect_quantile = st$protect_quantile, protect_width = st$protect_width)
       }
     ),
     error = function(e) conditionMessage(e)
@@ -89,7 +89,7 @@ NULL
 #' `design/E2_separated_uncertainty.md`.
 #'
 #' @param rating A [FlodeRating] or [FlodeSegmentedRating] fitted from
-#'   evidence. A [FlodeRatingTable] holds no evidence to resample and is
+#'   evidence. Limbs fitted to join are joined in every refit too. A [FlodeRatingTable] holds no evidence to resample and is
 #'   refused.
 #' @param stage Stages to report at, metres. Default: 50 stages over the
 #'   gauged range.
@@ -130,7 +130,7 @@ rating_uncertainty <- function(rating, stage = NULL, n_draws = 500, gauging_unce
   if (!(S7_inherits(rating, FlodeRating) || S7_inherits(rating, FlodeSegmentedRating))) {
     stop(fn, ": rating must be a FlodeRating or FlodeSegmentedRating, not ", class(rating)[1L], call. = FALSE)
   }
-  if (!identical(rating@fit_origin, "independently_fitted")) {
+  if (!.as_fitted(rating)) {
     stop(sprintf(paste0("%s: this rating has been changed since it was fitted (origin: %s), so it cannot ",
                         "be refitted faithfully. Assess the original fit, before it was amended."),
                  fn, rating@fit_origin), call. = FALSE)

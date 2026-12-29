@@ -289,7 +289,7 @@ NULL
 
   g <- x@gaugings
   prov_bounds <- x@provenance$n_bounds
-  if (identical(x@fit_origin, "independently_fitted") && "limb" %in% names(g) && nrow(g) > 0L &&
+  if (.as_fitted(x) && "limb" %in% names(g) && nrow(g) > 0L &&
       all(c("C", "a", "n", "limb") %in% names(limbs))) {
     min_stage <- g[, .(m = min(stage_m)), by = limb]
     m <- min_stage$m[match(limbs$limb, min_stage$limb)]
