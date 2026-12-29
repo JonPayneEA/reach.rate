@@ -94,15 +94,15 @@ out <- export_rating(fit, assessment, path = folder)
 out$files[, c("file", "bytes")]
 #>                     file bytes
 #>                   <char> <num>
-#> 1:            rating.rds 12196
-#> 2:        assessment.rds  6931
+#> 1:            rating.rds 12197
+#> 2:        assessment.rds  6930
 #> 3:             limbs.csv   100
 #> 4:      coefficients.csv   220
 #> 5:          evidence.csv  1531
 #> 6:           history.csv    89
 #> 7:           support.csv   460
-#> 8: assessment_checks.csv  6516
-#> 9:            README.txt  1549
+#> 8: assessment_checks.csv  6517
+#> 9:            README.txt  1550
 
 # Read it back: the rating is the same object.
 back <- import_rating(folder)

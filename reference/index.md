@@ -38,6 +38,11 @@ applied, not as true: compare_gaugings_to_rating() does that.
 - [`autoplot(`*`<flode_record_check>`*`)`](https://jonpayneea.github.io/reach.rate/reference/autoplot.flode_record_check.md)
   [`plot(`*`<flode_record_check>`*`)`](https://jonpayneea.github.io/reach.rate/reference/autoplot.flode_record_check.md)
   : Plot a flow record check
+- [`compare_rated_flow()`](https://jonpayneea.github.io/reach.rate/reference/compare_rated_flow.md)
+  : Compare rated flow and level with those recorded
+- [`autoplot(`*`<flode_rated_comparison>`*`)`](https://jonpayneea.github.io/reach.rate/reference/autoplot.flode_rated_comparison.md)
+  [`plot(`*`<flode_rated_comparison>`*`)`](https://jonpayneea.github.io/reach.rate/reference/autoplot.flode_rated_comparison.md)
+  : Plot rated flow or level against that recorded
 
 ## Reviewing a station’s rating
 

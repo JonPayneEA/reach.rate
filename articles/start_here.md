@@ -303,7 +303,7 @@ out <- withCallingHandlers(
   }
 )
 #> Warning: apply_rating(): 1 of 2 stage value(s) lie beyond the gauged range (0.301 to 2.876 m; stages 2.5 to 3.6 m) and are extrapolated. They are flagged 'extrapolation' in the support column. This rating has no operational limits: state the range it may be used over, and why, with set_operational_limits(x, lower, upper, basis).
-#> INFO [2026-12-29 09:09:52] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 10:34:12] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
 out
 #>    stage discharge extrapolated                support
 #>    <num>     <num>       <lgcl>                 <char>
@@ -322,7 +322,7 @@ say why:
 
 limited <- set_operational_limits(fit, 0.25, 3.6, basis = "control confirmed by survey to 3.6 m")
 apply_rating(limited, c(2.5, 3.6))
-#> INFO [2026-12-29 09:09:52] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 10:34:12] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
 #>    stage discharge extrapolated                support
 #>    <num>     <num>       <lgcl>                 <char>
 #> 1:   2.5  13.59745        FALSE interpolation_observed
@@ -367,15 +367,15 @@ out <- export_rating(fit, assessment, path = folder)
 out$files[, .(file, bytes)]
 #>                     file bytes
 #>                   <char> <num>
-#> 1:            rating.rds 14010
-#> 2:        assessment.rds  7188
+#> 1:            rating.rds 14011
+#> 2:        assessment.rds  7187
 #> 3:             limbs.csv   106
 #> 4:      coefficients.csv   218
 #> 5:          evidence.csv  7505
 #> 6:           history.csv    89
 #> 7:           support.csv   472
-#> 8: assessment_checks.csv  6782
-#> 9:            README.txt  1549
+#> 8: assessment_checks.csv  6783
+#> 9:            README.txt  1550
 ```
 
 The `.csv` files are the same content as plain tables, for a reviewer

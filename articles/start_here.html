@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -360,7 +360,7 @@ a warning:</p>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: apply_rating(): 1 of 2 stage value(s) lie beyond the gauged range (0.301 to 2.876 m; stages 2.5 to 3.6 m) and are extrapolated. They are flagged 'extrapolation' in the support column. This rating has no operational limits: state the range it may be used over, and why, with set_operational_limits(x, lower, upper, basis).</span></span>
-<span><span class="co">#&gt; INFO [2026-12-29 09:09:52] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.</span></span>
+<span><span class="co">#&gt; INFO [2026-12-29 10:34:12] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.</span></span>
 <span><span class="va">out</span></span>
 <span><span class="co">#&gt;    stage discharge extrapolated                support</span></span>
 <span><span class="co">#&gt;    &lt;num&gt;     &lt;num&gt;       &lt;lgcl&gt;                 &lt;char&gt;</span></span>
@@ -375,7 +375,7 @@ and say why:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">limited</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_operational_limits.html">set_operational_limits</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fl">0.25</span>, <span class="fl">3.6</span>, basis <span class="op">=</span> <span class="st">"control confirmed by survey to 3.6 m"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/apply_rating.html">apply_rating</a></span><span class="op">(</span><span class="va">limited</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">3.6</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-29 09:09:52] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.</span></span>
+<span><span class="co">#&gt; INFO [2026-12-29 10:34:12] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.</span></span>
 <span><span class="co">#&gt;    stage discharge extrapolated                support</span></span>
 <span><span class="co">#&gt;    &lt;num&gt;     &lt;num&gt;       &lt;lgcl&gt;                 &lt;char&gt;</span></span>
 <span><span class="co">#&gt; 1:   2.5  13.59745        FALSE interpolation_observed</span></span>
@@ -414,15 +414,15 @@ folder:</p>
 <span><span class="va">out</span><span class="op">$</span><span class="va">files</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">file</span>, <span class="va">bytes</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                     file bytes</span></span>
 <span><span class="co">#&gt;                   &lt;char&gt; &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:            rating.rds 14010</span></span>
-<span><span class="co">#&gt; 2:        assessment.rds  7188</span></span>
+<span><span class="co">#&gt; 1:            rating.rds 14011</span></span>
+<span><span class="co">#&gt; 2:        assessment.rds  7187</span></span>
 <span><span class="co">#&gt; 3:             limbs.csv   106</span></span>
 <span><span class="co">#&gt; 4:      coefficients.csv   218</span></span>
 <span><span class="co">#&gt; 5:          evidence.csv  7505</span></span>
 <span><span class="co">#&gt; 6:           history.csv    89</span></span>
 <span><span class="co">#&gt; 7:           support.csv   472</span></span>
-<span><span class="co">#&gt; 8: assessment_checks.csv  6782</span></span>
-<span><span class="co">#&gt; 9:            README.txt  1549</span></span></code></pre></div>
+<span><span class="co">#&gt; 8: assessment_checks.csv  6783</span></span>
+<span><span class="co">#&gt; 9:            README.txt  1550</span></span></code></pre></div>
 <p>The <code>.csv</code> files are the same content as plain tables, for
 a reviewer with a spreadsheet and no R. The <code>.rds</code> files are
 the record. <code>manifest.csv</code> lists every file with a checksum,
