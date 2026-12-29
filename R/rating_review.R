@@ -417,14 +417,14 @@ review_rating <- function(settings, report = TRUE) {
   # HOW TO READ candidate_band.png: inst/notes/rating_review_plots.R
   if (!is.null(band_curve)) png_of("candidate_band.png", function() {
     b <- band_curve[order(band_curve$stage_m), ]
-    b$lower_cms <- pmax(b$lower_cms, 1e-4)
-    pos <- function(x) x[is.finite(x) & x > 0]
+    b$lower_cms <- pmax(b$lower_cms, 0)
     graphics::par(mfrow = c(1, 2))
     reach.viz::flood_par(mar = c(3.8, 4.4, 5, 1))
-    reach.viz::flood_plot(range(pos(c(b$median_cms, b$upper_cms, b$in_force_cms,
-                                      gaugings$discharge_cms))) * c(0.7, 1),
-                          range(b$stage_m, gaugings$stage_m), type = "n", log = "x", grid = "xy",
-                          xlab = "Flow (m\u00b3/s, log scale)", ylab = "Stage (m)")
+    # Plain axes, so the rating has the shape people know: steep, then flattening.
+    reach.viz::flood_plot(range(0, b$median_cms, b$upper_cms, b$in_force_cms,
+                                gaugings$discharge_cms, finite = TRUE),
+                          range(b$stage_m, gaugings$stage_m), type = "n", grid = "xy",
+                          xlab = "Flow (m\u00b3/s)", ylab = "Stage (m)")
     graphics::polygon(c(b$lower_cms, rev(b$upper_cms)),
                       c(b$stage_m, rev(b$stage_m)),
                       col = .tint("rating", 0.25),

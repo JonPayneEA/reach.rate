@@ -30,6 +30,8 @@ Fixes from a review of the whole package. Three of them change ratings or flows 
 * `apply_rating_interval()` works out `extrapolated` even if the table already had that column. Its help
   now says it is an interval on the curve, and not on a single gauging.
 * Age weighting says so when a gauging has no date.
+* The rating review draws the candidate rating on plain axes, not with flow on a log scale, which bent
+  the curve the wrong way.
 * The help for `weir_discharge_cipoletti()` names the right edge for `crest_length_m`: the bottom one,
   which is the shortest.
 * The help for `weir_discharge_rectangular()` says that a small head correction, 0.0012 m, is left out
