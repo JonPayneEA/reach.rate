@@ -89,10 +89,10 @@ rate_optimise(
   control, 2.5 for triangular/V-notch). The top of a rating is usually
   the least-gauged part of the record, so this lets known geometry keep
   the fit realistic there without more data. Set `lower == upper` to fix
-  `n` outright. `NULL` (default) keeps today's effectively unconstrained
-  `n > 0`. Not a default constraint – most callers don't know their
-  channel-control type, and an unconstrained fit remains the default
-  behaviour.
+  `n` outright, or `upper` to `Inf` for a lower bound alone. `NULL`
+  (default) keeps today's effectively unconstrained `n > 0`. Not a
+  default constraint – most callers don't know their channel-control
+  type, and an unconstrained fit remains the default behaviour.
 
 - objective:
 

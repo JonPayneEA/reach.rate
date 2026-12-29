@@ -58,7 +58,7 @@ fit_rating(
   controls = NULL,
   breakpoint_origin = "user_judgement",
   limbs = c("one", "suggest"),
-  model = c("independent", "segmented"),
+  model = c("independent", "joined", "segmented"),
   objective = c("relative", "absolute"),
   age_halflife = NULL,
   age_min_weight = 0.1,
@@ -109,8 +109,13 @@ fit_rating(
 - model:
 
   `"independent"` (default) fits each limb separately with
-  [`rate_optimise()`](https://jonpayneea.github.io/reach.rate/reference/rate_optimise.md).
-  `"segmented"` fits one joint equation with
+  [`rate_optimise()`](https://jonpayneea.github.io/reach.rate/reference/rate_optimise.md),
+  so neighbouring limbs may leave a small step where they meet.
+  `"joined"` makes them meet: the limb with the most gaugings is fitted
+  first and the others are fitted to join it, with
+  [`rate_optimise_constrained()`](https://jonpayneea.github.io/reach.rate/reference/rate_optimise_constrained.md),
+  and no exponent may fall below 1, so that flow never rises more slowly
+  as the river gets higher. `"segmented"` fits one joint equation with
   [`rate_optimise_segmented()`](https://jonpayneea.github.io/reach.rate/reference/rate_optimise_segmented.md).
 
 - objective:
@@ -137,7 +142,8 @@ fit_rating(
 - n_boot:
 
   Number of bootstrap refits per limb for coefficient uncertainty.
-  Default 0. Only for `model = "independent"`.
+  Default 0. Only for `model = "independent"`: for a joined fit, use
+  [`rating_uncertainty()`](https://jonpayneea.github.io/reach.rate/reference/rating_uncertainty.md).
 
 - seed:
 
@@ -213,7 +219,7 @@ apply_rating(fit, c(0.8, 1.5, 2.5))
 # To apply it more widely, state the range and why.
 wider <- set_operational_limits(fit, 0.2, 3.5, basis = "channel control confirmed to 3.5 m")
 apply_rating(wider, c(0.3, 3.4))
-#> INFO [2026-12-29 08:39:26] apply_rating(): 2 of 2 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 09:08:42] apply_rating(): 2 of 2 stage value(s) fell outside the rating and were extrapolated.
 #>    stage  discharge extrapolated       support
 #>    <num>      <num>       <lgcl>        <char>
 #> 1:   0.3  0.4536877         TRUE extrapolation

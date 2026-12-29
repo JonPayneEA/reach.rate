@@ -88,7 +88,7 @@ reproduced and checked."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -182,7 +182,7 @@ reproduced and checked.</p>
 <span>  controls <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  breakpoint_origin <span class="op">=</span> <span class="st">"user_judgement"</span>,</span>
 <span>  limbs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"one"</span>, <span class="st">"suggest"</span><span class="op">)</span>,</span>
-<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"independent"</span>, <span class="st">"segmented"</span><span class="op">)</span>,</span>
+<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"independent"</span>, <span class="st">"joined"</span>, <span class="st">"segmented"</span><span class="op">)</span>,</span>
 <span>  objective <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"relative"</span>, <span class="st">"absolute"</span><span class="op">)</span>,</span>
 <span>  age_halflife <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  age_min_weight <span class="op">=</span> <span class="fl">0.1</span>,</span>
@@ -229,7 +229,11 @@ marked as advisory. Not allowed together with <code>controls</code>.</p></dd>
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p><code>"independent"</code> (default) fits each limb separately with
-<code><a href="rate_optimise.html">rate_optimise()</a></code>. <code>"segmented"</code> fits one joint equation with
+<code><a href="rate_optimise.html">rate_optimise()</a></code>, so neighbouring limbs may leave a small step where they
+meet. <code>"joined"</code> makes them meet: the limb with the most gaugings is
+fitted first and the others are fitted to join it, with
+<code><a href="rate_optimise_constrained.html">rate_optimise_constrained()</a></code>, and no exponent may fall below 1, so that
+flow never rises more slowly as the river gets higher. <code>"segmented"</code> fits one joint equation with
 <code><a href="rate_optimise_segmented.html">rate_optimise_segmented()</a></code>.</p></dd>
 
 
@@ -254,7 +258,8 @@ are. Needs <code>age_halflife</code>. The threshold is recorded in the provenanc
 
 <dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
 <dd><p>Number of bootstrap refits per limb for coefficient
-uncertainty. Default 0. Only for <code>model = "independent"</code>.</p></dd>
+uncertainty. Default 0. Only for <code>model = "independent"</code>: for a joined
+fit, use <code><a href="rating_uncertainty.html">rating_uncertainty()</a></code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -323,7 +328,7 @@ seed, exclusions, breakpoint origin and operational limits (read it with
 <span class="r-in"><span><span class="co"># To apply it more widely, state the range and why.</span></span></span>
 <span class="r-in"><span><span class="va">wider</span> <span class="op">&lt;-</span> <span class="fu"><a href="set_operational_limits.html">set_operational_limits</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fl">0.2</span>, <span class="fl">3.5</span>, basis <span class="op">=</span> <span class="st">"channel control confirmed to 3.5 m"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="apply_rating.html">apply_rating</a></span><span class="op">(</span><span class="va">wider</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">3.4</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> INFO [2026-12-29 08:39:26] apply_rating(): 2 of 2 stage value(s) fell outside the rating and were extrapolated.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> INFO [2026-12-29 09:08:42] apply_rating(): 2 of 2 stage value(s) fell outside the rating and were extrapolated.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    stage  discharge extrapolated       support</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;num&gt;      &lt;num&gt;       &lt;lgcl&gt;        &lt;char&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:   0.3  0.4536877         TRUE extrapolation</span>

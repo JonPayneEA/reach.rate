@@ -65,7 +65,8 @@ rating_uncertainty(
   [FlodeRating](https://jonpayneea.github.io/reach.rate/reference/FlodeRating.md)
   or
   [FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
-  fitted from evidence. A
+  fitted from evidence. Limbs fitted to join are joined in every refit
+  too. A
   [FlodeRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeRatingTable.md)
   holds no evidence to resample and is refused.
 

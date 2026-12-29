@@ -28,7 +28,7 @@ rate_optimise_segmented() for that)."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,8 @@ theoretical range implied by known channel-control hydraulics
 (roughly 1.5 for a rectangular control, 2.5 for triangular/V-notch).
 The top of a rating is usually the least-gauged part of the record,
 so this lets known geometry keep the fit realistic there without
-more data. Set <code>lower == upper</code> to fix <code>n</code> outright. <code>NULL</code>
+more data. Set <code>lower == upper</code> to fix <code>n</code> outright, or <code>upper</code> to
+<code>Inf</code> for a lower bound alone. <code>NULL</code>
 (default) keeps today's effectively unconstrained <code>n &gt; 0</code>. Not a
 default constraint – most callers don't know their channel-control
 type, and an unconstrained fit remains the default behaviour.</p></dd>
