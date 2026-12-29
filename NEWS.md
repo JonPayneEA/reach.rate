@@ -1,3 +1,10 @@
+# reach.rate 0.10.0
+
+* `compare_rated_flow()` puts a station's level through a rating and sets the flow against the flow
+  recorded, and the level each recorded flow implies against the level recorded. It matches the two by
+  time, so a gap in one does not shift it. `autoplot()` draws either, with the difference below and
+  lines for QMED or warning levels.
+
 # reach.rate 0.9.0
 
 * **The candidate rating's limbs now join.** `review_rating()` fitted each limb on its own, so the curve
