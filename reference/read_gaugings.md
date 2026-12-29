@@ -80,7 +80,10 @@ read_gaugings(
 
   A [`strptime()`](https://rdrr.io/r/base/strptime.html) format for the
   date column (or the date-time column), or `NULL` (default) to detect
-  it.
+  it. A two-digit year is read as the latest one that is not in the
+  future, so 55 is 1955. A value that does not suit the format, such as
+  a two-digit year under `%Y` or a PM time under `%H`, is noted as not
+  read.
 
 - tz:
 

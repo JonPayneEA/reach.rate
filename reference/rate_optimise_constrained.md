@@ -57,13 +57,12 @@ rate_optimise_constrained(
   needs no special handling here since it's simply stored on
   `@gaugings`, not used by either function's fitting itself. It also
   includes `objective`, which applies to the initial fit (and so to
-  `anchor_limb`, which is never refit) – the constrained refit this
-  function performs for every other limb uses its own reparameterised,
-  absolute-residual-only formula regardless of `objective`. `n_boot` is
-  accepted but the resulting bootstrap draws describe the
-  *unconstrained* fit and are dropped with a warning rather than
-  presented alongside updated point estimates; `fit_starts` is dropped
-  silently for the same reason. `n_starts_attempted`/
+  `anchor_limb`, which is never refit) and to the constrained refit of
+  every other limb: with `"relative"`, the refit minimises error in log
+  discharge too. `n_boot` is accepted but the resulting bootstrap draws
+  describe the *unconstrained* fit and are dropped with a warning rather
+  than presented alongside updated point estimates; `fit_starts` is
+  dropped silently for the same reason. `n_starts_attempted`/
   `n_starts_converged`/`selected_start_id` are set to `NA` and
   `near_bound`/`rmse_pct`/`C_se_asymp`/`a_se_asymp`/`n_se_asymp` are
   recomputed for any limb this function actually refits (the latter

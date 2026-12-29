@@ -12,6 +12,12 @@ the weir's height above the channel bed. ISO 1438 restricts this formula
 to \\P \< 1\\\\m; `weir_height_m >= 1` is accepted but warns, since the
 coefficient is unvalidated outside that range.
 
+**Check against your copy of ISO 1438 before relying on low heads.** The
+Rehbock equation is often given with 0.0012 m added to the head, \\H_e =
+H + 0.0012\\, and this function uses the measured head alone. The
+correction would raise the discharge by about 6\\ 2\\ checked against
+the standard either.
+
 Uncertainty is propagated by GUM (JCGM 100:2008) quadrature combination
 of `u_cd` (the discharge coefficient's own relative standard
 uncertainty) and `u_head_m` (the head measurement's absolute standard

@@ -42,7 +42,7 @@ the limb's own gaugings while continuity holds automatically."><script type="mod
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,9 +143,8 @@ this includes <code>gauging_datetime</code>, which needs no special handling
 here since it's simply stored on <code>@gaugings</code>, not used by either
 function's fitting itself. It also includes <code>objective</code>, which
 applies to the initial fit (and so to <code>anchor_limb</code>, which is never
-refit) – the constrained refit this function performs for every
-other limb uses its own reparameterised, absolute-residual-only
-formula regardless of <code>objective</code>.
+refit) and to the constrained refit of every other limb: with
+<code>"relative"</code>, the refit minimises error in log discharge too.
 <code>n_boot</code> is accepted but the resulting bootstrap draws describe the
 <em>unconstrained</em> fit and are dropped with a warning rather than
 presented alongside updated point estimates; <code>fit_starts</code> is

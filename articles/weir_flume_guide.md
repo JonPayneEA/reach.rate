@@ -89,6 +89,11 @@ ISO 1438 restricts this to \\P \< 1\\\mathrm{m}\\; `weir_height_m >= 1`
 still runs, but warns, since \\C_d\\’s fit is unvalidated past that
 point.
 
+The equation is often given with 0.0012 m added to the head, which this
+function leaves out. That would raise the discharge by about 6% at 0.03
+m of head and 2% at 0.1 m, so check your copy of ISO 1438 before relying
+on low heads.
+
 ``` r
 
 weir_discharge_rectangular(
@@ -156,7 +161,8 @@ weir-height correction:
 
 \\Q = 1.859\\ L\\ H^{3/2}\\
 
-(SI form, derived here from the USBR *Water Measurement Manual*’s
+(\\L\\ is the horizontal bottom edge of the notch, its shortest width.
+SI form, derived here from the USBR *Water Measurement Manual*’s
 published US customary form, \\Q\_{\mathrm{cfs}} = 3.367\\
 L\_{\mathrm{ft}} H\_{\mathrm{ft}}^{3/2}\\, by direct unit conversion –
 shown as a comment in `R/weir_equations.R` alongside the SI constant, so
@@ -196,14 +202,15 @@ the usual reason to choose one for a station with a mobile bed.
 implements the general free-flow equation for standard 1-8 ft
 (0.3048-2.4384 m) throat widths:
 
-\\Q = 2.340\\ W^{1.026}\\ H_a^{1.522}\\
+\\Q\_{\mathrm{cfs}} = 4\\ W\_{\mathrm{ft}}\\ H\_{a,\mathrm{ft}}^{1.522\\
+W\_{\mathrm{ft}}^{0.026}}\\
 
-(again SI-derived from the published US customary form,
-\\Q\_{\mathrm{cfs}} = 4\\ W\_{\mathrm{ft}}^{1.026}
-H\_{a,\mathrm{ft}}^{1.522}\\). Standard sizes outside that throat-width
-range use their own individually tabulated coefficients (USBR ch. 8 §10;
-ISO 9826), not reproduced here – `throat_width_m` outside the range
-warns rather than silently applying an unconfirmed extrapolation.
+The power on head grows with the throat width, from 1.522 at 1 ft to
+1.606 at 8 ft, so the function works in feet, as published, and converts
+the discharge to m³/s. Standard sizes outside that throat-width range
+use their own individually tabulated coefficients (USBR ch. 8 §10; ISO
+9826), not reproduced here – `throat_width_m` outside the range warns
+rather than silently applying an unconfirmed extrapolation.
 
 ``` r
 
@@ -211,11 +218,11 @@ flume_discharge_parshall(
   head_m = c(0.15, 0.3, 0.45), throat_width_m = 0.3048,
   u_cd = 0.03, u_head_m = 0.005
 )
-#>    head_m discharge    u_c_rel      U_rel discharge_lower discharge_upper
-#>     <num>     <num>      <num>      <num>           <num>           <num>
-#> 1:   0.15 0.0385324 0.05893955 0.11787911      0.03399024      0.04307457
-#> 2:   0.30 0.1106608 0.03928699 0.07857398      0.10196573      0.11935585
-#> 3:   0.45 0.2051184 0.03443814 0.06887629      0.19099062      0.21924621
+#>    head_m  discharge    u_c_rel      U_rel discharge_lower discharge_upper
+#>     <num>      <num>      <num>      <num>           <num>           <num>
+#> 1:   0.15 0.03849861 0.05893955 0.11787911      0.03396042      0.04303679
+#> 2:   0.30 0.11056372 0.03928699 0.07857398      0.10187629      0.11925116
+#> 3:   0.45 0.20493850 0.03443814 0.06887629      0.19082310      0.21905390
 #>    coverage_k
 #>         <num>
 #> 1:          2

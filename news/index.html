@@ -16,7 +16,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,32 @@
       <small>Source: <a href="https://github.com/JonPayneEA/reach.rate/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="reachrate-080">reach.rate 0.8.0<a class="anchor" aria-label="anchor" href="#reachrate-080"></a></h2>
+<p>Fixes from a review of the whole package. Three of them change ratings or flows you may already have.</p>
+<p><strong>Worth running again</strong></p>
+<ul><li>
+<strong><code><a href="../reference/suggest_breakpoints.html">suggest_breakpoints()</a></code>, and so <code>fit_rating(limbs = "suggest")</code>, now scores breaks on percentage error.</strong> It scored them in m3/s, so the few highest gaugings decided. On made-up ratings with 8% scatter it missed a real break at 0.9 m every time, and split ratings that had a single control. It also charges more for each extra limb (BIC, not AIC) and counts the breakpoint itself. <code>objective</code> chooses the scale; <code><a href="../reference/fit_rating.html">fit_rating()</a></code> passes on its own.</li>
+<li>
+<strong><code><a href="../reference/flume_discharge_parshall.html">flume_discharge_parshall()</a></code> had the wrong power on head for throats wider than 1 ft.</strong> The power grows with the throat width. Flows were too high: by 4% to 14% at 4 ft, and 6% to 21% at 8 ft, most at low heads. A 1 ft flume is unchanged.</li>
+<li>
+<strong><code>rate_optimise_constrained(objective = "relative")</code> now refits every limb on percentage error.</strong> Only the anchor limb was.</li>
+</ul><p><strong>Other fixes</strong></p>
+<ul><li>
+<code><a href="../reference/flag_influential_gaugings.html">flag_influential_gaugings()</a></code> and <code><a href="../reference/plot_rating_leverage.html">plot_rating_leverage()</a></code> measure influence on the scale the rating was fitted on, with its age weights. On a percentage-error fit they used to pick out the highest gaugings whatever their effect.</li>
+<li>A limb refitted by <code><a href="../reference/rate_optimise_constrained.html">rate_optimise_constrained()</a></code> no longer keeps error figures or bootstrap quantiles from before the refit.</li>
+<li>
+<code><a href="../reference/read_gaugings.html">read_gaugings()</a></code> and <code><a href="../reference/read_operational_ratings.html">read_operational_ratings()</a></code> read afternoon times written with PM, and two-digit years, as written. A two-digit year is the latest one that is not in the future. A value that does not suit the column’s format is noted as not read.</li>
+<li>A segmented rating is flagged <code>extrapolated</code> below the lowest gauging as well as above the highest.</li>
+<li>
+<code>rating_uncertainty(seed = )</code> leaves your own random numbers as they were.</li>
+<li>
+<code><a href="../reference/apply_rating_interval.html">apply_rating_interval()</a></code> works out <code>extrapolated</code> even if the table already had that column. Its help now says it is an interval on the curve, and not on a single gauging.</li>
+<li>Age weighting says so when a gauging has no date.</li>
+<li>The rating review draws the candidate rating on plain axes, not with flow on a log scale, which bent the curve the wrong way.</li>
+<li>The help for <code><a href="../reference/weir_discharge_cipoletti.html">weir_discharge_cipoletti()</a></code> names the right edge for <code>crest_length_m</code>: the bottom one, which is the shortest.</li>
+<li>The help for <code><a href="../reference/weir_discharge_rectangular.html">weir_discharge_rectangular()</a></code> says that a small head correction, 0.0012 m, is left out and should be checked against ISO 1438. The equation has not changed.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="reachrate-070">reach.rate 0.7.0<a class="anchor" aria-label="anchor" href="#reachrate-070"></a></h2>
 <ul><li>

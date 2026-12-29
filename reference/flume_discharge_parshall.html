@@ -7,12 +7,13 @@
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Atkinson_Hyperlegible-0.5.0/font.css" rel="stylesheet"><link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Discharge through a standard Parshall flume (free flow) — flume_discharge_parshall"><meta name="description" content="The general free-flow discharge equation for a standard Parshall
 flume with throat width between 1 and 8 feet (0.3048-2.4384 m):
-$$Q = 2.340 \, W^{1.026} \, H_a^{1.522}$$
-(SI form; \(W\) is throat width, \(H_a\) is the upstream head
-gauged at the standard measuring station. Derived here from the
-equation's published US customary form,
-\(Q_{cfs} = 4 \, W_{ft}^{1.026} H_{a,ft}^{1.522}\), by direct unit
-conversion.) throat_width_m outside 0.3048-2.4384 m warns, since
+$$Q_{cfs} = 4 \, W_{ft} \, H_{a,ft}^{1.522 \, W_{ft}^{0.026}}$$
+where \(W\) is throat width and \(H_a\) is the upstream head gauged at
+the standard measuring station. The power on head grows with the throat
+width, from 1.522 at 1 ft to 1.606 at 8 ft, so the equation is worked out
+in feet, as published, and the discharge converted to m3/s. (For a 1 ft
+throat the USBR also gives \(3.95 H_a^{1.55}\), which is within about 5\
+of this from 0.06 m of head up.) throat_width_m outside 0.3048-2.4384 m warns, since
 this general approximation is only confirmed within that range –
 smaller and larger standard sizes have their own individually
 tabulated C/n coefficients (USBR Water Measurement Manual, ch.
@@ -24,17 +25,18 @@ checks the standard submergence limit for this throat-width range
 uncorrected free-flow equation to submerged conditions – submerged-flow
 correction is not implemented.
 Uncertainty follows the same GUM quadrature as the other structures
-(head exponent 1.522). A 2021 Monte Carlo study (Ferreira et al.)
+(with that power on head). A 2021 Monte Carlo study (Ferreira et al.)
 found roughly \(\pm 2\%\) for well-built laboratory flumes, rising to
 \(\pm 3\text{-}5\%\) for realistic field installations – context for
 u_cd's scale, not a default; both u_cd and u_head_m are required."><meta property="og:description" content="The general free-flow discharge equation for a standard Parshall
 flume with throat width between 1 and 8 feet (0.3048-2.4384 m):
-$$Q = 2.340 \, W^{1.026} \, H_a^{1.522}$$
-(SI form; \(W\) is throat width, \(H_a\) is the upstream head
-gauged at the standard measuring station. Derived here from the
-equation's published US customary form,
-\(Q_{cfs} = 4 \, W_{ft}^{1.026} H_{a,ft}^{1.522}\), by direct unit
-conversion.) throat_width_m outside 0.3048-2.4384 m warns, since
+$$Q_{cfs} = 4 \, W_{ft} \, H_{a,ft}^{1.522 \, W_{ft}^{0.026}}$$
+where \(W\) is throat width and \(H_a\) is the upstream head gauged at
+the standard measuring station. The power on head grows with the throat
+width, from 1.522 at 1 ft to 1.606 at 8 ft, so the equation is worked out
+in feet, as published, and the discharge converted to m3/s. (For a 1 ft
+throat the USBR also gives \(3.95 H_a^{1.55}\), which is within about 5\
+of this from 0.06 m of head up.) throat_width_m outside 0.3048-2.4384 m warns, since
 this general approximation is only confirmed within that range –
 smaller and larger standard sizes have their own individually
 tabulated C/n coefficients (USBR Water Measurement Manual, ch.
@@ -46,7 +48,7 @@ checks the standard submergence limit for this throat-width range
 uncorrected free-flow equation to submerged conditions – submerged-flow
 correction is not implemented.
 Uncertainty follows the same GUM quadrature as the other structures
-(head exponent 1.522). A 2021 Monte Carlo study (Ferreira et al.)
+(with that power on head). A 2021 Monte Carlo study (Ferreira et al.)
 found roughly \(\pm 2\%\) for well-built laboratory flumes, rising to
 \(\pm 3\text{-}5\%\) for realistic field installations – context for
 u_cd's scale, not a default; both u_cd and u_head_m are required."><script type="module">
@@ -60,7 +62,7 @@ u_cd's scale, not a default; both u_cd and u_head_m are required."><script type=
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,12 +115,13 @@ u_cd's scale, not a default; both u_cd and u_head_m are required."><script type=
     <div class="ref-description section level2">
     <p>The general free-flow discharge equation for a standard Parshall
 flume with throat width between 1 and 8 feet (0.3048-2.4384 m):</p>
-<p>$$Q = 2.340 \, W^{1.026} \, H_a^{1.522}$$</p>
-<p>(SI form; \(W\) is throat width, \(H_a\) is the upstream head
-gauged at the standard measuring station. Derived here from the
-equation's published US customary form,
-\(Q_{cfs} = 4 \, W_{ft}^{1.026} H_{a,ft}^{1.522}\), by direct unit
-conversion.) <code>throat_width_m</code> outside 0.3048-2.4384 m warns, since
+<p>$$Q_{cfs} = 4 \, W_{ft} \, H_{a,ft}^{1.522 \, W_{ft}^{0.026}}$$</p>
+<p>where \(W\) is throat width and \(H_a\) is the upstream head gauged at
+the standard measuring station. The power on head grows with the throat
+width, from 1.522 at 1 ft to 1.606 at 8 ft, so the equation is worked out
+in feet, as published, and the discharge converted to m3/s. (For a 1 ft
+throat the USBR also gives \(3.95 H_a^{1.55}\), which is within about 5\<!-- % -->
+of this from 0.06 m of head up.) <code>throat_width_m</code> outside 0.3048-2.4384 m warns, since
 this general approximation is only confirmed within that range –
 smaller and larger standard sizes have their own individually
 tabulated <code>C</code>/<code>n</code> coefficients (USBR <em>Water Measurement Manual</em>, ch.
@@ -130,7 +133,7 @@ checks the standard submergence limit for this throat-width range
 uncorrected free-flow equation to submerged conditions – submerged-flow
 correction is not implemented.</p>
 <p>Uncertainty follows the same GUM quadrature as the other structures
-(head exponent <code>1.522</code>). A 2021 Monte Carlo study (Ferreira et al.)
+(with that power on head). A 2021 Monte Carlo study (Ferreira et al.)
 found roughly \(\pm 2\%\) for well-built laboratory flumes, rising to
 \(\pm 3\text{-}5\%\) for realistic field installations – context for
 <code>u_cd</code>'s scale, not a default; both <code>u_cd</code> and <code>u_head_m</code> are required.</p>
@@ -205,11 +208,11 @@ flume discharge. JCGM 100:2008 (GUM).</p>
 <span class="r-in"><span>  head_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">0.3</span>, <span class="fl">0.45</span><span class="op">)</span>, throat_width_m <span class="op">=</span> <span class="fl">0.3048</span>,</span></span>
 <span class="r-in"><span>  u_cd <span class="op">=</span> <span class="fl">0.03</span>, u_head_m <span class="op">=</span> <span class="fl">0.005</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    head_m discharge    u_c_rel      U_rel discharge_lower discharge_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;num&gt;     &lt;num&gt;      &lt;num&gt;      &lt;num&gt;           &lt;num&gt;           &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:   0.15 0.0385324 0.05893955 0.11787911      0.03399024      0.04307457</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   0.30 0.1106608 0.03928699 0.07857398      0.10196573      0.11935585</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   0.45 0.2051184 0.03443814 0.06887629      0.19099062      0.21924621</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    head_m  discharge    u_c_rel      U_rel discharge_lower discharge_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;num&gt;      &lt;num&gt;      &lt;num&gt;      &lt;num&gt;           &lt;num&gt;           &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:   0.15 0.03849861 0.05893955 0.11787911      0.03396042      0.04303679</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   0.30 0.11056372 0.03928699 0.07857398      0.10187629      0.11925116</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   0.45 0.20493850 0.03443814 0.06887629      0.19082310      0.21905390</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    coverage_k</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;num&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:          2</span>

@@ -3,13 +3,15 @@
 The general free-flow discharge equation for a standard Parshall flume
 with throat width between 1 and 8 feet (0.3048-2.4384 m):
 
-\$\$Q = 2.340 \\ W^{1.026} \\ H_a^{1.522}\$\$
+\$\$Q\_{cfs} = 4 \\ W\_{ft} \\ H\_{a,ft}^{1.522 \\ W\_{ft}^{0.026}}\$\$
 
-(SI form; \\W\\ is throat width, \\H_a\\ is the upstream head gauged at
-the standard measuring station. Derived here from the equation's
-published US customary form, \\Q\_{cfs} = 4 \\ W\_{ft}^{1.026}
-H\_{a,ft}^{1.522}\\, by direct unit conversion.) `throat_width_m`
-outside 0.3048-2.4384 m warns, since this general approximation is only
+where \\W\\ is throat width and \\H_a\\ is the upstream head gauged at
+the standard measuring station. The power on head grows with the throat
+width, from 1.522 at 1 ft to 1.606 at 8 ft, so the equation is worked
+out in feet, as published, and the discharge converted to m3/s. (For a 1
+ft throat the USBR also gives \\3.95 H_a^{1.55}\\, which is within about
+5\\ of this from 0.06 m of head up.) `throat_width_m` outside
+0.3048-2.4384 m warns, since this general approximation is only
 confirmed within that range – smaller and larger standard sizes have
 their own individually tabulated `C`/`n` coefficients (USBR *Water
 Measurement Manual*, ch. 8, §10; ISO 9826) not reproduced here.
@@ -22,7 +24,7 @@ uncorrected free-flow equation to submerged conditions – submerged-flow
 correction is not implemented.
 
 Uncertainty follows the same GUM quadrature as the other structures
-(head exponent `1.522`). A 2021 Monte Carlo study (Ferreira et al.)
+(with that power on head). A 2021 Monte Carlo study (Ferreira et al.)
 found roughly \\\pm 2\\\\ for well-built laboratory flumes, rising to
 \\\pm 3\text{-}5\\\\ for realistic field installations – context for
 `u_cd`'s scale, not a default; both `u_cd` and `u_head_m` are required.
@@ -98,11 +100,11 @@ flume_discharge_parshall(
   head_m = c(0.15, 0.3, 0.45), throat_width_m = 0.3048,
   u_cd = 0.03, u_head_m = 0.005
 )
-#>    head_m discharge    u_c_rel      U_rel discharge_lower discharge_upper
-#>     <num>     <num>      <num>      <num>           <num>           <num>
-#> 1:   0.15 0.0385324 0.05893955 0.11787911      0.03399024      0.04307457
-#> 2:   0.30 0.1106608 0.03928699 0.07857398      0.10196573      0.11935585
-#> 3:   0.45 0.2051184 0.03443814 0.06887629      0.19099062      0.21924621
+#>    head_m  discharge    u_c_rel      U_rel discharge_lower discharge_upper
+#>     <num>      <num>      <num>      <num>           <num>           <num>
+#> 1:   0.15 0.03849861 0.05893955 0.11787911      0.03396042      0.04303679
+#> 2:   0.30 0.11056372 0.03928699 0.07857398      0.10187629      0.11925116
+#> 3:   0.45 0.20493850 0.03443814 0.06887629      0.19082310      0.21905390
 #>    coverage_k
 #>         <num>
 #> 1:          2

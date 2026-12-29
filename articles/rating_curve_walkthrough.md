@@ -112,40 +112,40 @@ stage](rating_curve_walkthrough_files/figure-html/single-curve-plot-1.png)
 Guessing breakpoints by eye is one option;
 [`suggest_breakpoints()`](https://jonpayneea.github.io/reach.rate/reference/suggest_breakpoints.md)
 is a less subjective one. It fits a two-limb model at every candidate
-stage, scores each by AIC against the current best (so it charges for
+stage, scores each by BIC against the current best (so it charges for
 the extra parameters, not just rewards a lower RSS), and greedily keeps
-whichever clears both the AIC test and a minimum RSS improvement.
+whichever clears both the BIC test and a minimum RSS improvement.
 
 ``` r
 
 candidates_dt <- suggest_breakpoints(discharge_cms, stage_m, max_breaks = 2L)
 candidates_dt[fit_status == "ok"]
-#>      candidate_stage     score improvement n_obs_lower n_obs_upper fit_status
-#>                <num>     <num>       <num>       <int>       <int>     <char>
-#>   1:           2.590 325.28529   0.9682826          84          12         ok
-#>   2:           2.560 255.09925   0.9341110          83          13         ok
-#>   3:           2.530 182.45334   0.8595713          82          14         ok
-#>   4:           2.500 145.96962   0.7946454          81          15         ok
-#>   5:           2.470 121.78476   0.7358112          80          16         ok
-#>  ---                                                                         
-#> 160:           1.250 -74.39940  -1.0390698          39          45         ok
-#> 161:           1.275 -75.69474  -1.0667697          40          44         ok
-#> 162:           1.300 -78.27991  -1.1231816          41          43         ok
-#> 163:           1.325 -81.93574  -1.2055949          42          42         ok
-#> 164:           1.930 -97.37556  -1.5904425          62          22         ok
+#>      candidate_stage      score improvement n_obs_lower n_obs_upper fit_status
+#>                <num>      <num>       <num>       <int>       <int>     <char>
+#>   1:           2.590  148.72438   0.8243731          84          12         ok
+#>   2:           2.560  133.53680   0.7942698          83          13         ok
+#>   3:           2.650   77.71391   0.6320106          85          11         ok
+#>   4:           2.530   52.83405   0.5231417          82          14         ok
+#>   5:           2.710   41.70004   0.4645012          86          10         ok
+#>  ---                                                                          
+#> 160:           1.225 -260.29046 -11.4432440          38          46         ok
+#> 161:           1.200 -270.11011 -12.7834117          37          47         ok
+#> 162:           1.175 -279.53818 -14.2057687          36          48         ok
+#> 163:           1.150 -287.65129 -15.5466956          35          49         ok
+#> 164:           1.125 -296.27668 -17.1022140          34          50         ok
 #>      lower_min_m lower_max_m upper_min_m upper_max_m failure_reason round
 #>            <num>       <num>       <num>       <num>         <char> <int>
 #>   1:         0.3       2.590       2.650        3.31           <NA>     1
 #>   2:         0.3       2.560       2.590        3.31           <NA>     1
-#>   3:         0.3       2.530       2.560        3.31           <NA>     1
-#>   4:         0.3       2.500       2.530        3.31           <NA>     1
-#>   5:         0.3       2.470       2.500        3.31           <NA>     1
+#>   3:         0.3       2.650       2.710        3.31           <NA>     1
+#>   4:         0.3       2.530       2.560        3.31           <NA>     1
+#>   5:         0.3       2.710       2.770        3.31           <NA>     1
 #>  ---                                                                     
-#> 160:         0.3       1.250       1.275        2.59           <NA>     2
-#> 161:         0.3       1.275       1.300        2.59           <NA>     2
-#> 162:         0.3       1.300       1.325        2.59           <NA>     2
-#> 163:         0.3       1.325       1.350        2.59           <NA>     2
-#> 164:         0.3       1.930       1.960        2.59           <NA>     2
+#> 160:         0.3       1.225       1.250        2.59           <NA>     2
+#> 161:         0.3       1.200       1.225        2.59           <NA>     2
+#> 162:         0.3       1.175       1.200        2.59           <NA>     2
+#> 163:         0.3       1.150       1.175        2.59           <NA>     2
+#> 164:         0.3       1.125       1.150        2.59           <NA>     2
 #>      selected  rank preferred
 #>        <lgcl> <int>    <lgcl>
 #>   1:     TRUE     8      TRUE
@@ -216,7 +216,7 @@ at the breakpoints.
 rating_table <- as_rating_table(fit_multi)
 rc_raw_dt <- expand_rating_table(rating_table, step = 0.01)
 gaps_dt <- detect_rc_gaps(rc_raw_dt)
-#> INFO [2026-12-28 14:59:40] Checked 2 junction(s): 2 gap(s) flagged.
+#> INFO [2026-12-29 08:40:14] Checked 2 junction(s): 2 gap(s) flagged.
 gaps_dt[, .(junction, stage_break, q_lower_end, q_upper_start, gap_abs, gap_rel, gap_flagged)]
 #>    junction stage_break q_lower_end q_upper_start   gap_abs   gap_rel
 #>       <int>       <num>       <num>         <num>     <num>     <num>
@@ -302,7 +302,7 @@ takes `aligned` directly too:
 
 rc_aligned_dt <- expand_rating_table(aligned, step = 0.01)
 gaps_after_dt <- detect_rc_gaps(rc_aligned_dt)
-#> INFO [2026-12-28 14:59:40] Checked 2 junction(s): 1 gap(s) flagged.
+#> INFO [2026-12-29 08:40:14] Checked 2 junction(s): 1 gap(s) flagged.
 gaps_after_dt[, .(junction, gap_abs, gap_rel, gap_flagged)]
 #>    junction      gap_abs      gap_rel gap_flagged
 #>       <int>        <num>        <num>      <lgcl>
@@ -313,7 +313,7 @@ gaps_after_dt[, .(junction, gap_abs, gap_rel, gap_flagged)]
 ``` r
 
 plot_rc_gaps(rc_raw_dt, rc_aligned_dt)
-#> INFO [2026-12-28 14:59:40] Checked 2 junction(s): 2 gap(s) flagged.
+#> INFO [2026-12-29 08:40:14] Checked 2 junction(s): 2 gap(s) flagged.
 ```
 
 ![Before and after comparison of the rating curve at each junction,
@@ -399,7 +399,7 @@ is visible here rather than hidden.
 
 rc_final_dt <- expand_rating_table(aligned_equations, step = 0.01)
 detect_rc_gaps(rc_final_dt)[, .(junction, gap_abs, gap_rel, gap_flagged)]
-#> INFO [2026-12-28 14:59:40] Checked 2 junction(s): 0 gap(s) flagged.
+#> INFO [2026-12-29 08:40:15] Checked 2 junction(s): 0 gap(s) flagged.
 #>    junction gap_abs gap_rel gap_flagged
 #>       <int>   <num>   <num>      <lgcl>
 #> 1:        1       0       0       FALSE

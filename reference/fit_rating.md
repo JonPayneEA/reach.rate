@@ -23,7 +23,7 @@ What it decides for you, and where to change it:
   are candidates for a person to review. Breakpoints you give in
   `controls` are recorded with the origin you state in
   `breakpoint_origin` (`"user_judgement"` if you do not), so a reviewer
-  can tell a surveyed change of control from a better AIC. See
+  can tell a surveyed change of control from a better BIC. See
   [`breakpoint_origins()`](https://jonpayneea.github.io/reach.rate/reference/breakpoint_origins.md).
 
 - **The relative objective.** Gauging error is typically proportional to
@@ -213,7 +213,7 @@ apply_rating(fit, c(0.8, 1.5, 2.5))
 # To apply it more widely, state the range and why.
 wider <- set_operational_limits(fit, 0.2, 3.5, basis = "channel control confirmed to 3.5 m")
 apply_rating(wider, c(0.3, 3.4))
-#> INFO [2026-12-28 14:58:54] apply_rating(): 2 of 2 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 08:39:26] apply_rating(): 2 of 2 stage value(s) fell outside the rating and were extrapolated.
 #>    stage  discharge extrapolated       support
 #>    <num>      <num>       <lgcl>        <char>
 #> 1:   0.3  0.4536877         TRUE extrapolation

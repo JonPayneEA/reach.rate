@@ -7,7 +7,7 @@
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Atkinson_Hyperlegible-0.5.0/font.css" rel="stylesheet"><link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Apply a rating with bootstrap uncertainty to a stage series — apply_rating_interval"><meta name="description" content="Like apply_rating(), but propagates per-limb bootstrap coefficient
 draws (from rate_optimise(..., n_boot = ), bridged through
-rating_bootstrap()) to a discharge prediction interval at each
+rating_bootstrap()) to an interval on the rated discharge at each
 stage, rather than a single point value. For each stage row, discharge
 is computed once per bootstrap draw using that draw's limb assignment
 and C/a/n, and the draws are summarised into a mean, median, and
@@ -17,13 +17,15 @@ conf_level. This is a bootstrap approximation, not a Bayesian
 posterior; treat the interval as indicative of gauging-driven
 coefficient uncertainty, not a complete uncertainty budget (it doesn't
 include stage measurement error, or uncertainty in the equation form
-itself).
+itself). It is an interval on the curve, not a prediction interval: single
+gaugings scatter more widely, and more than 5% of them should fall outside
+a 95% interval.
 Limb bounds are assumed fixed across draws (only C/a/n vary),
 which matches how rate_optimise(..., n_boot = ) bootstraps: it
 resamples gaugings and refits within each limb's fixed stage range,
 not the breakpoints themselves."><meta property="og:description" content="Like apply_rating(), but propagates per-limb bootstrap coefficient
 draws (from rate_optimise(..., n_boot = ), bridged through
-rating_bootstrap()) to a discharge prediction interval at each
+rating_bootstrap()) to an interval on the rated discharge at each
 stage, rather than a single point value. For each stage row, discharge
 is computed once per bootstrap draw using that draw's limb assignment
 and C/a/n, and the draws are summarised into a mean, median, and
@@ -33,7 +35,9 @@ conf_level. This is a bootstrap approximation, not a Bayesian
 posterior; treat the interval as indicative of gauging-driven
 coefficient uncertainty, not a complete uncertainty budget (it doesn't
 include stage measurement error, or uncertainty in the equation form
-itself).
+itself). It is an interval on the curve, not a prediction interval: single
+gaugings scatter more widely, and more than 5% of them should fall outside
+a 95% interval.
 Limb bounds are assumed fixed across draws (only C/a/n vary),
 which matches how rate_optimise(..., n_boot = ) bootstraps: it
 resamples gaugings and refits within each limb's fixed stage range,
@@ -48,7 +52,7 @@ not the breakpoints themselves."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +105,7 @@ not the breakpoints themselves."><script type="module">
     <div class="ref-description section level2">
     <p>Like <code><a href="apply_rating.html">apply_rating()</a></code>, but propagates per-limb bootstrap coefficient
 draws (from <code>rate_optimise(..., n_boot = )</code>, bridged through
-<code><a href="rating_bootstrap.html">rating_bootstrap()</a></code>) to a discharge <em>prediction interval</em> at each
+<code><a href="rating_bootstrap.html">rating_bootstrap()</a></code>) to an interval on the rated discharge at each
 stage, rather than a single point value. For each stage row, discharge
 is computed once per bootstrap draw using that draw's limb assignment
 and <code>C</code>/<code>a</code>/<code>n</code>, and the draws are summarised into a mean, median, and
@@ -111,7 +115,9 @@ geometric standard error – the same summary Hodson et al. (2024)'s
 posterior; treat the interval as indicative of gauging-driven
 coefficient uncertainty, not a complete uncertainty budget (it doesn't
 include stage measurement error, or uncertainty in the equation form
-itself).</p>
+itself). It is an interval on the curve, not a prediction interval: single
+gaugings scatter more widely, and more than 5% of them should fall outside
+a 95% interval.</p>
 <p>Limb bounds are assumed fixed across draws (only <code>C</code>/<code>a</code>/<code>n</code> vary),
 which matches how <code>rate_optimise(..., n_boot = )</code> bootstraps: it
 resamples gaugings and refits within each limb's fixed stage range,
@@ -150,7 +156,7 @@ not the breakpoints themselves.</p>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Numeric in (0, 1). Width of the prediction interval.
+<dd><p>Numeric in (0, 1). Width of the interval.
 Default <code>0.95</code>.</p></dd>
 
 </dl></div>
@@ -176,14 +182,14 @@ Default <code>0.95</code>.</p></dd>
 <span class="r-in"><span><span class="fu">apply_rating_interval</span><span class="op">(</span><span class="va">stage_dt</span>, <span class="va">rating_boot_dt</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    stage extrapolated discharge_mean discharge_median discharge_gse</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;num&gt;       &lt;lgcl&gt;          &lt;num&gt;            &lt;num&gt;         &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:   0.5        FALSE      0.9977304        0.9920807      1.036485</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   1.5        FALSE      5.7976011        5.8222950      1.032672</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   2.5        FALSE     13.1415543       13.2178299      1.034563</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:   0.5        FALSE      0.9960801         0.986516      1.035039</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   1.5        FALSE      5.7502205         5.730394      1.035700</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   2.5        FALSE     12.9943081        12.952950      1.038891</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    discharge_lower discharge_upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              &lt;num&gt;           &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:       0.9453077        1.070008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:       5.5474591        6.173260</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:      12.5194498       14.080100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:       0.9538835        1.071718</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:       5.4262572        6.135671</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:      12.1460748       13.869329</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

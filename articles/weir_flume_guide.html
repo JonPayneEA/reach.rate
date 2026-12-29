@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,6 +171,10 @@ H^{3/2}, \qquad C_d = 0.602 + 0.083\frac{H}{P}\]</span></p>
 1\,\mathrm{m}\)</span>; <code>weir_height_m &gt;= 1</code> still runs,
 but warns, since <span class="math inline">\(C_d\)</span>’s fit is
 unvalidated past that point.</p>
+<p>The equation is often given with 0.0012 m added to the head, which
+this function leaves out. That would raise the discharge by about 6% at
+0.03 m of head and 2% at 0.1 m, so check your copy of ISO 1438 before
+relying on low heads.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/weir_discharge_rectangular.html">weir_discharge_rectangular</a></span><span class="op">(</span></span>
 <span>  head_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span><span class="op">)</span>, width_m <span class="op">=</span> <span class="fl">1.5</span>, weir_height_m <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -233,8 +237,9 @@ widening sides compensates for the end-contraction losses a rectangular
 weir suffers, letting the whole structure use one fixed coefficient with
 no weir-height correction:</p>
 <p><span class="math display">\[Q = 1.859\, L\, H^{3/2}\]</span></p>
-<p>(SI form, derived here from the USBR <em>Water Measurement
-Manual</em>’s published US customary form, <span class="math inline">\(Q_{\mathrm{cfs}} = 3.367\, L_{\mathrm{ft}}
+<p>(<span class="math inline">\(L\)</span> is the horizontal bottom edge
+of the notch, its shortest width. SI form, derived here from the USBR
+<em>Water Measurement Manual</em>’s published US customary form, <span class="math inline">\(Q_{\mathrm{cfs}} = 3.367\, L_{\mathrm{ft}}
 H_{\mathrm{ft}}^{3/2}\)</span>, by direct unit conversion – shown as a
 comment in <code>R/weir_equations.R</code> alongside the SI constant, so
 the derivation is auditable rather than just asserted.) That simplicity
@@ -269,24 +274,25 @@ than any of the three plate weirs above – the usual reason to choose one
 for a station with a mobile bed. <code><a href="../reference/flume_discharge_parshall.html">flume_discharge_parshall()</a></code>
 implements the general free-flow equation for standard 1-8 ft
 (0.3048-2.4384 m) throat widths:</p>
-<p><span class="math display">\[Q = 2.340\, W^{1.026}\,
-H_a^{1.522}\]</span></p>
-<p>(again SI-derived from the published US customary form, <span class="math inline">\(Q_{\mathrm{cfs}}
-= 4\, W_{\mathrm{ft}}^{1.026} H_{a,\mathrm{ft}}^{1.522}\)</span>).
-Standard sizes outside that throat-width range use their own
-individually tabulated coefficients (USBR ch. 8 §10; ISO 9826), not
-reproduced here – <code>throat_width_m</code> outside the range warns
-rather than silently applying an unconfirmed extrapolation.</p>
+<p><span class="math display">\[Q_{\mathrm{cfs}} = 4\, W_{\mathrm{ft}}\,
+H_{a,\mathrm{ft}}^{1.522\, W_{\mathrm{ft}}^{0.026}}\]</span></p>
+<p>The power on head grows with the throat width, from 1.522 at 1 ft to
+1.606 at 8 ft, so the function works in feet, as published, and converts
+the discharge to m³/s. Standard sizes outside that throat-width range
+use their own individually tabulated coefficients (USBR ch. 8 §10; ISO
+9826), not reproduced here – <code>throat_width_m</code> outside the
+range warns rather than silently applying an unconfirmed
+extrapolation.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/flume_discharge_parshall.html">flume_discharge_parshall</a></span><span class="op">(</span></span>
 <span>  head_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">0.3</span>, <span class="fl">0.45</span><span class="op">)</span>, throat_width_m <span class="op">=</span> <span class="fl">0.3048</span>,</span>
 <span>  u_cd <span class="op">=</span> <span class="fl">0.03</span>, u_head_m <span class="op">=</span> <span class="fl">0.005</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt;    head_m discharge    u_c_rel      U_rel discharge_lower discharge_upper</span></span>
-<span><span class="co">#&gt;     &lt;num&gt;     &lt;num&gt;      &lt;num&gt;      &lt;num&gt;           &lt;num&gt;           &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:   0.15 0.0385324 0.05893955 0.11787911      0.03399024      0.04307457</span></span>
-<span><span class="co">#&gt; 2:   0.30 0.1106608 0.03928699 0.07857398      0.10196573      0.11935585</span></span>
-<span><span class="co">#&gt; 3:   0.45 0.2051184 0.03443814 0.06887629      0.19099062      0.21924621</span></span>
+<span><span class="co">#&gt;    head_m  discharge    u_c_rel      U_rel discharge_lower discharge_upper</span></span>
+<span><span class="co">#&gt;     &lt;num&gt;      &lt;num&gt;      &lt;num&gt;      &lt;num&gt;           &lt;num&gt;           &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:   0.15 0.03849861 0.05893955 0.11787911      0.03396042      0.04303679</span></span>
+<span><span class="co">#&gt; 2:   0.30 0.11056372 0.03928699 0.07857398      0.10187629      0.11925116</span></span>
+<span><span class="co">#&gt; 3:   0.45 0.20493850 0.03443814 0.06887629      0.19082310      0.21905390</span></span>
 <span><span class="co">#&gt;    coverage_k</span></span>
 <span><span class="co">#&gt;         &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:          2</span></span>

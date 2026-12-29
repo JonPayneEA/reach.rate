@@ -5,8 +5,8 @@ Like
 but propagates per-limb bootstrap coefficient draws (from
 `rate_optimise(..., n_boot = )`, bridged through
 [`rating_bootstrap()`](https://jonpayneea.github.io/reach.rate/reference/rating_bootstrap.md))
-to a discharge *prediction interval* at each stage, rather than a single
-point value. For each stage row, discharge is computed once per
+to an interval on the rated discharge at each stage, rather than a
+single point value. For each stage row, discharge is computed once per
 bootstrap draw using that draw's limb assignment and `C`/`a`/`n`, and
 the draws are summarised into a mean, median, and geometric standard
 error – the same summary Hodson et al. (2024)'s `ratingcurve` package
@@ -14,7 +14,9 @@ reports – plus a lower/upper interval at `conf_level`. This is a
 bootstrap approximation, not a Bayesian posterior; treat the interval as
 indicative of gauging-driven coefficient uncertainty, not a complete
 uncertainty budget (it doesn't include stage measurement error, or
-uncertainty in the equation form itself).
+uncertainty in the equation form itself). It is an interval on the
+curve, not a prediction interval: single gaugings scatter more widely,
+and more than 5% of them should fall outside a 95% interval.
 
 Limb bounds are assumed fixed across draws (only `C`/`a`/`n` vary),
 which matches how `rate_optimise(..., n_boot = )` bootstraps: it
@@ -53,7 +55,7 @@ apply_rating_interval(
 
 - conf_level:
 
-  Numeric in (0, 1). Width of the prediction interval. Default `0.95`.
+  Numeric in (0, 1). Width of the interval. Default `0.95`.
 
 ## Value
 
@@ -77,12 +79,12 @@ stage_dt <- data.table::data.table(stage = c(0.5, 1.5, 2.5))
 apply_rating_interval(stage_dt, rating_boot_dt)
 #>    stage extrapolated discharge_mean discharge_median discharge_gse
 #>    <num>       <lgcl>          <num>            <num>         <num>
-#> 1:   0.5        FALSE      0.9977304        0.9920807      1.036485
-#> 2:   1.5        FALSE      5.7976011        5.8222950      1.032672
-#> 3:   2.5        FALSE     13.1415543       13.2178299      1.034563
+#> 1:   0.5        FALSE      0.9960801         0.986516      1.035039
+#> 2:   1.5        FALSE      5.7502205         5.730394      1.035700
+#> 3:   2.5        FALSE     12.9943081        12.952950      1.038891
 #>    discharge_lower discharge_upper
 #>              <num>           <num>
-#> 1:       0.9453077        1.070008
-#> 2:       5.5474591        6.173260
-#> 3:      12.5194498       14.080100
+#> 1:       0.9538835        1.071718
+#> 2:       5.4262572        6.135671
+#> 3:      12.1460748       13.869329
 ```

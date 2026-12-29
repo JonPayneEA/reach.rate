@@ -21,6 +21,10 @@ measures how extreme a gauging's position is, independent of fit
 quality; Cook's distance combines that with its residual to estimate
 how much C/a/n would shift if that one gauging were dropped and
 the limb refit – without actually doing the refit.
+Both are measured on the scale the fit used. A fit with
+objective = &quot;relative&quot; is judged on percentage error, and age weights
+count where the fit had them, so the gaugings flagged are the ones that
+moved that fit. residual_cms is still in m3/s.
 A limb with n_obs &amp;lt;= 3 (fewer gaugings than free parameters) has no
 defined leverage – both columns are NA for its gaugings."><meta property="og:description" content="plot_rating_residuals() shows how far off each gauging ends up
 after fitting; this asks a different question – how much each
@@ -38,6 +42,10 @@ measures how extreme a gauging's position is, independent of fit
 quality; Cook's distance combines that with its residual to estimate
 how much C/a/n would shift if that one gauging were dropped and
 the limb refit – without actually doing the refit.
+Both are measured on the scale the fit used. A fit with
+objective = &quot;relative&quot; is judged on percentage error, and age weights
+count where the fit had them, so the gaugings flagged are the ones that
+moved that fit. residual_cms is still in m3/s.
 A limb with n_obs &amp;lt;= 3 (fewer gaugings than free parameters) has no
 defined leverage – both columns are NA for its gaugings."><script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
@@ -50,7 +58,7 @@ defined leverage – both columns are NA for its gaugings."><script type="module
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -117,6 +125,10 @@ measures how extreme a gauging's position is, independent of fit
 quality; Cook's distance combines that with its residual to estimate
 how much <code>C</code>/<code>a</code>/<code>n</code> would shift if that one gauging were dropped and
 the limb refit – without actually doing the refit.</p>
+<p>Both are measured on the scale the fit used. A fit with
+<code>objective = "relative"</code> is judged on percentage error, and age weights
+count where the fit had them, so the gaugings flagged are the ones that
+moved that fit. <code>residual_cms</code> is still in m3/s.</p>
 <p>A limb with <code>n_obs &lt;= 3</code> (fewer gaugings than free parameters) has no
 defined leverage – both columns are <code>NA</code> for its gaugings.</p>
     </div>

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -194,39 +194,39 @@ rather than a residual:</p>
 </h2>
 <p>Guessing breakpoints by eye is one option;
 <code><a href="../reference/suggest_breakpoints.html">suggest_breakpoints()</a></code> is a less subjective one. It fits a
-two-limb model at every candidate stage, scores each by AIC against the
+two-limb model at every candidate stage, scores each by BIC against the
 current best (so it charges for the extra parameters, not just rewards a
-lower RSS), and greedily keeps whichever clears both the AIC test and a
+lower RSS), and greedily keeps whichever clears both the BIC test and a
 minimum RSS improvement.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">candidates_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suggest_breakpoints.html">suggest_breakpoints</a></span><span class="op">(</span><span class="va">discharge_cms</span>, <span class="va">stage_m</span>, max_breaks <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
 <span><span class="va">candidates_dt</span><span class="op">[</span><span class="va">fit_status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      candidate_stage     score improvement n_obs_lower n_obs_upper fit_status</span></span>
-<span><span class="co">#&gt;                &lt;num&gt;     &lt;num&gt;       &lt;num&gt;       &lt;int&gt;       &lt;int&gt;     &lt;char&gt;</span></span>
-<span><span class="co">#&gt;   1:           2.590 325.28529   0.9682826          84          12         ok</span></span>
-<span><span class="co">#&gt;   2:           2.560 255.09925   0.9341110          83          13         ok</span></span>
-<span><span class="co">#&gt;   3:           2.530 182.45334   0.8595713          82          14         ok</span></span>
-<span><span class="co">#&gt;   4:           2.500 145.96962   0.7946454          81          15         ok</span></span>
-<span><span class="co">#&gt;   5:           2.470 121.78476   0.7358112          80          16         ok</span></span>
-<span><span class="co">#&gt;  ---                                                                         </span></span>
-<span><span class="co">#&gt; 160:           1.250 -74.39940  -1.0390698          39          45         ok</span></span>
-<span><span class="co">#&gt; 161:           1.275 -75.69474  -1.0667697          40          44         ok</span></span>
-<span><span class="co">#&gt; 162:           1.300 -78.27991  -1.1231816          41          43         ok</span></span>
-<span><span class="co">#&gt; 163:           1.325 -81.93574  -1.2055949          42          42         ok</span></span>
-<span><span class="co">#&gt; 164:           1.930 -97.37556  -1.5904425          62          22         ok</span></span>
+<span><span class="co">#&gt;      candidate_stage      score improvement n_obs_lower n_obs_upper fit_status</span></span>
+<span><span class="co">#&gt;                &lt;num&gt;      &lt;num&gt;       &lt;num&gt;       &lt;int&gt;       &lt;int&gt;     &lt;char&gt;</span></span>
+<span><span class="co">#&gt;   1:           2.590  148.72438   0.8243731          84          12         ok</span></span>
+<span><span class="co">#&gt;   2:           2.560  133.53680   0.7942698          83          13         ok</span></span>
+<span><span class="co">#&gt;   3:           2.650   77.71391   0.6320106          85          11         ok</span></span>
+<span><span class="co">#&gt;   4:           2.530   52.83405   0.5231417          82          14         ok</span></span>
+<span><span class="co">#&gt;   5:           2.710   41.70004   0.4645012          86          10         ok</span></span>
+<span><span class="co">#&gt;  ---                                                                          </span></span>
+<span><span class="co">#&gt; 160:           1.225 -260.29046 -11.4432440          38          46         ok</span></span>
+<span><span class="co">#&gt; 161:           1.200 -270.11011 -12.7834117          37          47         ok</span></span>
+<span><span class="co">#&gt; 162:           1.175 -279.53818 -14.2057687          36          48         ok</span></span>
+<span><span class="co">#&gt; 163:           1.150 -287.65129 -15.5466956          35          49         ok</span></span>
+<span><span class="co">#&gt; 164:           1.125 -296.27668 -17.1022140          34          50         ok</span></span>
 <span><span class="co">#&gt;      lower_min_m lower_max_m upper_min_m upper_max_m failure_reason round</span></span>
 <span><span class="co">#&gt;            &lt;num&gt;       &lt;num&gt;       &lt;num&gt;       &lt;num&gt;         &lt;char&gt; &lt;int&gt;</span></span>
 <span><span class="co">#&gt;   1:         0.3       2.590       2.650        3.31           &lt;NA&gt;     1</span></span>
 <span><span class="co">#&gt;   2:         0.3       2.560       2.590        3.31           &lt;NA&gt;     1</span></span>
-<span><span class="co">#&gt;   3:         0.3       2.530       2.560        3.31           &lt;NA&gt;     1</span></span>
-<span><span class="co">#&gt;   4:         0.3       2.500       2.530        3.31           &lt;NA&gt;     1</span></span>
-<span><span class="co">#&gt;   5:         0.3       2.470       2.500        3.31           &lt;NA&gt;     1</span></span>
+<span><span class="co">#&gt;   3:         0.3       2.650       2.710        3.31           &lt;NA&gt;     1</span></span>
+<span><span class="co">#&gt;   4:         0.3       2.530       2.560        3.31           &lt;NA&gt;     1</span></span>
+<span><span class="co">#&gt;   5:         0.3       2.710       2.770        3.31           &lt;NA&gt;     1</span></span>
 <span><span class="co">#&gt;  ---                                                                     </span></span>
-<span><span class="co">#&gt; 160:         0.3       1.250       1.275        2.59           &lt;NA&gt;     2</span></span>
-<span><span class="co">#&gt; 161:         0.3       1.275       1.300        2.59           &lt;NA&gt;     2</span></span>
-<span><span class="co">#&gt; 162:         0.3       1.300       1.325        2.59           &lt;NA&gt;     2</span></span>
-<span><span class="co">#&gt; 163:         0.3       1.325       1.350        2.59           &lt;NA&gt;     2</span></span>
-<span><span class="co">#&gt; 164:         0.3       1.930       1.960        2.59           &lt;NA&gt;     2</span></span>
+<span><span class="co">#&gt; 160:         0.3       1.225       1.250        2.59           &lt;NA&gt;     2</span></span>
+<span><span class="co">#&gt; 161:         0.3       1.200       1.225        2.59           &lt;NA&gt;     2</span></span>
+<span><span class="co">#&gt; 162:         0.3       1.175       1.200        2.59           &lt;NA&gt;     2</span></span>
+<span><span class="co">#&gt; 163:         0.3       1.150       1.175        2.59           &lt;NA&gt;     2</span></span>
+<span><span class="co">#&gt; 164:         0.3       1.125       1.150        2.59           &lt;NA&gt;     2</span></span>
 <span><span class="co">#&gt;      selected  rank preferred</span></span>
 <span><span class="co">#&gt;        &lt;lgcl&gt; &lt;int&gt;    &lt;lgcl&gt;</span></span>
 <span><span class="co">#&gt;   1:     TRUE     8      TRUE</span></span>
@@ -287,7 +287,7 @@ continuity at the breakpoints.</p>
 <code class="sourceCode R"><span><span class="va">rating_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_rating_table.html">as_rating_table</a></span><span class="op">(</span><span class="va">fit_multi</span><span class="op">)</span></span>
 <span><span class="va">rc_raw_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expand_rating_table.html">expand_rating_table</a></span><span class="op">(</span><span class="va">rating_table</span>, step <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="va">gaps_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/detect_rc_gaps.html">detect_rc_gaps</a></span><span class="op">(</span><span class="va">rc_raw_dt</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-28 14:59:40] Checked 2 junction(s): 2 gap(s) flagged.</span></span>
+<span><span class="co">#&gt; INFO [2026-12-29 08:40:14] Checked 2 junction(s): 2 gap(s) flagged.</span></span>
 <span><span class="va">gaps_dt</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">junction</span>, <span class="va">stage_break</span>, <span class="va">q_lower_end</span>, <span class="va">q_upper_start</span>, <span class="va">gap_abs</span>, <span class="va">gap_rel</span>, <span class="va">gap_flagged</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    junction stage_break q_lower_end q_upper_start   gap_abs   gap_rel</span></span>
 <span><span class="co">#&gt;       &lt;int&gt;       &lt;num&gt;       &lt;num&gt;         &lt;num&gt;     &lt;num&gt;     &lt;num&gt;</span></span>
@@ -362,7 +362,7 @@ directly too:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc_aligned_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expand_rating_table.html">expand_rating_table</a></span><span class="op">(</span><span class="va">aligned</span>, step <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="va">gaps_after_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/detect_rc_gaps.html">detect_rc_gaps</a></span><span class="op">(</span><span class="va">rc_aligned_dt</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-28 14:59:40] Checked 2 junction(s): 1 gap(s) flagged.</span></span>
+<span><span class="co">#&gt; INFO [2026-12-29 08:40:14] Checked 2 junction(s): 1 gap(s) flagged.</span></span>
 <span><span class="va">gaps_after_dt</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">junction</span>, <span class="va">gap_abs</span>, <span class="va">gap_rel</span>, <span class="va">gap_flagged</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    junction      gap_abs      gap_rel gap_flagged</span></span>
 <span><span class="co">#&gt;       &lt;int&gt;        &lt;num&gt;        &lt;num&gt;      &lt;lgcl&gt;</span></span>
@@ -370,7 +370,7 @@ directly too:</p>
 <span><span class="co">#&gt; 2:        2 1.580516e+01 1.082515e+00        TRUE</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_rc_gaps.html">plot_rc_gaps</a></span><span class="op">(</span><span class="va">rc_raw_dt</span>, <span class="va">rc_aligned_dt</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-28 14:59:40] Checked 2 junction(s): 2 gap(s) flagged.</span></span></code></pre></div>
+<span><span class="co">#&gt; INFO [2026-12-29 08:40:14] Checked 2 junction(s): 2 gap(s) flagged.</span></span></code></pre></div>
 <p><img src="rating_curve_walkthrough_files/figure-html/plot-gaps-1.png" class="r-plt" alt="Before and after comparison of the rating curve at each junction, showing the lower junction closed and the upper junction still open" width="672"></p>
 <p>Junction 1’s gap is gone (down to floating-point noise); junction 2’s
 108% jump is exactly where it was – correctly untouched, and exactly the
@@ -434,7 +434,7 @@ within-limb fit – and it is visible here rather than hidden.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc_final_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expand_rating_table.html">expand_rating_table</a></span><span class="op">(</span><span class="va">aligned_equations</span>, step <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/detect_rc_gaps.html">detect_rc_gaps</a></span><span class="op">(</span><span class="va">rc_final_dt</span><span class="op">)</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">junction</span>, <span class="va">gap_abs</span>, <span class="va">gap_rel</span>, <span class="va">gap_flagged</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; INFO [2026-12-28 14:59:40] Checked 2 junction(s): 0 gap(s) flagged.</span></span>
+<span><span class="co">#&gt; INFO [2026-12-29 08:40:15] Checked 2 junction(s): 0 gap(s) flagged.</span></span>
 <span><span class="co">#&gt;    junction gap_abs gap_rel gap_flagged</span></span>
 <span><span class="co">#&gt;       &lt;int&gt;   &lt;num&gt;   &lt;num&gt;      &lt;lgcl&gt;</span></span>
 <span><span class="co">#&gt; 1:        1       0       0       FALSE</span></span>

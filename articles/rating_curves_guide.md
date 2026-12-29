@@ -288,17 +288,21 @@ justified. Some penalty for complexity is required.
 scores each candidate stage by actually fitting a two-limb rating there
 with
 [`rate_optimise()`](https://jonpayneea.github.io/reach.rate/reference/rate_optimise.md)
-and comparing it against the current best model using the Akaike
-Information Criterion (Akaike 1974):
+and comparing it against the current best model using the Bayesian
+Information Criterion (Schwarz 1978):
 
-\\\mathrm{AIC} = n \ln\\\left(\frac{\mathrm{RSS}}{n}\right) + 2k\\
+\\\mathrm{BIC} = n \ln\\\left(\frac{\mathrm{RSS}}{n}\right) + k \ln n\\
 
 where \\n\\ is the number of gaugings and \\k\\ the number of fitted
-parameters (three per limb). The first term rewards fit; the second
-charges for it. A candidate breakpoint is only eligible if the two-limb
-model’s AIC beats the one-limb model’s and the relative RSS reduction
-clears `min_improvement` (default 2%), which screens out breakpoints
-that are statistically cheap but practically negligible.
+parameters: three per limb, and one for each breakpoint. RSS is in log
+discharge by default, so every gauging counts by its percentage error.
+Scored in m³/s, the few highest gaugings would decide where the break
+goes; use `objective = "absolute"` only if you will fit the rating that
+way. The first term rewards fit; the second charges for it. A candidate
+breakpoint is only eligible if the two-limb model’s BIC beats the
+one-limb model’s and the relative RSS reduction clears `min_improvement`
+(default 2%), which screens out breakpoints that are statistically cheap
+but practically negligible.
 
 Multiple breakpoints are found greedily: the best candidate from round
 one is fixed, and round two searches for a further breakpoint against
@@ -504,7 +508,7 @@ steps into flow records and forecast inputs.
 rating_table <- as_rating_table(fit)
 rc_raw_dt <- expand_rating_table(rating_table, step = 0.01)
 gaps_dt <- detect_rc_gaps(rc_raw_dt)
-#> INFO [2026-12-28 14:59:47] Checked 2 junction(s): 2 gap(s) flagged.
+#> INFO [2026-12-29 08:40:22] Checked 2 junction(s): 2 gap(s) flagged.
 gaps_dt
 #>    junction limb_lower limb_upper stage_break stage_lower_end stage_upper_start
 #>       <int>     <char>     <char>       <num>           <num>             <num>
@@ -555,11 +559,11 @@ boundary.
 ``` r
 
 rc_fixed_dt <- resolve_rc_gaps(rc_raw_dt, method = "midpoint")
-#> INFO [2026-12-28 14:59:47] Checked 2 junction(s): 2 gap(s) flagged.
-#> INFO [2026-12-28 14:59:47] Junction 1 (limbs 1/2, stage 1.6): gap 5.78 -> 11.42 | agreed Q = 8.6042
-#> INFO [2026-12-28 14:59:47] Junction 2 (limbs 2/3, stage 2.2): gap 19.69 -> 34.81 | agreed Q = 27.2512
+#> INFO [2026-12-29 08:40:22] Checked 2 junction(s): 2 gap(s) flagged.
+#> INFO [2026-12-29 08:40:22] Junction 1 (limbs 1/2, stage 1.6): gap 5.78 -> 11.42 | agreed Q = 8.6042
+#> INFO [2026-12-29 08:40:22] Junction 2 (limbs 2/3, stage 2.2): gap 19.69 -> 34.81 | agreed Q = 27.2512
 plot_rc_gaps(rc_raw_dt, rc_fixed_dt)
-#> INFO [2026-12-28 14:59:47] Checked 2 junction(s): 2 gap(s) flagged.
+#> INFO [2026-12-29 08:40:22] Checked 2 junction(s): 2 gap(s) flagged.
 ```
 
 ![](rating_curves_guide_files/figure-html/resolve-gaps-1.png)
@@ -918,7 +922,7 @@ hydrograph_dt <- data.table(
 )
 
 flow_dt <- apply_rating(rating_table, hydrograph_dt, stage_col = "stage", out_col = "discharge_cms")
-#> INFO [2026-12-28 14:59:50] apply_rating(): 4 of 40 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 08:40:25] apply_rating(): 4 of 40 stage value(s) fell outside the rating and were extrapolated.
 sum(flow_dt$extrapolated) # stage values above the gauged range
 #> [1] 4
 flow_dt[c(1, 10, 20, 30, 40)]
@@ -959,7 +963,7 @@ already produced above.
 
 target_flows_dt <- data.table(discharge = c(5, 20, 60))
 apply_rating_inverse(aligned_result, target_flows_dt, discharge_col = "discharge", out_col = "stage_m")
-#> INFO [2026-12-28 14:59:50] apply_rating_inverse(): 1 of 3 discharge value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 08:40:25] apply_rating_inverse(): 1 of 3 discharge value(s) fell outside the rating and were extrapolated.
 #>    discharge  stage_m extrapolated
 #>        <num>    <num>       <lgcl>
 #> 1:         5 1.442813        FALSE
@@ -1005,7 +1009,7 @@ rating_history_dt <- data.table(
 )
 
 versioned_flow_dt <- apply_rating_versioned(hydrograph_dt, rating_history_dt)
-#> INFO [2026-12-28 14:59:50] apply_rating(): 4 of 35 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 08:40:25] apply_rating(): 4 of 35 stage value(s) fell outside the rating and were extrapolated.
 versioned_flow_dt[c(1, 10, 20, 30, 40)]
 #>      datetime    stage   version discharge extrapolated         support
 #>        <POSc>    <num>    <char>     <num>       <lgcl>          <char>
@@ -1192,9 +1196,6 @@ checked.
 
 ## References
 
-Akaike, H. (1974). A new look at the statistical model identification.
-*IEEE Transactions on Automatic Control*, 19(6), 716-723.
-
 Efron, B. (1979). Bootstrap methods: another look at the jackknife. *The
 Annals of Statistics*, 7(1), 1-26.
 
@@ -1225,3 +1226,6 @@ National Environmental Monitoring Standards (2016). *NEMS Rating Curves*
 
 Rantz, S. E., et al. (1982). *Measurement and Computation of Streamflow*
 (Water Supply Paper 2175). U.S. Geological Survey.
+
+Schwarz, G. (1978). Estimating the dimension of a model. *The Annals of
+Statistics*, 6(2), 461-464.

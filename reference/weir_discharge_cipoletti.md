@@ -43,8 +43,9 @@ weir_discharge_cipoletti(
 
 - crest_length_m:
 
-  Single positive number. Crest length, m (the longer, downstream edge
-  of the trapezoidal notch).
+  Single positive number. Crest length, m the horizontal bottom edge of
+  the notch, which is its shortest width. Not the width at the water
+  surface.
 
 - u_cd:
 

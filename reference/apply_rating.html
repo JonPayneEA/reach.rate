@@ -28,7 +28,7 @@ numeric vector of stage values."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,8 +160,8 @@ the lowest gauged stage, <code><a href="extend_rating_low.html">extend_rating_lo
 limb there instead.</p>
 <p><strong><a href="FlodeSegmentedRating.html">FlodeSegmentedRating</a> method.</strong> Discharge comes from the joint
 segmented formula. Stage at or below the zero-flow stage <code>bp1</code> gives zero
-discharge, which falls out of the formula itself. Only stage above the
-highest gauged stage is flagged <code>extrapolated = TRUE</code>. A
+discharge, which falls out of the formula itself. Stage below the
+lowest gauging or above the highest is flagged <code>extrapolated = TRUE</code>. A
 <a href="FlodeSegmentedRatingTable.html">FlodeSegmentedRatingTable</a> gives the same discharge as the fit it came
 from.</p>
     </div>
@@ -201,7 +201,7 @@ from.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">flow_dt</span> <span class="op">&lt;-</span> <span class="fu">apply_rating</span><span class="op">(</span><span class="va">my_fit</span>, <span class="va">stage_dt</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> INFO [2026-12-28 14:58:46] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> INFO [2026-12-29 08:39:17] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">flow_dt</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               datetime     stage discharge extrapolated         support</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 &lt;POSc&gt;     &lt;num&gt;     &lt;num&gt;       &lt;lgcl&gt;          &lt;char&gt;</span>

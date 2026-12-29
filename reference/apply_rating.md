@@ -115,8 +115,8 @@ adds an explicit linear limb there instead.
 **[FlodeSegmentedRating](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRating.md)
 method.** Discharge comes from the joint segmented formula. Stage at or
 below the zero-flow stage `bp1` gives zero discharge, which falls out of
-the formula itself. Only stage above the highest gauged stage is flagged
-`extrapolated = TRUE`. A
+the formula itself. Stage below the lowest gauging or above the highest
+is flagged `extrapolated = TRUE`. A
 [FlodeSegmentedRatingTable](https://jonpayneea.github.io/reach.rate/reference/FlodeSegmentedRatingTable.md)
 gives the same discharge as the fit it came from.
 
@@ -160,7 +160,7 @@ stage_dt <- data.table::data.table(
 )
 
 flow_dt <- apply_rating(my_fit, stage_dt)
-#> INFO [2026-12-28 14:58:46] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 08:39:17] apply_rating(): 35 of 193 stage value(s) fell outside the rating and were extrapolated.
 head(flow_dt)
 #>               datetime     stage discharge extrapolated         support
 #>                 <POSc>     <num>     <num>       <lgcl>          <char>

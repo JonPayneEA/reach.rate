@@ -35,9 +35,9 @@ candidates <- suggest_breakpoints(discharge_cms, stage_m, max_breaks = 1L)
 
 # The replacement: read the `preferred` column.
 sort(candidates[preferred == TRUE, candidate_stage])
-#> [1] 2.45
+#> [1] 1.85
 
 # The deprecated function gives the same stages, with a warning.
 suppressWarnings(suggested_breakpoints_vector(candidates))
-#> [1] 2.45
+#> [1] 1.85
 ```

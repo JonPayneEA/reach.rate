@@ -19,6 +19,11 @@ distance combines that with its residual to estimate how much
 `C`/`a`/`n` would shift if that one gauging were dropped and the limb
 refit – without actually doing the refit.
 
+Both are measured on the scale the fit used. A fit with
+`objective = "relative"` is judged on percentage error, and age weights
+count where the fit had them, so the gaugings flagged are the ones that
+moved that fit. `residual_cms` is still in m3/s.
+
 A limb with `n_obs <= 3` (fewer gaugings than free parameters) has no
 defined leverage – both columns are `NA` for its gaugings.
 
