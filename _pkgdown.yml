@@ -82,6 +82,8 @@ reference:
   contents:
   - check_flow_record
   - autoplot.flode_record_check
+  - compare_rated_flow
+  - autoplot.flode_rated_comparison
 
 - title: Reviewing a station's rating
   desc: >
