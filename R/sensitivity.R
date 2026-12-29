@@ -25,6 +25,8 @@ NULL
 .sens_settings <- function(x) {
   p <- x@provenance
   list(
+    # The limb the others were joined to, or NULL for limbs fitted apart.
+    anchor_limb = if (identical(x@fit_origin, "constrained_refit")) p$anchor_limb,
     segmented = S7_inherits(x, FlodeSegmentedRating),
     objective = if (is.null(p$objective)) "absolute" else p$objective,
     control = p$control, n_bounds = p$n_bounds,
@@ -35,6 +37,29 @@ NULL
     protect_quantile = p$protect_quantile, protect_width = if (is.null(p$protect_width)) 0.05 else p$protect_width,
     estimate_breakpoints = isTRUE(p$estimate_breakpoints)
   )
+}
+
+# Whether a rating is still as it was fitted, so that it can be fitted again: limbs fitted apart, or
+# fitted to join. Limbs moved after the fit, or carried on below or above it, are not.
+.as_fitted <- function(x) {
+  identical(x@fit_origin, "independently_fitted") ||
+    (identical(x@fit_origin, "constrained_refit") && !is.null(x@provenance$anchor_limb))
+}
+
+# The limb the others are joined to: the one with the most gaugings.
+.joined_anchor <- function(stage_m, control) {
+  which.max(tabulate(findInterval(stage_m, sort(control)) + 1L, length(control) + 1L))
+}
+
+# rate_optimise(), or its joined form where `st` says the limbs were fitted to join. A refit that
+# leaves a gap is no refit of a joined rating, so it is an error.
+.refit_limbs <- function(q, h, st, control, ...) {
+  if (is.null(st$anchor_limb) || !length(control)) return(rate_optimise(q, h, control = control, ...))
+  anchor <- if (length(control) == length(st$control)) st$anchor_limb else .joined_anchor(h, control)
+  fit <- rate_optimise_constrained(q, h, control = control, anchor_limb = anchor, ...)
+  lost <- fit@provenance$constrained_fallbacks
+  if (nrow(lost)) stop("limb ", lost$limb[1L], " could not be joined: ", lost$reason[1L], call. = FALSE)
+  fit
 }
 
 # Refit from a subset of the gaugings used (row positions in `x@gaugings`),
@@ -53,11 +78,11 @@ NULL
                                 protect_above = st$protect_above, protect_quantile = st$protect_quantile,
                                 protect_width = st$protect_width)
       } else {
-        rate_optimise(g$discharge_cms, g$stage_m, gauging_datetime = obs, control = control,
-                      multi_start = st$multi_start, n_bounds = st$n_bounds, objective = st$objective,
-                      age_halflife = st$age_halflife, age_min_weight = st$age_min_weight,
-                      reference_datetime = st$reference, protect_above = st$protect_above,
-                      protect_quantile = st$protect_quantile, protect_width = st$protect_width)
+        .refit_limbs(g$discharge_cms, g$stage_m, st, control, gauging_datetime = obs,
+                     multi_start = st$multi_start, n_bounds = st$n_bounds, objective = st$objective,
+                     age_halflife = st$age_halflife, age_min_weight = st$age_min_weight,
+                     reference_datetime = st$reference, protect_above = st$protect_above,
+                     protect_quantile = st$protect_quantile, protect_width = st$protect_width)
       }
     ),
     error = function(e) conditionMessage(e)
@@ -126,6 +151,8 @@ NULL
 #'
 #' Only a rating as the optimiser produced it can be tested: one that has been
 #' amended since (aligned, extended, grafted) cannot be refitted faithfully.
+#' Limbs fitted to join are joined in every refit too; such a fit keeps no
+#' record of its starting points, so `starting_values` gives no rows for it.
 #'
 #' @param x A [FlodeRating] or [FlodeSegmentedRating] fitted from gaugings.
 #'   A [FlodeRatingTable] holds no gaugings and is refused. A segmented fit
@@ -175,7 +202,7 @@ rating_sensitivity <- function(x, tests = .sensitivity_tests, stages = NULL, hig
     stop(fn, ": x must be a FlodeRating or FlodeSegmentedRating, not ", class(x)[1L], call. = FALSE)
   }
   tests <- match.arg(tests, .sensitivity_tests, several.ok = TRUE)
-  if (!identical(x@fit_origin, "independently_fitted")) {
+  if (!.as_fitted(x)) {
     stop(sprintf(paste0("%s: this rating has been changed since it was fitted (origin: %s), so it cannot be refitted ",
                         "faithfully. Test the original fit, before it was amended."), fn, x@fit_origin), call. = FALSE)
   }

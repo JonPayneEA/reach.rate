@@ -286,7 +286,7 @@ test_that("a rating changed since it was fitted is flagged, and its fit-only che
   set.seed(1)
   h <- seq(0.4, 3, by = 0.05)
   q <- 3.2 * h^1.6 * exp(rnorm(length(h), sd = 0.03))
-  amended <- suppressWarnings(rate_optimise_constrained(q, h, control = 1.5))
+  amended <- align_limb_equations(rate_optimise(q, h, control = 1.5))
   a <- assess(amended)
   expect_equal(st(a, "fit_unchanged"), "warning")
   expect_equal(st(a, "bounds_respected"), "not_assessed")

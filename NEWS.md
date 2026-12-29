@@ -1,3 +1,17 @@
+# reach.rate 0.9.0
+
+* **The candidate rating's limbs now join.** `review_rating()` fitted each limb on its own, so the curve
+  could step where two limbs met. The refits behind its band join too. Expect a small change in a
+  candidate rating you made before.
+* `fit_rating(model = "joined")` fits limbs that meet: the limb with the most gaugings first, then the
+  others to join it. No exponent may fall below 1: a limb held to a join can otherwise bend the wrong
+  way to reach its gaugings. The default is still `"independent"`.
+* `rating_uncertainty()` and `rating_sensitivity()` accept a rating whose limbs were fitted to join,
+  including one from `rate_optimise_constrained()`, and refit it the same way. `assess_rating()` no
+  longer warns that such a rating was changed after it was fitted.
+* `rate_optimise_constrained()` records whether each joined limb's fit converged, and whether it
+  rests on a bound. `n_bounds` may have no upper limit: `c(1, Inf)`.
+
 # reach.rate 0.8.0
 
 Fixes from a review of the whole package. Three of them change ratings or flows you may already have.

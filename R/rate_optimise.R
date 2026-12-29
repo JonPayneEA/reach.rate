@@ -467,7 +467,8 @@ NULL
 #'   (roughly 1.5 for a rectangular control, 2.5 for triangular/V-notch).
 #'   The top of a rating is usually the least-gauged part of the record,
 #'   so this lets known geometry keep the fit realistic there without
-#'   more data. Set `lower == upper` to fix `n` outright. `NULL`
+#'   more data. Set `lower == upper` to fix `n` outright, or `upper` to
+#'   `Inf` for a lower bound alone. `NULL`
 #'   (default) keeps today's effectively unconstrained `n > 0`. Not a
 #'   default constraint -- most callers don't know their channel-control
 #'   type, and an unconstrained fit remains the default behaviour.
@@ -559,8 +560,8 @@ rate_optimise <- function(discharge_cms, stage_m, gauging_datetime = NULL, contr
   objective <- match.arg(objective)
   .validate_age_weighting(gauging_datetime, age_halflife, age_min_weight, reference_datetime, "rate_optimise")
   if (!is.null(n_bounds)) {
-    if (!is.numeric(n_bounds) || length(n_bounds) != 2L || any(!is.finite(n_bounds))) {
-      stop("n_bounds must be NULL or a finite numeric vector c(lower, upper)")
+    if (!is.numeric(n_bounds) || length(n_bounds) != 2L || anyNA(n_bounds) || !is.finite(n_bounds[1])) {
+      stop("n_bounds must be NULL or a numeric vector c(lower, upper), with a finite lower bound")
     }
     if (n_bounds[1] <= 0) stop("n_bounds[1] (the lower bound) must be positive")
     if (n_bounds[1] > n_bounds[2]) stop("n_bounds[1] must not exceed n_bounds[2]")
@@ -1260,7 +1261,11 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
       near_bound = (n_new - fit_lower[["n"]]) < 0.01 ||
         (is.finite(fit_upper[["n"]]) && (fit_upper[["n"]] - n_new) < 0.01) ||
         (fit_upper[["a"]] - a_new) < 0.01 * max(limb_width, 1e-6),
-      C_se_asymp = se_asymp[["C"]], a_se_asymp = se_asymp[["a"]], n_se_asymp = se_asymp[["n"]]
+      C_se_asymp = se_asymp[["C"]], a_se_asymp = se_asymp[["a"]], n_se_asymp = se_asymp[["n"]],
+      converged = isTRUE(model$convInfo$isConv), convergence_code = as.integer(model$convInfo$stopCode),
+      convergence_message = as.character(model$convInfo$stopMessage),
+      iterations = as.integer(model$convInfo$finIter),
+      bound_hits = .bound_hits(c(C = C_new, coefs), c(C = -Inf, fit_lower), c(C = Inf, fit_upper), limb_width)
     )
   }
 
@@ -1280,7 +1285,12 @@ rate_optimise_constrained <- function(discharge_cms, stage_m, control = NULL, an
       set(limbs_dt, i = i, j = "n_starts_converged", value = NA_integer_)
       set(limbs_dt, i = i, j = "selected_start_id", value = NA_integer_)
     }
+    # The first fit's record goes; this refit's own convergence takes its place.
     .clear_fit_diagnostics(limbs_dt, i)
+    for (col in intersect(c("converged", "convergence_code", "convergence_message", "iterations",
+                            "bound_hits"), names(limbs_dt))) {
+      set(limbs_dt, i = i, j = col, value = result[[col]])
+    }
     if ("near_bound" %in% names(limbs_dt)) {
       set(limbs_dt, i = i, j = "near_bound", value = result$near_bound)
     }

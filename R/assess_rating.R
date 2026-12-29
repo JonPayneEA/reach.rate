@@ -399,9 +399,10 @@ assess_rating <- function(x, bias_tol = 0.05, spread_tol = 0.15, trend_rho = 0.6
       na_check("extrapolation_extent", "operational",
                if (is.null(lim)) "No limits are stated, so their extent cannot be judged." else "No gaugings to compare the limits with.")
     }
-    amended <- !identical(x@fit_origin, "independently_fitted")
+    amended <- !.as_fitted(x)
     add("fit_unchanged", "operational", if (amended) "warning" else "pass",
         if (amended) sprintf("The rating has been changed since it was fitted (origin: %s), so some checks of the fit itself are not assessed.", x@fit_origin)
+        else if (identical(x@fit_origin, "constrained_refit")) "The rating is as fitted, with its limbs made to join."
         else "The rating is as the optimiser produced it.",
         "Check the amended coefficients against the gaugings: the optimiser did not produce them.")
   } else {

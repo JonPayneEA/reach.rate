@@ -111,3 +111,16 @@ test_that("every plot the review draws has a note, and every note a plot", {
     system.file("notes", "rating_review_plots.R", package = "reach.rate"))
   expect_setequal(names(notes), c("record_curves.png", "candidate_band.png"))
 })
+
+# Regression: the candidate's limbs were fitted apart, so the curve stepped where they met.
+test_that("the candidate rating's limbs join", {
+  folder <- review_folder()
+  on.exit(unlink(folder, recursive = TRUE), add = TRUE)
+  invisible(utils::capture.output(x <- suppressMessages(review_rating(folder, report = FALSE))))
+  l <- rating_limbs(x$candidate)
+  expect_gt(nrow(l), 1)
+  k <- seq_len(nrow(l) - 1)
+  b <- l$upper_stage_m[k]
+  q <- function(i) l$C[i] * (b - l$a[i])^l$n[i]
+  expect_equal(q(k + 1), q(k), tolerance = 1e-8)
+})

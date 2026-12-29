@@ -133,7 +133,11 @@ breakpoint_origins <- function() .breakpoint_origins
 #'   breakpoints with [suggest_breakpoints()] and uses those it selects,
 #'   marked as advisory. Not allowed together with `controls`.
 #' @param model `"independent"` (default) fits each limb separately with
-#'   [rate_optimise()]. `"segmented"` fits one joint equation with
+#'   [rate_optimise()], so neighbouring limbs may leave a small step where they
+#'   meet. `"joined"` makes them meet: the limb with the most gaugings is
+#'   fitted first and the others are fitted to join it, with
+#'   [rate_optimise_constrained()], and no exponent may fall below 1, so that
+#'   flow never rises more slowly as the river gets higher. `"segmented"` fits one joint equation with
 #'   [rate_optimise_segmented()].
 #' @param objective `"relative"` (default) or `"absolute"`.
 #' @param age_halflife,age_min_weight,reference_time Optional recency
@@ -146,7 +150,8 @@ breakpoint_origins <- function() .breakpoint_origins
 #'   discharges (`protect_quantile`) keep their full weight however old they
 #'   are. Needs `age_halflife`. The threshold is recorded in the provenance.
 #' @param n_boot Number of bootstrap refits per limb for coefficient
-#'   uncertainty. Default 0. Only for `model = "independent"`.
+#'   uncertainty. Default 0. Only for `model = "independent"`: for a joined
+#'   fit, use [rating_uncertainty()].
 #' @param seed Integer or `NULL`. Used for the bootstrap, and recorded so a
 #'   fit can be repeated.
 #' @param operational_limits `NULL` (default) or `c(lower, upper)`: the stage
@@ -183,7 +188,7 @@ breakpoint_origins <- function() .breakpoint_origins
 #'
 #' @export
 fit_rating <- function(evidence, controls = NULL, breakpoint_origin = "user_judgement", limbs = c("one", "suggest"),
-                       model = c("independent", "segmented"), objective = c("relative", "absolute"),
+                       model = c("independent", "joined", "segmented"), objective = c("relative", "absolute"),
                        age_halflife = NULL, age_min_weight = 0.1, reference_time = NULL,
                        protect_above = NULL, protect_quantile = NULL, protect_width = 0.05,
                        n_boot = 0L, seed = NULL, operational_limits = NULL,
@@ -203,7 +208,7 @@ fit_rating <- function(evidence, controls = NULL, breakpoint_origin = "user_judg
   if (!is.null(controls) && (!is.numeric(controls) || any(!is.finite(controls)) || anyDuplicated(controls))) {
     stop(fn, ": controls must be a vector of distinct, finite stages, or NULL", call. = FALSE)
   }
-  if (model == "segmented" && n_boot > 0) {
+  if (model != "independent" && n_boot > 0) {
     stop(fn, ": n_boot is only available for model = \"independent\"", call. = FALSE)
   }
   if (!is.null(seed) && (!is.numeric(seed) || length(seed) != 1L)) stop(fn, ": seed must be NULL or one number", call. = FALSE)
@@ -263,6 +268,13 @@ fit_rating <- function(evidence, controls = NULL, breakpoint_origin = "user_judg
                   objective = objective, age_halflife = age_halflife, age_min_weight = age_min_weight,
                   reference_datetime = reference_time, protect_above = protect_above,
                   protect_quantile = protect_quantile, protect_width = protect_width)
+  } else if (model == "joined") {
+    # Held to a join, a limb can curl the wrong way to reach its gaugings, which an exponent below 1 is.
+    rate_optimise_constrained(q, h, control = ctl, anchor_limb = .joined_anchor(h, ctl), n_bounds = c(1, Inf),
+                              gauging_datetime = obs_arg, objective = objective, age_halflife = age_halflife,
+                              age_min_weight = age_min_weight, reference_datetime = reference_time,
+                              protect_above = protect_above, protect_quantile = protect_quantile,
+                              protect_width = protect_width)
   } else {
     rate_optimise_segmented(q, h, gauging_datetime = obs_arg, control = ctl, objective = objective,
                             age_halflife = age_halflife, age_min_weight = age_min_weight,
