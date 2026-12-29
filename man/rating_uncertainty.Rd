@@ -17,7 +17,7 @@ rating_uncertainty(
 }
 \arguments{
 \item{rating}{A \link{FlodeRating} or \link{FlodeSegmentedRating} fitted from
-evidence. A \link{FlodeRatingTable} holds no evidence to resample and is
+evidence. Limbs fitted to join are joined in every refit too. A \link{FlodeRatingTable} holds no evidence to resample and is
 refused.}
 
 \item{stage}{Stages to report at, metres. Default: 50 stages over the

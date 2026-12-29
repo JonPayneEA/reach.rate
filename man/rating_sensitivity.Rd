@@ -79,6 +79,8 @@ reason and is never dropped silently.
 
 Only a rating as the optimiser produced it can be tested: one that has been
 amended since (aligned, extended, grafted) cannot be refitted faithfully.
+Limbs fitted to join are joined in every refit too; such a fit keeps no
+record of its starting points, so \code{starting_values} gives no rows for it.
 }
 \examples{
 set.seed(1)
