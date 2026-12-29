@@ -124,10 +124,9 @@ FlodeRating(
   limbs = data.table(limb = 1, C = 1, a = 0, n = 1), # missing lower_stage_m/upper_stage_m
   gaugings = data.table(discharge_cms = 1, stage_m = 1)
 )
-#> Warning in set(dt, j = col, value = value): Tried to assign NULL to column
-#> 'metadata', but this column does not exist to remove
-#> Error in `colnamesInt()`:
-#> ! argument specifying columns received non-existing column(s): cols[15]='metadata'
+#> Error in `FlodeRating()`:
+#> ! <reach.rate::FlodeRating> object is invalid:
+#> - limbs is missing required column(s): lower_stage_m, upper_stage_m
 ```
 
 That error fires at construction time and names exactly which columns

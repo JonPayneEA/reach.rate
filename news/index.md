@@ -1,5 +1,23 @@
 # Changelog
 
+## reach.rate 0.12.0
+
+- [`read_gaugings()`](https://jonpayneea.github.io/reach.rate/reference/read_gaugings.md)
+  takes `stage_unit` and `discharge_unit`, and converts to metres and
+  cumecs. It stops if a heading names another unit. A `Flow (l/s)`
+  column was read as cumecs, a thousand times too big.
+- [`read_gaugings()`](https://jonpayneea.github.io/reach.rate/reference/read_gaugings.md)
+  takes `station_id = NULL` for a file about one station.
+- [`export_rating()`](https://jonpayneea.github.io/reach.rate/reference/export_rating.md)
+  and
+  [`save_rating()`](https://jonpayneea.github.io/reach.rate/reference/save_rating.md)
+  refuse a rating that
+  [`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
+  would refuse, such as one with a missing coefficient. They saved it
+  without a word.
+- [`as_flode_evidence()`](https://jonpayneea.github.io/reach.rate/reference/as_flode_evidence.md)
+  takes a single gauging. It stopped with an error about `metadata`.
+
 ## reach.rate 0.11.0
 
 - [`plot_rating_curves()`](https://jonpayneea.github.io/reach.rate/reference/plot_rating_curves.md)

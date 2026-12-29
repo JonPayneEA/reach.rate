@@ -126,7 +126,7 @@ try(FlodeRating(
   limbs = data.table::data.table(limb = 1, C = 1, a = 0, n = 1),
   gaugings = data.table::data.table(discharge_cms = 1, stage_m = 1)
 ))
-#> Warning: Tried to assign NULL to column 'metadata', but this column does not exist to remove
-#> Error in colnamesInt(x, neworder, check_dups = FALSE, skip_absent = skip_absent) : 
-#>   argument specifying columns received non-existing column(s): cols[15]='metadata'
+#> Error in FlodeRating(limbs = data.table::data.table(limb = 1, C = 1, a = 0,  : 
+#>   <reach.rate::FlodeRating> object is invalid:
+#> - limbs is missing required column(s): lower_stage_m, upper_stage_m
 ```

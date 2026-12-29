@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -272,10 +272,9 @@ the missing piece.</p>
 <span>  limbs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>limb <span class="op">=</span> <span class="fl">1</span>, C <span class="op">=</span> <span class="fl">1</span>, a <span class="op">=</span> <span class="fl">0</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="co"># missing lower_stage_m/upper_stage_m</span></span>
 <span>  gaugings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>discharge_cms <span class="op">=</span> <span class="fl">1</span>, stage_m <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in set(dt, j = col, value = value): Tried to assign NULL to column</span></span>
-<span><span class="co">#&gt; 'metadata', but this column does not exist to remove</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `colnamesInt()`:</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> argument specifying columns received non-existing column(s): cols[15]='metadata'</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `FlodeRating()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> &lt;reach.rate::FlodeRating&gt; object is invalid:</span></span>
+<span><span class="co">#&gt; - limbs is missing required column(s): lower_stage_m, upper_stage_m</span></span></code></pre></div>
 <p>That error fires at construction time and names exactly which columns
 are missing, not three functions later as an obscure <code>NULL</code>.
 Every exported class validates its own structural requirements (required

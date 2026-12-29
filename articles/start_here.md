@@ -67,7 +67,9 @@ gaugings <- read_gaugings(path)
 [`read_gaugings()`](https://jonpayneea.github.io/reach.rate/reference/read_gaugings.md)
 reads every column as text and then turns it into numbers and dates one
 step at a time, so that a problem is noted on its own row and not
-silently dropped or changed. It tells you what it found:
+silently dropped or changed. It expects metres and cumecs: for anything
+else say so, for example `discharge_unit = "l/s"`. It tells you what it
+found:
 
 ``` r
 
@@ -303,7 +305,7 @@ out <- withCallingHandlers(
   }
 )
 #> Warning: apply_rating(): 1 of 2 stage value(s) lie beyond the gauged range (0.301 to 2.876 m; stages 2.5 to 3.6 m) and are extrapolated. They are flagged 'extrapolation' in the support column. This rating has no operational limits: state the range it may be used over, and why, with set_operational_limits(x, lower, upper, basis).
-#> INFO [2026-12-29 16:49:01] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 22:25:14] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
 out
 #>    stage discharge extrapolated                support
 #>    <num>     <num>       <lgcl>                 <char>
@@ -322,7 +324,7 @@ say why:
 
 limited <- set_operational_limits(fit, 0.25, 3.6, basis = "control confirmed by survey to 3.6 m")
 apply_rating(limited, c(2.5, 3.6))
-#> INFO [2026-12-29 16:49:01] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
+#> INFO [2026-12-29 22:25:14] apply_rating(): 1 of 2 stage value(s) fell outside the rating and were extrapolated.
 #>    stage discharge extrapolated                support
 #>    <num>     <num>       <lgcl>                 <char>
 #> 1:   2.5  13.59745        FALSE interpolation_observed
@@ -367,7 +369,7 @@ out <- export_rating(fit, assessment, path = folder)
 out$files[, .(file, bytes)]
 #>                     file bytes
 #>                   <char> <num>
-#> 1:            rating.rds 14011
+#> 1:            rating.rds 14010
 #> 2:        assessment.rds  7187
 #> 3:             limbs.csv   106
 #> 4:      coefficients.csv   218

@@ -54,7 +54,7 @@ function stops and says so; saving the sheet as a CSV is the alternative."><scri
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,7 +145,9 @@ function stops and says so; saving the sheet as a CSV is the alternative.</p>
 <span>  sheet <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  encoding <span class="op">=</span> <span class="st">"unknown"</span>,</span>
 <span>  keep_original <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  quiet <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  quiet <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  stage_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
+<span>  discharge_unit <span class="op">=</span> <span class="st">"m3/s"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -161,7 +163,8 @@ data.frame.</p></dd>
 <dt id="arg-station-id-station-name">station_id, station_name<a class="anchor" aria-label="anchor" href="#arg-station-id-station-name"></a></dt>
 <dd><p>Character. Columns holding the station
 identifier and name. The name is optional: it is skipped if the file
-has no column called <code>Station name</code>, or if <code>station_name = NULL</code>.</p></dd>
+has no column called <code>Station name</code>, or if <code>station_name = NULL</code>. Use
+<code>station_id = NULL</code> for a file about one station that does not name it.</p></dd>
 
 
 <dt id="arg-date-time">date, time<a class="anchor" aria-label="anchor" href="#arg-date-time"></a></dt>
@@ -171,8 +174,7 @@ midnight, with no note.</p></dd>
 
 
 <dt id="arg-stage-discharge">stage, discharge<a class="anchor" aria-label="anchor" href="#arg-stage-discharge"></a></dt>
-<dd><p>Character. Columns holding stage (m) and
-discharge (cumecs).</p></dd>
+<dd><p>Character. Columns holding stage and discharge.</p></dd>
 
 
 <dt id="arg-datetime">datetime<a class="anchor" aria-label="anchor" href="#arg-datetime"></a></dt>
@@ -227,6 +229,14 @@ they exist, <code>time_original</code> and <code>datetime_original</code>.</p></
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
 <dd><p>Logical. <code>TRUE</code> suppresses the summary message.</p></dd>
+
+
+<dt id="arg-stage-unit-discharge-unit">stage_unit, discharge_unit<a class="anchor" aria-label="anchor" href="#arg-stage-unit-discharge-unit"></a></dt>
+<dd><p>The units those columns are in. Stage is
+<code>"m"</code> (default), <code>"cm"</code>, <code>"mm"</code> or <code>"ft"</code>. Discharge is <code>"m3/s"</code>
+(default), <code>"l/s"</code>, <code>"Ml/d"</code> or <code>"ft3/s"</code>. Values are converted to metres
+and cubic metres a second. If a heading names a different unit, such as
+<code>Flow (l/s)</code>, the function stops and says which to use.</p></dd>
 
 </dl></div>
     <div class="section level2">

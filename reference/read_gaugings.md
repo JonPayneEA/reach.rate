@@ -44,7 +44,9 @@ read_gaugings(
   sheet = 1L,
   encoding = "unknown",
   keep_original = TRUE,
-  quiet = FALSE
+  quiet = FALSE,
+  stage_unit = "m",
+  discharge_unit = "m3/s"
 )
 ```
 
@@ -59,7 +61,8 @@ read_gaugings(
 
   Character. Columns holding the station identifier and name. The name
   is optional: it is skipped if the file has no column called
-  `Station name`, or if `station_name = NULL`.
+  `Station name`, or if `station_name = NULL`. Use `station_id = NULL`
+  for a file about one station that does not name it.
 
 - date, time:
 
@@ -68,7 +71,7 @@ read_gaugings(
 
 - stage, discharge:
 
-  Character. Columns holding stage (m) and discharge (cumecs).
+  Character. Columns holding stage and discharge.
 
 - datetime:
 
@@ -123,6 +126,14 @@ read_gaugings(
 - quiet:
 
   Logical. `TRUE` suppresses the summary message.
+
+- stage_unit, discharge_unit:
+
+  The units those columns are in. Stage is `"m"` (default), `"cm"`,
+  `"mm"` or `"ft"`. Discharge is `"m3/s"` (default), `"l/s"`, `"Ml/d"`
+  or `"ft3/s"`. Values are converted to metres and cubic metres a
+  second. If a heading names a different unit, such as `Flow (l/s)`, the
+  function stops and says which to use.
 
 ## Value
 

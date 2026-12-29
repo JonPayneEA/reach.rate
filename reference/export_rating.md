@@ -30,6 +30,12 @@ The folder holds:
   checksum. The checksum detects accidental damage and untracked edits.
   It is not a defence against someone who edits the manifest as well.
 
+A rating that
+[`apply_rating()`](https://jonpayneea.github.io/reach.rate/reference/apply_rating.md)
+would refuse, such as one with a missing coefficient, is not exported.
+[`rating_invariants()`](https://jonpayneea.github.io/reach.rate/reference/rating_invariants.md)
+lists what is wrong.
+
 Exporting does not change the rating. In particular it never moves the
 lifecycle on: a draft is exported as a draft. Approval is a decision for
 a person.
@@ -94,8 +100,8 @@ out <- export_rating(fit, assessment, path = folder)
 out$files[, c("file", "bytes")]
 #>                     file bytes
 #>                   <char> <num>
-#> 1:            rating.rds 12196
-#> 2:        assessment.rds  6929
+#> 1:            rating.rds 12197
+#> 2:        assessment.rds  6930
 #> 3:             limbs.csv   100
 #> 4:      coefficients.csv   220
 #> 5:          evidence.csv  1531
