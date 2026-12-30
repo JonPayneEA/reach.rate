@@ -32,7 +32,7 @@ table, works the same way as comparing two of the same class."><script type="mod
 
     <a class="navbar-brand me-2" href="../index.html">reach.rate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,8 @@ table, works the same way as comparing two of the same class.</p>
 <span>  gaugings <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  levels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  flows <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  max_stage <span class="op">=</span> <span class="cn">Inf</span></span>
+<span>  max_stage <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  log_axes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -137,6 +138,12 @@ chart, such as <code>levels = c("Flood warning" = 1.2)</code> and
 <dt id="arg-max-stage">max_stage<a class="anchor" aria-label="anchor" href="#arg-max-stage"></a></dt>
 <dd><p>Draw no rating above this stage (m). Use it where a top
 limb is open and runs to 999 m.</p></dd>
+
+
+<dt id="arg-log-axes">log_axes<a class="anchor" aria-label="anchor" href="#arg-log-axes"></a></dt>
+<dd><p><code>TRUE</code> for both axes on a log scale, which shows the low flows. Stages and flows
+of zero or less have no place on it and are left out, as is any part of a curve below a
+hundred-thousandth of the largest flow.</p></dd>
 
 </dl></div>
     <div class="section level2">

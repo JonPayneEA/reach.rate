@@ -1,5 +1,10 @@
 # Changelog
 
+## reach.rate 0.13.0
+
+- [`plot_rating_curves()`](https://jonpayneea.github.io/reach.rate/reference/plot_rating_curves.md)
+  takes `log_axes = TRUE`, for both axes on a log scale.
+
 ## reach.rate 0.12.0
 
 - [`read_gaugings()`](https://jonpayneea.github.io/reach.rate/reference/read_gaugings.md)

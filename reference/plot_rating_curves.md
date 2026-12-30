@@ -25,7 +25,8 @@ plot_rating_curves(
   gaugings = NULL,
   levels = NULL,
   flows = NULL,
-  max_stage = Inf
+  max_stage = Inf,
+  log_axes = FALSE
 )
 ```
 
@@ -65,6 +66,12 @@ plot_rating_curves(
 
   Draw no rating above this stage (m). Use it where a top limb is open
   and runs to 999 m.
+
+- log_axes:
+
+  `TRUE` for both axes on a log scale, which shows the low flows. Stages
+  and flows of zero or less have no place on it and are left out, as is
+  any part of a curve below a hundred-thousandth of the largest flow.
 
 ## Value
 
