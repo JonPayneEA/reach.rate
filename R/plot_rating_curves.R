@@ -95,6 +95,9 @@ NULL
 #'   `flows = c(QMED = 9)`. `NULL` for none.
 #' @param max_stage Draw no rating above this stage (m). Use it where a top
 #'   limb is open and runs to 999 m.
+#' @param log_axes `TRUE` for both axes on a log scale, which shows the low flows. Stages and flows
+#'   of zero or less have no place on it and are left out, as is any part of a curve below a
+#'   hundred-thousandth of the largest flow.
 #'
 #' @return A `ggplot` object, invisibly. Printed as a side effect.
 #'
@@ -114,7 +117,7 @@ NULL
 #'
 #' @export
 plot_rating_curves <- function(..., n_points = 200L, gaugings = NULL, levels = NULL,
-                               flows = NULL, max_stage = Inf) {
+                               flows = NULL, max_stage = Inf, log_axes = FALSE) {
   fits <- list(...)
   if (length(fits) == 0) stop("plot_rating_curves(): supply at least one fitted rating.")
   if (!is.numeric(n_points) || length(n_points) != 1L || n_points <= 0) {
@@ -138,6 +141,10 @@ plot_rating_curves <- function(..., n_points = 200L, gaugings = NULL, levels = N
     stop("plot_rating_curves(): max_stage must be one number.", call. = FALSE)
   }
 
+  if (!isTRUE(log_axes) && !isFALSE(log_axes)) {
+    stop("plot_rating_curves(): log_axes must be TRUE or FALSE.", call. = FALSE)
+  }
+
   supplied_names <- names(fits)
   labels <- vapply(seq_along(fits), function(i) {
     nm <- if (!is.null(supplied_names)) supplied_names[i] else ""
@@ -156,10 +163,24 @@ plot_rating_curves <- function(..., n_points = 200L, gaugings = NULL, levels = N
   combined_dt <- rbindlist(curve_list)
   combined_dt[, rating := factor(rating, levels = labels)]
 
+  if (log_axes) {
+    least <- max(combined_dt$discharge, na.rm = TRUE) / 1e5
+    combined_dt <- combined_dt[stage > 0 & discharge > 0 & discharge >= least]
+    if (!nrow(combined_dt)) {
+      stop("plot_rating_curves(): no rating has a stage and a flow above zero, for log axes.",
+           call. = FALSE)
+    }
+    levels <- levels[levels > 0]
+    flows <- flows[flows > 0]
+  }
+  # Where a flow's name goes: the foot of the chart, which on a log scale is the lowest stage drawn.
+  foot <- if (log_axes) min(combined_dt$stage, levels) else -Inf
+
   p <- ggplot(combined_dt, aes(x = discharge, y = stage, colour = rating, linetype = rating))
   if (!is.null(gaugings)) {
     points <- as.data.frame(gaugings)[c("stage_m", "discharge_cms")]
     points <- points[is.finite(points$stage_m) & is.finite(points$discharge_cms), ]
+    if (log_axes) points <- points[points$stage_m > 0 & points$discharge_cms > 0, ]
     if (nrow(points)) {
       p <- p + ggplot2::geom_point(data = points, aes(x = discharge_cms, y = stage_m),
                                    colour = .colour("gauging"), shape = 1, size = 2,
@@ -176,11 +197,11 @@ plot_rating_curves <- function(..., n_points = 200L, gaugings = NULL, levels = N
                          vjust = -0.4, size = 3, colour = .colour("soft"), inherit.aes = FALSE)
   }
   if (length(flows)) {
-    marks <- data.frame(value = unname(flows), label = names(flows))
+    marks <- data.frame(value = unname(flows), label = names(flows), foot = foot)
     p <- p +
       ggplot2::geom_vline(data = marks, aes(xintercept = value), linetype = "dotted",
                           colour = .colour("limit"), linewidth = 0.6) +
-      ggplot2::geom_text(data = marks, aes(x = value, y = -Inf, label = label), hjust = 0,
+      ggplot2::geom_text(data = marks, aes(x = value, y = foot, label = label), hjust = 0,
                          vjust = -0.4, angle = 90, size = 3, colour = .colour("soft"),
                          inherit.aes = FALSE)
   }
@@ -192,6 +213,12 @@ plot_rating_curves <- function(..., n_points = 200L, gaugings = NULL, levels = N
       x = "Discharge (m\u00b3/s)", y = "Stage (m)"
     ) +
     .rating_theme()
+  if (log_axes) {
+    plain <- function(x) {
+      vapply(x, function(v) if (is.na(v)) NA_character_ else format(v, scientific = FALSE), "")
+    }
+    p <- p + ggplot2::scale_x_log10(labels = plain) + ggplot2::scale_y_log10(labels = plain)
+  }
 
   print(p)
   invisible(p)

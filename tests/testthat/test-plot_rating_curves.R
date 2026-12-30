@@ -98,3 +98,22 @@ test_that("gaugings, levels and flows are drawn, and an open limb is cut at max_
   expect_error(plot_rating_curves(rating, levels = 2), "named numbers")
   expect_error(plot_rating_curves(rating, gaugings = data.frame(h = 1)), "stage_m and discharge_cms")
 })
+
+test_that("log axes leave out what has no logarithm, and draw a power law as a straight line", {
+  # Q = 5 h^2 from 0 to 2 m, so log Q = log 5 + 2 log h.
+  rating <- FlodeRatingTable(table = data.table::data.table(
+    lower_level = 0, upper_level = 2, C = 5, a = 0, n = 2))
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(p <- plot_rating_curves(
+    Rating = rating, log_axes = TRUE, levels = c(Datum = 0, Bank = 1.5), flows = c(QMED = 5),
+    gaugings = data.frame(stage_m = c(0, 1, 1.2), discharge_cms = c(0.1, 5, 0))))
+  expect_true(all(p$data$stage > 0 & p$data$discharge > 0))
+  drawn <- ggplot2::ggplot_build(p)$data
+  curve <- drawn[[length(drawn)]]
+  expect_equal(curve$x, log10(5) + 2 * curve$y)
+  expect_equal(nrow(drawn[[1]]), 1L)                      # one gauging has both
+  expect_equal(drawn[[2]]$yintercept, log10(1.5))
+  expect_equal(drawn[[5]]$y, min(curve$y))                # QMED's name, at the foot
+  expect_error(plot_rating_curves(rating, log_axes = NA), "log_axes")
+})

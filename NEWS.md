@@ -1,3 +1,7 @@
+# reach.rate 0.13.0
+
+* `plot_rating_curves()` takes `log_axes = TRUE`, for both axes on a log scale.
+
 # reach.rate 0.12.0
 
 * `read_gaugings()` takes `stage_unit` and `discharge_unit`, and converts to metres and cumecs. It stops

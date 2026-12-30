@@ -10,7 +10,8 @@ plot_rating_curves(
   gaugings = NULL,
   levels = NULL,
   flows = NULL,
-  max_stage = Inf
+  max_stage = Inf,
+  log_axes = FALSE
 )
 }
 \arguments{
@@ -32,6 +33,10 @@ chart, such as \code{levels = c("Flood warning" = 1.2)} and
 
 \item{max_stage}{Draw no rating above this stage (m). Use it where a top
 limb is open and runs to 999 m.}
+
+\item{log_axes}{\code{TRUE} for both axes on a log scale, which shows the low flows. Stages and flows
+of zero or less have no place on it and are left out, as is any part of a curve below a
+hundred-thousandth of the largest flow.}
 }
 \value{
 A \code{ggplot} object, invisibly. Printed as a side effect.
